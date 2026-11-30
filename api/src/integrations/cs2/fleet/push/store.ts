@@ -33,6 +33,8 @@ export interface PushRecord {
   seq?: number;
   /** Envelope id of an answered message (`cmd`): its `cmd.result` is in `cs2_fleet_commands`. */
   id?: string;
+  /** server.config: a hash of the settings it carried (configHash), so a hello sees a change. */
+  hash?: string;
   /** Unix seconds. */
   at: number;
 }

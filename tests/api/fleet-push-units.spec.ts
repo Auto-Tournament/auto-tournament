@@ -11,6 +11,7 @@ import {
   keepStatusToken,
   mergeSettings,
   redactSettings,
+  configHash,
   settingsHelloNeeded,
   siteHostname,
   validateSettings,
@@ -287,18 +288,48 @@ test.describe('fleet pushes: settings', () => {
   test('a hello pushes the settings only when the server is behind the current rev', () => {
     const s: FleetSettings = { config: { scrim_knife: true }, match: { autoready_enabled: true } };
     expect(settingsHelloNeeded(3, s, prefs())).toBe(true);
+    const hash = configHash(s.config);
     expect(
       settingsHelloNeeded(
         3,
         s,
-        prefs({ server_config: { rev: 3, seq: 1, at: 1 }, settings: { rev: 3, id: 'x', at: 1 } })
+        prefs({
+          server_config: { rev: 3, seq: 1, at: 1, hash },
+          settings: { rev: 3, id: 'x', at: 1 },
+        })
       )
     ).toBe(false);
     expect(
       settingsHelloNeeded(
         4,
         s,
-        prefs({ server_config: { rev: 3, seq: 1, at: 1 }, settings: { rev: 4, id: 'x', at: 1 } })
+        prefs({
+          server_config: { rev: 3, seq: 1, at: 1, hash },
+          settings: { rev: 4, id: 'x', at: 1 },
+        })
+      )
+    ).toBe(true);
+    // Same rev, other settings (the site-address default for hostname_idle): pushed again.
+    const withIdle: FleetSettings = {
+      ...s,
+      config: { ...s.config, hostname_idle: 'cs.example.org' },
+    };
+    expect(
+      settingsHelloNeeded(
+        3,
+        withIdle,
+        prefs({
+          server_config: { rev: 3, seq: 1, at: 1, hash },
+          settings: { rev: 3, id: 'x', at: 1 },
+        })
+      )
+    ).toBe(true);
+    // A push recorded before hashes: pushed once more.
+    expect(
+      settingsHelloNeeded(
+        3,
+        s,
+        prefs({ server_config: { rev: 3, seq: 1, at: 1 }, settings: { rev: 3, id: 'x', at: 1 } })
       )
     ).toBe(true);
     expect(settingsHelloNeeded(4, { config: {}, match: {} }, prefs())).toBe(false);

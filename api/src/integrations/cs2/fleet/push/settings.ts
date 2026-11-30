@@ -319,6 +319,15 @@ function asSettings(raw: object | null): FleetSettings | null {
   return { config: saved.config ?? {}, match: saved.match ?? {} };
 }
 
+/**
+ * A hash of the server.config settings sent (key order kept as built). The settings a server gets
+ * can change without a new rev (the site-address default for hostname_idle, a FRONTEND_BASE_URL
+ * change): a hello compares this too.
+ */
+export function configHash(config: ServerConfigSettings): string {
+  return crypto.createHash('sha256').update(JSON.stringify(config)).digest('hex').slice(0, 16);
+}
+
 function settingsHash(scope: string, s: FleetSettings): string {
   return crypto
     .createHash('sha256')
@@ -395,7 +404,11 @@ export async function pushSettings(
   let serverConfig: { seq: number } | null = null;
   if (cfg) {
     const sent = await sendReliable(serverId, { type: 'server.config', payload: cfg });
-    await recordPush(serverId, 'server_config', { rev, seq: sent.seq });
+    await recordPush(serverId, 'server_config', {
+      rev,
+      seq: sent.seq,
+      hash: configHash(effective.config),
+    });
     serverConfig = { seq: sent.seq };
   }
   const cmd = buildSettingsSetCmd(effective, issuedBy);
@@ -408,14 +421,19 @@ export async function pushSettings(
   return { rev, serverConfig, settingsSet };
 }
 
-/** Whether a hello should push the settings again: something to send, and not this rev yet. */
+/**
+ * Whether a hello should push the settings again: something to send, and not this rev yet, or a
+ * server.config that differs from the one sent (a push recorded before hashes counts as different).
+ */
 export function settingsHelloNeeded(
   rev: number,
   effective: FleetSettings,
   prefs: ServerPrefs
 ): boolean {
   const has = hasSettings(effective);
-  const cfgBehind = has.config && prefs.pushed.server_config?.rev !== rev;
+  const sentCfg = prefs.pushed.server_config;
+  const cfgBehind =
+    has.config && (sentCfg?.rev !== rev || sentCfg?.hash !== configHash(effective.config));
   const setBehind = has.match && prefs.pushed.settings?.rev !== rev;
   return cfgBehind || setBehind;
 }
