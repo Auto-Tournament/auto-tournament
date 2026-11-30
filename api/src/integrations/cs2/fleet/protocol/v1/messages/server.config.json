@@ -13,6 +13,7 @@
         "chat_prefix": { "type": "string", "maxLength": 64 },
         "admin_chat_prefix": { "type": "string", "maxLength": 64 },
         "hostname_format": { "type": "string", "maxLength": 255 },
+        "hostname_idle": { "type": "string", "maxLength": 255 },
         "demo": {
           "type": "object",
           "properties": {

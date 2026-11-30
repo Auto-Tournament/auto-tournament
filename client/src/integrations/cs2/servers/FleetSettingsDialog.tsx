@@ -34,6 +34,7 @@ interface FieldSpec {
 
 export const FLEET_SETTING_FIELDS: FieldSpec[] = [
   { path: 'config.hostname_format', kind: 'text', group: 'config', applied: true },
+  { path: 'config.hostname_idle', kind: 'text', group: 'config', applied: true },
   { path: 'config.scrim_knife', kind: 'bool', group: 'config', applied: true },
   {
     path: 'config.series_end_kick_delay.no_demo',

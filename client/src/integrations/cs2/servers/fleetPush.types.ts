@@ -25,6 +25,7 @@ export interface FleetConfigSettings {
   chat_prefix?: string;
   admin_chat_prefix?: string;
   hostname_format?: string;
+  hostname_idle?: string;
   demo?: { path?: string; name_format?: string };
   series_end_kick_delay?: { no_demo?: number; demo_no_upload?: number; demo_upload?: number };
   offline_pause_minutes?: number;

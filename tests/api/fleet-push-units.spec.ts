@@ -12,7 +12,9 @@ import {
   mergeSettings,
   redactSettings,
   settingsHelloNeeded,
+  siteHostname,
   validateSettings,
+  withSiteHostname,
   type FleetSettings,
 } from '../../api/src/integrations/cs2/fleet/push/settings';
 import {
@@ -239,6 +241,26 @@ test.describe('fleet pushes: settings', () => {
     expect(validatePayload('cmd', cmd).ok).toBe(true);
     expect(buildServerConfigPayload(1, { config: {}, match: {} })).toBeNull();
     expect(buildSettingsSetCmd({ config: {}, match: {} })).toBeNull();
+  });
+
+  test('hostname_idle defaults to the site address; an admin value or "" wins', () => {
+    expect(siteHostname('https://cs.example.org')).toBe('cs.example.org');
+    expect(siteHostname('https://cs.example.org:8443/x')).toBe('cs.example.org:8443');
+    expect(siteHostname('')).toBeNull();
+    expect(siteHostname('not a url')).toBeNull();
+    const none: FleetSettings = { config: {}, match: {} };
+    const withHost = withSiteHostname(none, 'cs.example.org');
+    expect(withHost.config.hostname_idle).toBe('cs.example.org');
+    // With it, there is a server.config to send (and it passes the schema).
+    const cfg = buildServerConfigPayload(2, withHost);
+    expect(cfg?.settings.hostname_idle).toBe('cs.example.org');
+    expect(validatePayload('server.config', cfg).ok).toBe(true);
+    const own: FleetSettings = { config: { hostname_idle: 'LAN 2026' }, match: {} };
+    expect(withSiteHostname(own, 'cs.example.org').config.hostname_idle).toBe('LAN 2026');
+    const off: FleetSettings = { config: { hostname_idle: '' }, match: {} };
+    expect(withSiteHostname(off, 'cs.example.org').config.hostname_idle).toBe('');
+    expect(withSiteHostname(none, null)).toBe(none);
+    expect(validateSettings({ config: { hostname_idle: 'cs.example.org' } }).ok).toBe(true);
   });
 
   test('the status HTTP token is write-only: redacted in responses, kept by a save that omits it', () => {
