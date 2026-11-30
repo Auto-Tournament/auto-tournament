@@ -193,14 +193,16 @@ test.describe.serial('Fleet pushes: admins, settings, switches, match.update', (
       cfg = await client.nextOfType('server.config');
     }
     expectValid(cfg);
-    expect(cfg.payload).toEqual({
-      rev: savedBody.rev,
-      settings: {
-        hostname_format: '{TEAM1} vs {TEAM2}',
-        scrim_knife: false,
-        status_http: { token: 'tok-123' },
-      },
+    // hostname_idle: the site's address by default (FRONTEND_BASE_URL), when the API has one.
+    const { hostname_idle: idle, ...sent } = (cfg.payload as { settings: Record<string, unknown> })
+      .settings;
+    expect((cfg.payload as { rev: number }).rev).toBe(savedBody.rev);
+    expect(sent).toEqual({
+      hostname_format: '{TEAM1} vs {TEAM2}',
+      scrim_knife: false,
+      status_http: { token: 'tok-123' },
     });
+    if (idle !== undefined) expect(idle).toMatch(/^[a-z0-9.:-]+$/i);
     const cmd = await client.nextOfType('cmd');
     expectValid(cmd);
     expect(cmd.payload).toMatchObject({
