@@ -76,6 +76,7 @@ const CONFIG_FIELDS: Record<string, Field> = {
   chat_prefix: { kind: 'string', max: 64 },
   admin_chat_prefix: { kind: 'string', max: 64 },
   hostname_format: { kind: 'string', max: 127 },
+  hostname_idle: { kind: 'string', max: 127 },
   demo: {
     kind: 'object',
     fields: { path: { kind: 'string', max: 255 }, name_format: { kind: 'string', max: 255 } },
@@ -340,6 +341,24 @@ export async function getDefaultSettings(): Promise<{
   };
 }
 
+/** The site's address (FRONTEND_BASE_URL's host, e.g. "cs.example.org"), or null without one. */
+export function siteHostname(base = process.env.FRONTEND_BASE_URL): string | null {
+  try {
+    return new URL((base ?? '').trim()).host || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * `hostname_idle` defaults to the site's address: with no match loaded the server's hostname (the
+ * Tab scoreboard's header) says where it belongs. An admin's value wins; "" keeps the server's own.
+ */
+export function withSiteHostname(s: FleetSettings, host = siteHostname()): FleetSettings {
+  if (!host || s.config.hostname_idle !== undefined) return s;
+  return { ...s, config: { ...s.config, hostname_idle: host } };
+}
+
 export function overrideOf(prefs: ServerPrefs): FleetSettings | null {
   return asSettings(prefs.settings);
 }
@@ -357,7 +376,7 @@ export async function effectiveSettings(serverId: string): Promise<{
     rev: def.rev,
     defaults: def.settings,
     override,
-    effective: mergeSettings(def.settings, override),
+    effective: withSiteHostname(mergeSettings(def.settings, override)),
     prefs,
   };
 }
