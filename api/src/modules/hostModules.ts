@@ -63,6 +63,7 @@ export const HOST_MODULES: readonly string[] = [
   'utils/simulationTimescale',
   'utils/tournamentRow',
   'utils/tournamentStarted',
+  'utils/earlierMatch',
   'utils/viewerIdentity',
 ];
 

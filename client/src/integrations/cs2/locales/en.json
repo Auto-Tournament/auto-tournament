@@ -332,6 +332,7 @@
     "breakEyebrow": "Break between matches",
     "opensInTitle": "The veto opens in",
     "notStartedTitle": "The veto opens when the tournament starts",
+    "waitsForMatchTitle": "The veto opens after your previous match",
     "notStartedBody": "Until then, the maps below are the pool.",
     "title": "map veto",
     "sideInWindow": "Choose CT or T in the window.",

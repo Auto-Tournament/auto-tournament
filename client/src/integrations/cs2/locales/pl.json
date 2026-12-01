@@ -334,6 +334,7 @@
     "breakEyebrow": "Przerwa między meczami",
     "opensInTitle": "Weto otwiera się za",
     "notStartedTitle": "Weto otworzy się, gdy turniej się zacznie",
+    "waitsForMatchTitle": "Weto otworzy się po waszym poprzednim meczu",
     "notStartedBody": "Do tego czasu mapy poniżej to pula.",
     "title": "weto map",
     "sideInWindow": "Wybierz CT lub T w oknie.",

@@ -332,6 +332,7 @@
     "breakEyebrow": "경기 사이 휴식",
     "opensInTitle": "밴/픽 시작까지",
     "notStartedTitle": "밴/픽은 대회가 시작되면 열려요",
+    "waitsForMatchTitle": "밴/픽은 이전 경기가 끝나면 열려요",
     "notStartedBody": "그때까지 아래 맵이 맵 풀이에요.",
     "title": "맵 밴/픽",
     "sideInWindow": "창에서 CT 또는 T를 고르세요.",

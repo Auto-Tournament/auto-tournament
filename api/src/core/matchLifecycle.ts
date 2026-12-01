@@ -810,6 +810,7 @@ async function processSeriesEnd(
       if (tournament?.type === 'shuffle') {
         await checkAndAdvanceShuffleRound(tournamentIdForMatch(match), match.round);
       }
+      await (await import('../services/roundRobinProgressionService')).openNextVetoes(match);
       await checkTournamentCompletion(tournamentIdForMatch(match));
 
       // Free the resource for drawn matches too
@@ -939,6 +940,7 @@ async function processSeriesEnd(
 
   // Pairs the next Swiss round when this one is done, then checks whether the
   // tournament is complete.
+  await (await import('../services/roundRobinProgressionService')).openNextVetoes(match);
   await checkTournamentCompletion(tournamentIdForMatch(match));
   return true;
 }

@@ -332,6 +332,7 @@
     "breakEyebrow": "Paus mellan matcher",
     "opensInTitle": "Vetot öppnar om",
     "notStartedTitle": "Vetot öppnar när turneringen startar",
+    "waitsForMatchTitle": "Vetot öppnar efter er förra match",
     "notStartedBody": "Tills dess är kartorna nedan poolen.",
     "title": "kartveto",
     "sideInWindow": "Välj CT eller T i fönstret.",

@@ -22,6 +22,7 @@ import type { DbMatchRow } from '../../../types/database.types';
 import { cs2Settings } from '../settingsReaders';
 import { autoCompleteVetoForMatch } from './simulation';
 import { isVoteVeto, MM_VOTE_SECONDS } from './vote';
+import { WAITS_FOR_EARLIER_MATCH_SQL } from '../../../utils/earlierMatch';
 
 // Each second: a matchmaking vote's turn is only 10 s (./vote.ts).
 const TICK_MS = 1_000;
@@ -198,6 +199,7 @@ async function tournamentVetoMatches(): Promise<DbMatchRow[]> {
         AND (m.held_until IS NULL OR m.held_until <= EXTRACT(EPOCH FROM NOW())::int)
         AND t.paused_at IS NULL
         AND (m.server_id IS NULL OR m.server_id = '')
+        AND NOT ${WAITS_FOR_EARLIER_MATCH_SQL}
         AND (
           (m.veto_state IS NULL AND m.status IN ('pending', 'ready'))
           OR (m.veto_state IS NOT NULL AND m.status IN ('pending', 'ready') AND m.veto_state NOT LIKE '%"status":"completed"%')

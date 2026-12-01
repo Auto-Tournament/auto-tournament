@@ -332,6 +332,7 @@
     "breakEyebrow": "Nghỉ giữa các trận",
     "opensInTitle": "Veto mở sau",
     "notStartedTitle": "Veto mở khi giải đấu bắt đầu",
+    "waitsForMatchTitle": "Veto mở sau trận đấu trước của bạn",
     "notStartedBody": "Cho đến lúc đó, các bản đồ bên dưới là nhóm bản đồ.",
     "title": "veto bản đồ",
     "sideInWindow": "Chọn CT hoặc T trong cửa sổ.",

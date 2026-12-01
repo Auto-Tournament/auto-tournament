@@ -333,6 +333,7 @@
     "breakEyebrow": "Pauză între meciuri",
     "opensInTitle": "Veto-ul se deschide în",
     "notStartedTitle": "Veto-ul se deschide când începe turneul",
+    "waitsForMatchTitle": "Veto-ul se deschide după meciul vostru anterior",
     "notStartedBody": "Până atunci, hărțile de mai jos sunt setul.",
     "title": "veto hărți",
     "sideInWindow": "Alege CT sau T în fereastră.",

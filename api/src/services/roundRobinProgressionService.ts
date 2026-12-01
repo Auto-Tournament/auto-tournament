@@ -94,3 +94,28 @@ export async function advanceRoundRobinTournament(tournamentId: number): Promise
     return;
   }
 }
+
+/**
+ * `finished` is done: its teams' next matches whose veto waited on it open now
+ * (`onMatchReady`: the break between matches, then the "your veto" notices).
+ */
+export async function openNextVetoes(finished: DbMatchRow): Promise<void> {
+  const tournament = await db.queryOneAsync<DbTournamentRow>(
+    'SELECT * FROM tournament WHERE id = ?',
+    [finished.tournament_id]
+  );
+  if (!tournament || (tournament.type !== 'round_robin' && tournament.type !== 'groups')) return;
+  if (!integrationForMatch(tournament).capabilities.veto) return;
+  const { WAITS_FOR_EARLIER_MATCH_SQL } = await import('../utils/earlierMatch');
+  const teams = [finished.team1_id ?? '', finished.team2_id ?? ''];
+  const next = await db.queryAsync<DbMatchRow>(
+    `SELECT * FROM matches m
+      WHERE m.tournament_id = ? AND m.round > ? AND m.status = 'pending'
+        AND (m.server_id IS NULL OR m.server_id = '') AND m.veto_state IS NULL
+        AND m.team1_id IS NOT NULL AND m.team2_id IS NOT NULL AND m.team1_id <> m.team2_id
+        AND (m.team1_id IN (?, ?) OR m.team2_id IN (?, ?))
+        AND NOT ${WAITS_FOR_EARLIER_MATCH_SQL}`,
+    [finished.tournament_id, finished.round, ...teams, ...teams]
+  );
+  for (const match of next) await makeMatchReady(match);
+}

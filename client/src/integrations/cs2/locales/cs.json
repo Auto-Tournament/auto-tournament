@@ -334,6 +334,7 @@
     "breakEyebrow": "Pauza mezi zápasy",
     "opensInTitle": "Veto se otevře za",
     "notStartedTitle": "Veto se otevře, až turnaj začne",
+    "waitsForMatchTitle": "Veto se otevře po vašem předchozím zápase",
     "notStartedBody": "Do té doby jsou mapy níže pool.",
     "title": "veto map",
     "sideInWindow": "Vyber v okně CT nebo T.",

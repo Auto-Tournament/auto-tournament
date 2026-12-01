@@ -303,6 +303,23 @@ test.describe.serial('Round robin completion', () => {
       expect(created).toHaveLength(6);
       expect(created.every((m) => m.status === 'pending')).toBe(true);
 
+      // One veto per team at a time: round 1's are open, later rounds wait on it.
+      const vetoOf = async (slug: string) => {
+        const res = await request.get(`/api/veto/${slug}`, { headers: getAuthHeader() });
+        return ((await res.json()) as { veto?: { waitsForMatch?: boolean } }).veto;
+      };
+      const r1 = created.find((m) => m.round === 1)!;
+      const r2 = created.find((m) => m.round === 2)!;
+      const r3 = created.find((m) => m.round === 3)!;
+      expect((await vetoOf(r1.slug))?.waitsForMatch, 'round 1 veto is open').toBeFalsy();
+      expect((await vetoOf(r2.slug))?.waitsForMatch, 'round 2 waits on round 1').toBe(true);
+      const early = await request.post(`/api/veto/${r2.slug}/action`, {
+        headers: getAuthHeader(),
+        data: { mapId: 'de_dust2', action: 'ban', actAs: 'team1' },
+      });
+      expect(early.status()).toBe(409);
+      expect(((await early.json()) as { code?: string }).code).toBe('waits_for_match');
+
       // Play round 1 anyway (the events do not care about the veto).
       for (const match of created.filter((m) => m.round === 1)) {
         await playBo1(request, match, 'team1', 13, 5);
@@ -325,6 +342,8 @@ test.describe.serial('Round robin completion', () => {
         after.filter((m) => m.round > 1).map((m) => m.status),
         'CS2 rounds after 1 are still held for the veto'
       ).toEqual(['pending', 'pending', 'pending', 'pending']);
+      expect((await vetoOf(r2.slug))?.waitsForMatch, 'round 2 opens after round 1').toBeFalsy();
+      expect((await vetoOf(r3.slug))?.waitsForMatch, 'round 3 waits on round 2').toBe(true);
     }
   );
 });

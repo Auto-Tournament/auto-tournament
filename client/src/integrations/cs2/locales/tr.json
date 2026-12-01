@@ -332,6 +332,7 @@
     "breakEyebrow": "Maçlar arası mola",
     "opensInTitle": "Veto açılışına",
     "notStartedTitle": "Veto turnuva başlayınca açılır",
+    "waitsForMatchTitle": "Veto önceki maçınızdan sonra açılır",
     "notStartedBody": "O zamana kadar aşağıdaki haritalar havuzdur.",
     "title": "harita vetosu",
     "sideInWindow": "Pencereden CT veya T seç.",

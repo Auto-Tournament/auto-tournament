@@ -332,6 +332,7 @@
     "breakEyebrow": "試合間の休憩",
     "opensInTitle": "BAN/ピック開始まで",
     "notStartedTitle": "BAN/ピックはトーナメント開始後に始まります",
+    "waitsForMatchTitle": "BAN/ピックは前の試合が終わると始まります",
     "notStartedBody": "それまでは、下のマップがプールです。",
     "title": "マップ BAN/ピック",
     "sideInWindow": "ウィンドウで CT か T を選んでください。",
