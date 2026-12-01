@@ -2214,7 +2214,10 @@ router.post('/', async (req: Request, res: Response) => {
  *       For a site that registers its players before teams exist (the same API
  *       token as the teams API). Body: an array of players, or
  *       `{ "players": [...] }`. Each player: `steamId`, `name`, and
- *       optionally `discordId` (string), `oidcSubject` (the `sub` of
+ *       optionally `discordId` (string), `discordVerified` (true when
+ *       the site checked that Discord account, for example through a Discord
+ *       login on its side: it is then linked like a Discord sign-in here),
+ *       `oidcSubject` (the `sub` of
  *       their login on the site's OpenID Connect server) and `rating` (a
  *       starting rating on this site's scale, 100–5000; new players start at
  *       1500). Shuffle teams are balanced on it. A rating only applies while
@@ -2529,6 +2532,7 @@ async function importPlayers(req: Request, res: Response) {
       name,
       ...(p.discordId !== undefined ? { discordId: p.discordId } : {}),
       ...(p.oidcSubject !== undefined ? { oidcSubject: p.oidcSubject } : {}),
+      ...(p.discordVerified === true ? { discordVerified: true } : {}),
     } as CreatePlayerInput);
   }
   try {

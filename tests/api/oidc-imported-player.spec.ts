@@ -36,10 +36,11 @@ async function oidcSignIn(sub: string, name: string) {
 
 async function linkedTo(
   request: Parameters<typeof signInViaRequest>[0],
-  sub: string
+  sub: string,
+  provider = 'oidc'
 ): Promise<string[]> {
   const res = await request.get(
-    `/api/test/auth-identities?provider=oidc&providerUserId=${encodeURIComponent(sub)}`
+    `/api/test/auth-identities?provider=${provider}&providerUserId=${encodeURIComponent(sub)}`
   );
   expect(res.ok(), await res.text()).toBe(true);
   return ((await res.json()) as { steamIds: string[] }).steamIds;
@@ -158,3 +159,29 @@ test(
     expect(await linkedTo(request, `kc-${stamp}-unknown`)).not.toContain(sid(6));
   }
 );
+
+test('players API: discordVerified links the imported Discord ID', TAGS, async ({ request }) => {
+  expect(await signInViaRequest(request)).toBe(true);
+  const headers = getAuthHeader();
+  const verified = `1${stamp}0000000081`;
+  const unverified = `1${stamp}0000000082`;
+  const res = await request.post('/api/players/import', {
+    headers,
+    data: [
+      { steamId: sid(7), name: 'Verified', discordId: verified, discordVerified: true },
+      { steamId: sid(8), name: 'Unverified', discordId: unverified },
+    ],
+  });
+  expect(res.status(), await res.text()).toBe(200);
+  expect(await linkedTo(request, verified, 'discord')).toEqual([sid(7)]);
+  expect(await linkedTo(request, unverified, 'discord')).toEqual([]);
+
+  // Another player claiming the same verified account is refused with a warning.
+  const again = await request.post('/api/players/import', {
+    headers,
+    data: [{ steamId: sid(9), name: 'Claimer', discordId: verified, discordVerified: true }],
+  });
+  const body = (await again.json()) as { warnings?: string[] };
+  expect(body.warnings?.join(' ')).toMatch(/linked to another player/);
+  expect(await linkedTo(request, verified, 'discord')).toEqual([sid(7)]);
+});
