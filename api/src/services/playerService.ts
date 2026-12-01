@@ -9,6 +9,7 @@ import { settingsService } from './settingsService';
 import { MAIN_RATING_SQL, getGameRating, getPlayerGameRatings, setGameRating } from './gameRatings';
 import { eloToOpenSkill } from './ratingService';
 import { playerIdentity } from './playerIdentity';
+import { authIdentityService } from './authIdentityService';
 import { notifyAdminListMaybeChanged } from './adminListEvents';
 import {
   abbreviateId,
@@ -75,6 +76,8 @@ export interface CreatePlayerInput {
   discordId?: Untrusted;
   /** Imports only: an OpenID Connect login's `sub` (see applyImportedOidcSubjects). */
   oidcSubject?: Untrusted;
+  /** Imports only: the integrator checked `discordId` (see linkImportedDiscordIds). */
+  discordVerified?: boolean;
 }
 
 export interface UpdatePlayerInput {
@@ -454,6 +457,38 @@ class PlayerService {
    * caller to merge into its response.
    */
   /**
+   * `discordVerified` imports: the integrator proved the Discord account, so it
+   * is linked like a Discord sign-in. Only when it is the player's stored ID; never taken from another player.
+   */
+  async linkImportedDiscordIds(entries: ImportedDiscordId[]): Promise<string[]> {
+    const warnings: string[] = [];
+    for (const entry of entries) {
+      try {
+        const state = (await this.getImportDiscordIdState([entry.steamId])).get(entry.steamId);
+        if (state?.discordId !== entry.discordId) continue;
+        const outcome = await authIdentityService.linkIdentityIfUnowned(
+          'discord',
+          entry.discordId,
+          entry.steamId
+        );
+        if (outcome === 'taken') {
+          warnings.push(
+            `${describePlayer(entry)}: that Discord account is linked to another player; not linked.`
+          );
+        } else if (outcome === 'provider_in_use') {
+          warnings.push(
+            `${describePlayer(entry)}: already has another Discord account linked; kept it.`
+          );
+        }
+      } catch (error) {
+        log.warn(`Failed to link imported Discord ID for player ${entry.steamId}`, { error });
+        warnings.push(`${describePlayer(entry)}: Discord account could not be linked.`);
+      }
+    }
+    return warnings;
+  }
+
+  /**
    * Imported OpenID Connect subjects (an integrator's login `sub`): stored on
    * a player who has none. Never overwritten, and never given to a second
    * player; both are warnings, not errors.
@@ -803,7 +838,12 @@ class PlayerService {
     // rule: pull them out here (bad ones become warnings, not errors) and apply
     // them once the rows exist. The inputs passed on carry no discordId, so
     // createPlayer's strict validation never fails a row over one.
-    const normalised = normalisePlayerDiscordIds(players.map((p) => ({ ...p, steamId: p.id })));
+    const verifiedDiscord = new Set(
+      players.filter((p) => p.discordVerified === true).map((p) => p.id)
+    );
+    const normalised = normalisePlayerDiscordIds(
+      players.map(({ discordVerified: _verified, ...p }) => ({ ...p, steamId: p.id }))
+    );
     const warnings = [...normalised.warnings];
     const succeeded = new Set<string>();
 
@@ -834,6 +874,13 @@ class PlayerService {
     warnings.push(
       ...(await this.applyImportedDiscordIds(
         normalised.discordIds.filter((entry) => succeeded.has(entry.steamId))
+      ))
+    );
+    warnings.push(
+      ...(await this.linkImportedDiscordIds(
+        normalised.discordIds.filter(
+          (entry) => succeeded.has(entry.steamId) && verifiedDiscord.has(entry.steamId)
+        )
       ))
     );
     warnings.push(
