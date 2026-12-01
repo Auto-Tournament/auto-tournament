@@ -838,7 +838,9 @@ class PlayerService {
     // rule: pull them out here (bad ones become warnings, not errors) and apply
     // them once the rows exist. The inputs passed on carry no discordId, so
     // createPlayer's strict validation never fails a row over one.
-    const verifiedDiscord = new Set(players.filter((p) => p.discordVerified === true).map((p) => p.id));
+    const verifiedDiscord = new Set(
+      players.filter((p) => p.discordVerified === true).map((p) => p.id)
+    );
     const normalised = normalisePlayerDiscordIds(
       players.map(({ discordVerified: _verified, ...p }) => ({ ...p, steamId: p.id }))
     );
