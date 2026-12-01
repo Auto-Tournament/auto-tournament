@@ -186,7 +186,8 @@ export function resolveProviderSettings(
   const enabled = stored?.enabled ?? def.defaultEnabled;
   const clientId = def.env.clientId ? (stored?.clientId ?? null) : null;
   const secret = stored?.secret ?? null;
-  const issuerUrl = def.hasIssuer ? (stored?.issuerUrl ?? null) : null;
+  // OIDC_ISSUER_URL is saved as given; discovery appends /.well-known to it.
+  const issuerUrl = def.hasIssuer ? stored?.issuerUrl?.replace(/\/+$/, '') || null : null;
   const label = def.hasIssuer ? (stored?.label ?? null) : null;
   const logo = def.hasIssuer ? (stored?.logo ?? null) : null;
   const buttonColor = def.hasIssuer ? (stored?.buttonColor ?? null) : null;

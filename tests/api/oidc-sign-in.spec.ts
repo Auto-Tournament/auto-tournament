@@ -123,6 +123,13 @@ test.describe('OpenID Connect: pure rules', () => {
     expect(
       resolveProviderSettings(DEF, { ...base, issuerUrl: 'https://sso.example.com' }).active
     ).toBe(true);
+    // An issuer saved from OIDC_ISSUER_URL with a trailing slash (Authentik shows it that way).
+    expect(
+      resolveProviderSettings(DEF, {
+        ...base,
+        issuerUrl: 'https://sso.example.com/application/o/at/',
+      }).issuerUrl
+    ).toBe('https://sso.example.com/application/o/at');
   });
 });
 
