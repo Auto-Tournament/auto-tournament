@@ -332,6 +332,7 @@
     "breakEyebrow": "比赛间休息",
     "opensInTitle": "禁选开启倒计时",
     "notStartedTitle": "禁选将在赛事开始后开启",
+    "waitsForMatchTitle": "禁选将在你们的上一场比赛结束后开启",
     "notStartedBody": "在此之前，下方的地图就是地图池。",
     "title": "地图禁选",
     "sideInWindow": "在窗口中选择 CT 或 T。",

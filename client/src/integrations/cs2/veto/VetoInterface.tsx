@@ -630,7 +630,11 @@ export const VetoInterface: React.FC<VetoInterfaceProps> = ({
           }}
         >
           <Typography sx={{ fontWeight: 600, fontSize: '1.25rem' }}>
-            {t('vetoInterface.notStartedTitle')}
+            {t(
+              vetoState.waitsForMatch
+                ? 'vetoInterface.waitsForMatchTitle'
+                : 'vetoInterface.notStartedTitle'
+            )}
           </Typography>
           <Typography color="text.secondary" sx={{ maxWidth: 560 }}>
             {t('vetoInterface.notStartedBody')}

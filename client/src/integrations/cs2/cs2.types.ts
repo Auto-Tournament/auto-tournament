@@ -318,6 +318,8 @@ export interface VetoState {
   startsAt?: string;
   /** A bracket match whose tournament has not started: the veto is closed, no turn or clock. */
   notStarted?: boolean;
+  /** Round robin: a team in it still has an earlier match to play. */
+  waitsForMatch?: boolean;
   /** A matchmaking vote: the current step's votes, steam id → map or side. */
   votes?: Record<string, string>;
 }

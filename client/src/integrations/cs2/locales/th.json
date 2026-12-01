@@ -332,6 +332,7 @@
     "breakEyebrow": "พักระหว่างแมตช์",
     "opensInTitle": "วีโต้เปิดใน",
     "notStartedTitle": "วีโต้จะเปิดเมื่อทัวร์นาเมนต์เริ่ม",
+    "waitsForMatchTitle": "วีโต้จะเปิดหลังจบแมตช์ก่อนหน้าของคุณ",
     "notStartedBody": "ระหว่างนี้ แมพด้านล่างคือพูล",
     "title": "วีโต้แมพ",
     "sideInWindow": "เลือก CT หรือ T ในหน้าต่าง",

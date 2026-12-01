@@ -332,6 +332,7 @@
     "breakEyebrow": "Pause mellem kampe",
     "opensInTitle": "Vetoet åbner om",
     "notStartedTitle": "Vetoet åbner, når turneringen starter",
+    "waitsForMatchTitle": "Vetoet åbner efter jeres forrige kamp",
     "notStartedBody": "Indtil da er banerne nedenfor puljen.",
     "title": "baneveto",
     "sideInWindow": "Vælg CT eller T i vinduet.",

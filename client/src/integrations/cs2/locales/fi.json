@@ -332,6 +332,7 @@
     "breakEyebrow": "Tauko otteluiden välillä",
     "opensInTitle": "Veto avautuu",
     "notStartedTitle": "Veto avautuu, kun turnaus alkaa",
+    "waitsForMatchTitle": "Veto avautuu edellisen ottelunne jälkeen",
     "notStartedBody": "Siihen asti alla olevat kartat ovat pooli.",
     "title": "karttaveto",
     "sideInWindow": "Valitse CT tai T ikkunassa.",

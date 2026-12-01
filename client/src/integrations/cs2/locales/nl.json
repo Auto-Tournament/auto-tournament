@@ -332,6 +332,7 @@
     "breakEyebrow": "Pauze tussen wedstrijden",
     "opensInTitle": "De veto opent over",
     "notStartedTitle": "De veto opent als het toernooi begint",
+    "waitsForMatchTitle": "De veto opent na jullie vorige wedstrijd",
     "notStartedBody": "Tot dan zijn de maps hieronder de pool.",
     "title": "mapveto",
     "sideInWindow": "Kies CT of T in het venster.",

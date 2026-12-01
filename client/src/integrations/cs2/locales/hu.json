@@ -332,6 +332,7 @@
     "breakEyebrow": "Szünet a meccsek között",
     "opensInTitle": "A veto ennyi idő múlva nyílik",
     "notStartedTitle": "A veto a verseny kezdetekor nyílik",
+    "waitsForMatchTitle": "A veto az előző meccsetek után nyílik",
     "notStartedBody": "Addig az alábbi pályák alkotják a készletet.",
     "title": "pályaveto",
     "sideInWindow": "Válassz CT-t vagy T-t az ablakban.",

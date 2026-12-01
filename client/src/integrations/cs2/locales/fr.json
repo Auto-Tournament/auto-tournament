@@ -333,6 +333,7 @@
     "breakEyebrow": "Pause entre les matchs",
     "opensInTitle": "Le veto s’ouvre dans",
     "notStartedTitle": "Le veto s’ouvre quand le tournoi commence",
+    "waitsForMatchTitle": "Le veto s’ouvre après votre match précédent",
     "notStartedBody": "D’ici là, les cartes ci-dessous forment le pool.",
     "title": "veto des cartes",
     "sideInWindow": "Choisissez CT ou T dans la fenêtre.",
