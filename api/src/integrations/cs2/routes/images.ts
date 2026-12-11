@@ -9,7 +9,8 @@
  *
  * They are Valve's, so neither the platform nor csm ships them: a connected csm host reads
  * each from its own CS2 install the first time it is asked for (fleet/hosts/assets.ts), and
- * the platform keeps it in DATA_DIR/cache/cs2-pictures. With no host, a picture is a 404.
+ * the platform keeps it in DATA_DIR/cache/cs2-pictures. With no host, a picture is a 404; one
+ * that missed is asked for again when a host comes online.
  */
 
 import fs from 'fs';
@@ -18,6 +19,7 @@ import { Router, type Request, type Response } from 'express';
 import { DATA_DIR } from '../../../config/dataDir';
 import { log } from '../../../utils/logger';
 import { fetchHostAsset } from '../fleet/hosts/assets';
+import { hostEvents } from '../fleet/hosts/gateway';
 import type { HostAssetSet } from '../fleet/protocol/host/v1';
 
 const router = Router();
@@ -28,6 +30,9 @@ const FILE = /^[a-z0-9_-]{1,150}\.(webp|png|svg)$/;
 /** A picture no host had (or with no host connected) is not asked for again this long. */
 const MISS_TTL_MS = 10 * 60 * 1000;
 const misses = new Map<string, number>();
+// A host that comes online may have what was missing (often: no host was connected at all), so
+// pictures load as soon as csm connects instead of up to MISS_TTL_MS later.
+hostEvents.on('online', () => misses.clear());
 const inFlight = new Map<string, Promise<string | null>>();
 
 /** What a cached file is, from its first bytes: the name keeps the .webp the pages ask for. */

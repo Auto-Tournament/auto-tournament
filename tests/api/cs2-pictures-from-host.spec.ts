@@ -85,6 +85,36 @@ test.describe.serial('CS2 pictures from a csm host', () => {
     csm.close();
   });
 
+  test('a missed picture is asked for again when a host comes online', async ({ request }) => {
+    const file = `de_spec_late_${Date.now()}.webp`;
+    const first = await link(request);
+    const picture = request.get(`/api/game/cs2/img/maps-480/${file}`);
+    const ask = await first.csm.nextCommand('host.asset');
+    first.csm.sendReliable(
+      'host.result',
+      { status: 'failed', error: { code: 'not_found', message: 'not in this install' } },
+      { ref: ask.id }
+    );
+    expect((await picture).status()).toBe(404);
+    // Missed: not asked again right away.
+    expect((await request.get(`/api/game/cs2/img/maps-480/${file}`)).status()).toBe(404);
+    await expect(first.csm.nextCommand('host.asset', 1000)).rejects.toThrow();
+    first.csm.close();
+
+    // A host comes online: the platform asks again.
+    const second = await link(request);
+    const again = request.get(`/api/game/cs2/img/maps-480/${file}`);
+    const retry = await second.csm.nextCommand('host.asset');
+    expect(retry.payload).toMatchObject({ set: 'maps-480', file });
+    second.csm.sendReliable(
+      'host.result',
+      { status: 'failed', error: { code: 'not_found', message: 'not in this install' } },
+      { ref: retry.id }
+    );
+    expect((await again).status()).toBe(404);
+    second.csm.close();
+  });
+
   test('odd names are refused without asking a host', async ({ request }) => {
     for (const path of ['skins/..%2Fpak01.webp', 'nope/de_dust2.webp', 'skins/A.webp']) {
       expect((await request.get(`/api/game/cs2/img/${path}`)).status()).toBe(404);
