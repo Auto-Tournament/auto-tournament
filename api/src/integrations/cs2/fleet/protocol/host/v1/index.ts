@@ -187,7 +187,7 @@ export interface HostCommands {
     accept_license?: 'noncommercial' | 'commercial';
   };
   'server.remove': Expiring & { server: string; keep_files?: boolean; force?: HostForce };
-  /** csm addition: existing servers enroll here (a new fleet key in fleet.cfg, minted at send time). */
+  /** csm addition: existing servers enroll here (a new fleet key in readyup/config.json, minted at send time). */
   'server.enroll': Expiring & { servers: string[]; enroll_key?: string; force?: HostForce };
   'server.set_launch_args': Expiring & { server: string; args: string[]; force?: HostForce };
   'host.update_game': Expiring & { servers?: string[]; force?: HostForce };

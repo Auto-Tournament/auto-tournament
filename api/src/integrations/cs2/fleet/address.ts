@@ -8,7 +8,7 @@
  *
  * 1. The admin's override on the link (`cs2_servers.host_override = 1`;
  *    ./link.ts). Nothing below touches it.
- * 2. `hello.host.public_addr` (fleet.cfg `public_addr`, `+ip`,
+ * 2. `hello.host.public_addr` (`fleet.public_addr` in Ready Up's config.json, `+ip`,
  *    `net_public_adr`), unless it is a private / loopback IP while the link's
  *    peer address is public: a server behind NAT reports the address it binds
  *    to, players need the one the platform sees.
