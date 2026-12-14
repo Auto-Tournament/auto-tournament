@@ -243,7 +243,7 @@
         },
         "ruleset": {
           "enum": ["default", "valve"],
-          "description": "docs/ESPORTS-MODE.md. valve: go-live execs ReadyUp/esports_live.cfg (Premier defaults + Valve's exceptions), knife sides refused, skins plugin inert, counted technical pauses. Absent: the server's readyup.cfg ruleset="
+          "description": "docs/ESPORTS-MODE.md. valve: go-live applies the built-in esports_live rules (Premier defaults + Valve's exceptions), knife sides refused, skins plugin inert, counted technical pauses. Absent: the server's ruleset setting (ru config set ruleset ...)"
         },
         "overrides": {
           "type": "object",
@@ -1361,7 +1361,7 @@
         },
         "ruleset": {
           "enum": ["default", "valve"],
-          "description": "Effective ruleset (match config, else the server's readyup.cfg)"
+          "description": "Effective ruleset (match config, else the server's ruleset setting)"
         },
         "effective_rules": {
           "type": "object",
@@ -1390,7 +1390,7 @@
               "additionalProperties": {
                 "enum": ["preset", "override", "match", "cvars", "cfg"]
               },
-              "description": "Where each differing value came from: override, match (a per-match rule key), cvars (match config cvars), cfg (readyup.cfg)"
+              "description": "Where each differing value came from: override, match (a per-match rule key), cvars (match config cvars), cfg (the server's config.json)"
             }
           },
           "description": "Ruleset preset + overrides as the server enforces them (docs/ESPORTS-MODE.md)"

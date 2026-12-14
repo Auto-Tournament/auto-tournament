@@ -14,7 +14,7 @@ import {
  * A machine linked again (e.g. to a fresh install) keeps its servers: Ready
  * Up on them has credentials this platform does not know, so the platform
  * sends csm `server.enroll` with a new fleet key (csm writes it into each
- * server's fleet.cfg and restarts it), and the server that enrolls with it
+ * server's readyup/config.json and restarts it), and the server that enrolls with it
  * joins the match pool on its first hello, unless its Ready Up reports
  * match off (a practice server). Only csm with the
  * `servers.enroll` capability gets it.

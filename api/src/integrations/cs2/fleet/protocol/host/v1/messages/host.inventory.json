@@ -20,7 +20,7 @@
     "address": {
       "type": "string",
       "maxLength": 255,
-      "description": "this machine's primary address (the one csm writes as public_addr into the fleet.cfg of servers it creates): where players connect to its servers unless a server reports its own. Absent from csm before 1.21."
+      "description": "this machine's primary address (the one csm writes as public_addr into the readyup/config.json of servers it creates): where players connect to its servers unless a server reports its own. Absent from csm before 1.21."
     },
     "license": {
       "type": "object",
