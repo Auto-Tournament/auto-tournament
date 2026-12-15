@@ -253,10 +253,9 @@ export function useMySkins() {
 
 /** The slots a loadout shows: knife and gloves always, then each weapon with a skin owned. */
 export function loadoutSlots(inventory: OwnedSkin[]): string[] {
-  const weapons = [
-    ...new Set(inventory.map((s) => s.slot).filter((s) => s !== 'knife' && s !== 'gloves')),
-  ];
-  return ['knife', 'gloves', ...weapons];
+  const fixed = ['agent_ct', 'agent_t', 'knife', 'gloves'];
+  const weapons = [...new Set(inventory.map((s) => s.slot).filter((s) => !fixed.includes(s)))];
+  return [...fixed, ...weapons];
 }
 
 /** "Factory New" … "Battle-Scarred" for a float, as CS2 names wear. */

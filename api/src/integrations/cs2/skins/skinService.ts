@@ -11,6 +11,10 @@
  * The catalogue is csm's skin export (`skin_images/skins.json`). Each skin a
  * player gets is rolled like a CS2 case: a random float (wear) and pattern
  * seed, unless a tournament reward pins them.
+ *
+ * Agents are items too (`weapon` is the game's item name, customplayer_...):
+ * one per side, in the agent_ct and agent_t slots, with no wear, pattern or
+ * StatTrak. Ready Up gets their model (catalogue `model`) in the loadout.
  */
 
 import { notificationService } from '../../../services/notificationService';
@@ -59,7 +63,8 @@ export function rememberWearLooks(skins: CatalogSkin[]): void {
 }
 
 export function skinImageUrl(image: string, float?: number | null): string {
-  if (/^https?:\/\//.test(image)) return image;
+  // An agent's picture is a full path already (another set: catalog()).
+  if (/^https?:\/\//.test(image) || image.startsWith('/')) return image;
   let file = image;
   if (typeof float === 'number' && Number.isFinite(float) && float >= 0.15) {
     const looks = wearLooks.get(image);
@@ -130,6 +135,54 @@ export interface CatalogSkin {
   wears?: WearPrices;
   /** A drop entry (dropEntries): the wear it drops in. */
   wear?: Wear;
+  /** An agent's model for Ready Up (`ctm_fbi/ctm_fbi_variantb`, under agents/models/). */
+  model?: string;
+}
+
+/** Agents players can pick, from csm's skins.json (`agents`). */
+export const AGENT_IMAGES_BASE = '/api/game/cs2/img/agents';
+
+/** Whether an item is an agent (the game's item name: customplayer_ctm_..., customplayer_tm_...). */
+export function isAgent(weapon: string): boolean {
+  return weapon.startsWith('customplayer_');
+}
+
+/**
+ * csm's agents as catalogue entries: the agent where a weapon goes and the
+ * faction where its finish goes, so "<weaponName> | <name>" reads as the
+ * game names it ("Special Agent Ava | FBI").
+ */
+export function agentEntries(raw: Untrusted): CatalogSkin[] {
+  if (!Array.isArray(raw)) return [];
+  const out: CatalogSkin[] = [];
+  for (const a of raw as Array<Record<string, Untrusted>>) {
+    const item = a?.item;
+    const model = a?.model;
+    const image = a?.image;
+    const rarity = a?.rarity as Rarity;
+    if (
+      typeof item !== 'string' ||
+      !isAgent(item) ||
+      typeof model !== 'string' ||
+      !/^[a-z0-9_]+\/[a-z0-9_]+$/.test(model) ||
+      typeof image !== 'string' ||
+      !/^[a-z0-9_]+\.webp$/.test(image) ||
+      !RARITIES.includes(rarity)
+    )
+      continue;
+    const full = typeof a.name === 'string' && a.name ? a.name : item;
+    const cut = full.lastIndexOf(' | ');
+    out.push({
+      weapon: item,
+      weaponName: cut > 0 ? full.slice(0, cut) : full,
+      name: cut > 0 ? full.slice(cut + 3) : '',
+      paintKit: 0,
+      rarity,
+      image: `${AGENT_IMAGES_BASE}/${image}`,
+      model,
+    });
+  }
+  return out;
 }
 
 /**
@@ -336,10 +389,10 @@ export function nextRarity(rarity: Rarity): Rarity | null {
   return i >= 0 && i < RARITIES.indexOf('ancient') ? RARITIES[i + 1] : null;
 }
 
-/** Knives and gloves are never traded up, nor given by a contract. */
+/** Knives, gloves and agents are never traded up, nor given by a contract. */
 export function tradeUpWeapon(weapon: string): boolean {
   const slot = slotOf(weapon);
-  return slot !== 'knife' && slot !== 'gloves';
+  return slot !== 'knife' && slot !== 'gloves' && !isAgent(weapon);
 }
 
 /**
@@ -357,7 +410,7 @@ export function tradeUpRule(
   if (ids.length !== count) return { ok: false, error: `A trade-up takes exactly ${count} skins.` };
   if (skins.length !== ids.length) return { ok: false, error: 'Those skins are not all yours.' };
   if (skins.some((s) => !tradeUpWeapon(s.weapon)))
-    return { ok: false, error: 'Knives and gloves cannot be traded up.' };
+    return { ok: false, error: 'Knives, gloves and agents cannot be traded up.' };
   const grades = new Set(skins.map((s) => s.rarity));
   if (grades.size !== 1) return { ok: false, error: 'The skins must all be of one grade.' };
   const from = skins[0].rarity;
@@ -460,6 +513,8 @@ const CT_ONLY = new Set([
 
 /** The one side that buys a weapon (2 T, 3 CT), or null when both do (knives and gloves too). */
 export function sideOf(weapon: string): 2 | 3 | null {
+  if (weapon.startsWith('customplayer_ctm_')) return 3;
+  if (weapon.startsWith('customplayer_tm_')) return 2;
   if (T_ONLY.has(weapon)) return 2;
   if (CT_ONLY.has(weapon)) return 3;
   return null;
@@ -489,8 +544,9 @@ export function slotSides(rows: LoadoutPick[]): Map<number, LoadoutTeam[]> {
   return out;
 }
 
-/** The loadout slot a weapon fills: every knife shares one, every glove one. */
+/** The loadout slot a weapon fills: every knife shares one, every glove one, and each side's agents one. */
 export function slotOf(weapon: string): string {
+  if (isAgent(weapon)) return sideOf(weapon) === 3 ? 'agent_ct' : 'agent_t';
   if (weapon.startsWith('weapon_knife') || weapon === 'weapon_bayonet') return 'knife';
   if (weapon.includes('gloves') || weapon.includes('handwraps')) return 'gloves';
   return weapon;
@@ -651,7 +707,7 @@ export function normalizeConfig(raw: Partial<SkinsConfig>): SkinsConfig {
 
 /** Weapons and knives can be StatTrak in CS2; gloves (and agents, music) cannot. */
 export function statTrakCapable(weapon: string): boolean {
-  return slotOf(weapon) !== 'gloves';
+  return slotOf(weapon) !== 'gloves' && !isAgent(weapon);
 }
 
 /** Roll StatTrak for one dropped skin: `chance` percent, for a skin that can have it. */
@@ -684,6 +740,11 @@ export function withPrices(
 ): CatalogSkin[] {
   if (Object.keys(prices).length === 0) return skins;
   return skins.map((s) => {
+    if (isAgent(s.weapon)) {
+      // One price, no wears: the market name is "<name> | <faction>".
+      const price = finishPrice(priceFor(prices, priceKey(s.weaponName, s.name, null)));
+      return price === undefined ? s : { ...s, price, rarity: rarityOfPrice(price) };
+    }
     const wears = priceFor(prices, priceKey(s.weaponName, s.name, variantOf(s.paintKitName)));
     const price = finishPrice(wears);
     return price === undefined ? s : { ...s, wears, price, rarity: rarityOfPrice(price) };
@@ -778,19 +839,31 @@ export interface LoadoutPayload {
   }>;
   knife?: Array<{ team: LoadoutTeam; defindex: number }>;
   gloves?: Array<{ team: LoadoutTeam; defindex: number }>;
+  agents?: Array<{ team: 2 | 3; model: string }>;
 }
 
 /**
  * Equipped rows as Ready Up's `skins.loadout` items: a paint per row with its
- * side, and the knife and gloves named per side so the plugin swaps them in.
- * Null with nothing it can paint.
+ * side, the knife and gloves named per side so the plugin swaps them in, and
+ * each side's agent by its model (`agentModels`: item name to model, from the
+ * catalogue). Null with nothing to send.
  */
-export function loadoutPayload(rows: LoadoutRow[]): LoadoutPayload | null {
+export function loadoutPayload(
+  rows: LoadoutRow[],
+  agentModels: ReadonlyMap<string, string> = new Map()
+): LoadoutPayload | null {
   // One row per side: the plugin uses a side's own (2 T, 3 CT) over "both" (0).
   const paints: LoadoutPayload['paints'] = [];
   const knife: Array<{ team: LoadoutTeam; defindex: number }> = [];
   const gloves: Array<{ team: LoadoutTeam; defindex: number }> = [];
+  const agents: Array<{ team: 2 | 3; model: string }> = [];
   for (const row of rows) {
+    if (isAgent(row.weapon)) {
+      const model = agentModels.get(row.weapon);
+      const team = sideOf(row.weapon);
+      if (model && team && !agents.some((a) => a.team === team)) agents.push({ team, model });
+      continue;
+    }
     const defindex = WEAPON_DEFINDEX[row.weapon];
     if (!defindex || !row.paint_kit) continue;
     const team = ([0, 2, 3].includes(Number(row.team)) ? Number(row.team) : 0) as LoadoutTeam;
@@ -807,8 +880,13 @@ export function loadoutPayload(rows: LoadoutRow[]): LoadoutPayload | null {
     if (row.slot === 'knife') knife.push({ team, defindex });
     if (row.slot === 'gloves') gloves.push({ team, defindex });
   }
-  if (!paints.length) return null;
-  return { paints, ...(knife.length ? { knife } : {}), ...(gloves.length ? { gloves } : {}) };
+  if (!paints.length && !agents.length) return null;
+  return {
+    paints,
+    ...(knife.length ? { knife } : {}),
+    ...(gloves.length ? { gloves } : {}),
+    ...(agents.length ? { agents } : {}),
+  };
 }
 
 export const skinService = {
@@ -832,16 +910,23 @@ export const skinService = {
   async catalog(): Promise<CatalogSkin[]> {
     if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return catalogCache.skins;
     try {
-      const body = (await fetchHostCatalog('skins.json')) as { skins?: CatalogSkin[] } | null;
+      const body = (await fetchHostCatalog('skins.json')) as {
+        skins?: CatalogSkin[];
+        agents?: Untrusted;
+      } | null;
       if (!body) throw new Error('no csm host has sent one yet');
       const skins = withPrices(
-        (body.skins ?? []).filter(
-          (s) =>
-            s &&
-            typeof s.weapon === 'string' &&
-            RARITIES.includes(s.rarity) &&
-            typeof s.image === 'string'
-        ),
+        [
+          ...(body.skins ?? []).filter(
+            (s) =>
+              s &&
+              typeof s.weapon === 'string' &&
+              RARITIES.includes(s.rarity) &&
+              typeof s.image === 'string'
+          ),
+          // csm 1.29.4 and newer list the agents too.
+          ...agentEntries(body.agents),
+        ],
         await skinPrices()
       );
       catalogCache = { at: Date.now(), skins, entries: dropEntries(skins) };
@@ -1367,7 +1452,7 @@ export const skinService = {
       weaponName: g.weapon_name,
       name: g.variant ? `${g.name} (${g.variant})` : g.name,
       rarity: g.rarity,
-      imageUrl: `${SKIN_IMAGES_BASE}/${g.image}`,
+      imageUrl: skinImageUrl(g.image),
     });
     const out = choices.map((c) => {
       const kept = c.chosen_skin_id ? byId.get(c.chosen_skin_id) : undefined;
@@ -1858,6 +1943,7 @@ export const skinService = {
     }>;
     knife?: Array<{ team: LoadoutTeam; defindex: number }>;
     gloves?: Array<{ team: LoadoutTeam; defindex: number }>;
+    agents?: Array<{ team: 2 | 3; model: string }>;
   } | null> {
     if (!(await this.config()).enabled) return null;
     const uid = await uidOf(steamId);
@@ -1876,7 +1962,10 @@ export const skinService = {
         WHERE l.player_uid = ?`,
       [uid]
     );
-    return loadoutPayload(rows);
+    const models = rows.some((r) => isAgent(r.weapon))
+      ? new Map((await this.catalog()).flatMap((s) => (s.model ? [[s.weapon, s.model]] : [])))
+      : undefined;
+    return loadoutPayload(rows, models);
   },
 
   /** Admin: the numbers at the top of the Skins page. */
@@ -2012,7 +2101,7 @@ export const skinService = {
             weaponName: rarest.weapon_name,
             name: rarest.name,
             rarity: rarest.rarity,
-            imageUrl: `${SKIN_IMAGES_BASE}/${rarest.image}`,
+            imageUrl: skinImageUrl(rarest.image),
             owner: rarest.owner,
           }
         : null,

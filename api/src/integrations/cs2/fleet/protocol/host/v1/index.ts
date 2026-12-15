@@ -220,7 +220,7 @@ export interface HostCommands {
 }
 
 export type HostAssetSet =
-  'maps-1280' | 'maps-480' | 'map-icons' | 'skins-256' | 'skins' | 'catalog';
+  'maps-1280' | 'maps-480' | 'map-icons' | 'skins-256' | 'skins' | 'agents' | 'catalog';
 
 export type HostCommandType = keyof HostCommands;
 

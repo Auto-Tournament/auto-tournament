@@ -1386,7 +1386,8 @@
     "equippedTitle": "装備中",
     "slot": {
       "knife": "ナイフ",
-      "gloves": "グローブ"
+      "gloves": "グローブ",
+      "agent": "エージェント"
     },
     "filter": {
       "all": "すべて",
@@ -1395,7 +1396,8 @@
       "smgs": "SMG",
       "heavy": "ヘビー",
       "knives": "ナイフ",
-      "gloves": "グローブ"
+      "gloves": "グローブ",
+      "agents": "エージェント"
     },
     "sortLabel": "並べ替え",
     "sort": {

@@ -1386,7 +1386,8 @@
     "equippedTitle": "Udstyret",
     "slot": {
       "knife": "Kniv",
-      "gloves": "Handsker"
+      "gloves": "Handsker",
+      "agent": "Agent"
     },
     "filter": {
       "all": "Alle",
@@ -1395,7 +1396,8 @@
       "smgs": "SMG'er",
       "heavy": "Tunge",
       "knives": "Knive",
-      "gloves": "Handsker"
+      "gloves": "Handsker",
+      "agents": "Agenter"
     },
     "sortLabel": "Sortér",
     "sort": {

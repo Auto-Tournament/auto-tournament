@@ -1380,7 +1380,8 @@
     "equippedTitle": "Ausgerüstet",
     "slot": {
       "knife": "Messer",
-      "gloves": "Handschuhe"
+      "gloves": "Handschuhe",
+      "agent": "Agent"
     },
     "filter": {
       "all": "Alle",
@@ -1389,7 +1390,8 @@
       "smgs": "MPs",
       "heavy": "Schwer",
       "knives": "Messer",
-      "gloves": "Handschuhe"
+      "gloves": "Handschuhe",
+      "agents": "Agenten"
     },
     "sortLabel": "Sortieren",
     "sort": {

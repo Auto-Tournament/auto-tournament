@@ -1380,7 +1380,8 @@
     "equippedTitle": "Uitgerust",
     "slot": {
       "knife": "Mes",
-      "gloves": "Handschoenen"
+      "gloves": "Handschoenen",
+      "agent": "Agent"
     },
     "filter": {
       "all": "Alles",
@@ -1389,7 +1390,8 @@
       "smgs": "SMG's",
       "heavy": "Zwaar",
       "knives": "Messen",
-      "gloves": "Handschoenen"
+      "gloves": "Handschoenen",
+      "agents": "Agenten"
     },
     "sortLabel": "Sorteren",
     "sort": {

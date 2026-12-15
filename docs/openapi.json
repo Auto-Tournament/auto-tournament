@@ -5610,7 +5610,7 @@
           "CS2"
         ],
         "summary": "A map or skin picture (public)",
-        "description": "set is maps-1280, maps-480, map-icons, skins-256 or skins. Read from a connected csm host's CS2 install the first time, then from the platform's disk cache.",
+        "description": "set is maps-1280, maps-480, map-icons, skins-256, skins or agents. Read from a connected csm host's CS2 install the first time, then from the platform's disk cache.",
         "parameters": [
           {
             "in": "path",

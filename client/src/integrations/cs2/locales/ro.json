@@ -1406,7 +1406,8 @@
     "equippedTitle": "Echipat",
     "slot": {
       "knife": "Cuțit",
-      "gloves": "Mănuși"
+      "gloves": "Mănuși",
+      "agent": "Agent"
     },
     "filter": {
       "all": "Toate",
@@ -1415,7 +1416,8 @@
       "smgs": "SMG-uri",
       "heavy": "Grele",
       "knives": "Cuțite",
-      "gloves": "Mănuși"
+      "gloves": "Mănuși",
+      "agents": "Agenți"
     },
     "sortLabel": "Sortare",
     "sort": {

@@ -1420,7 +1420,8 @@
     "equippedTitle": "Założone",
     "slot": {
       "knife": "Nóż",
-      "gloves": "Rękawice"
+      "gloves": "Rękawice",
+      "agent": "Agent"
     },
     "filter": {
       "all": "Wszystkie",
@@ -1429,7 +1430,8 @@
       "smgs": "PM-y",
       "heavy": "Ciężkie",
       "knives": "Noże",
-      "gloves": "Rękawice"
+      "gloves": "Rękawice",
+      "agents": "Agenci"
     },
     "sortLabel": "Sortuj",
     "sort": {

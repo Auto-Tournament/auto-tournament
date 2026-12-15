@@ -1426,7 +1426,8 @@
     "equippedTitle": "Vybaveno",
     "slot": {
       "knife": "Nůž",
-      "gloves": "Rukavice"
+      "gloves": "Rukavice",
+      "agent": "Agent"
     },
     "filter": {
       "all": "Vše",
@@ -1435,7 +1436,8 @@
       "smgs": "SMG",
       "heavy": "Těžké",
       "knives": "Nože",
-      "gloves": "Rukavice"
+      "gloves": "Rukavice",
+      "agents": "Agenti"
     },
     "sortLabel": "Řazení",
     "sort": {

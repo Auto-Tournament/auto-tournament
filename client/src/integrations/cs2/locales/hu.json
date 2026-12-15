@@ -1386,7 +1386,8 @@
     "equippedTitle": "Felszerelve",
     "slot": {
       "knife": "Kés",
-      "gloves": "Kesztyű"
+      "gloves": "Kesztyű",
+      "agent": "Ügynök"
     },
     "filter": {
       "all": "Mind",
@@ -1395,7 +1396,8 @@
       "smgs": "Géppisztolyok",
       "heavy": "Nehézfegyverek",
       "knives": "Kések",
-      "gloves": "Kesztyűk"
+      "gloves": "Kesztyűk",
+      "agents": "Ügynökök"
     },
     "sortLabel": "Rendezés",
     "sort": {

@@ -24,6 +24,7 @@ import {
 } from '../../../module-sdk';
 import { wearKey, type OwnedSkin } from './useSkins';
 import { rarityColor, priceBands, pricePosition } from './rarity';
+import { isAgent } from './categories';
 import { formatOdds } from './odds';
 import { playerInventoryPath } from './paths';
 import { getMapDisplayName } from '../maps/mapData';
@@ -605,10 +606,13 @@ export function InspectSkinDialog({
               </IconButton>
             </Box>
             <Box>
+              {/* An agent has no wear or pattern. */}
               <Typography sx={{ color: color.muted }}>
-                {skin.weaponName} · {t(`skins.wear.${wearKey(skin.float)}`)}
+                {isAgent(skin.weapon)
+                  ? skin.weaponName
+                  : `${skin.weaponName} · ${t(`skins.wear.${wearKey(skin.float)}`)}`}
               </Typography>
-              <WearBar float={skin.float} pattern={skin.pattern} />
+              {!isAgent(skin.weapon) && <WearBar float={skin.float} pattern={skin.pattern} />}
               <Typography sx={{ fontFamily: fontDisplay, fontSize: '2rem', fontWeight: 700 }}>
                 {skin.name}
               </Typography>
