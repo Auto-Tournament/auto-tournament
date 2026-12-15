@@ -393,9 +393,9 @@
       "resumedBody": "Verbind opnieuw: de wedstrijd gaat verder vanaf de laatste rondebackup.",
       "noPassword": "Geen wachtwoord: je staat op de lijst.",
       "startsGame": "CS2 niet open? De knop start het.",
-      "via": "Verbinden via",
-      "viaLan": "LAN",
-      "viaPublic": "Internet",
+      "via": "Waar speel je vandaan?",
+      "viaLan": "Op locatie",
+      "viaPublic": "Thuis",
       "viaRecommended": "voor jou",
       "vetoDoneChip": "Veto klaar · {{map}}",
       "queueNext": "in de wachtrij voor een server: de volgende die vrijkomt is van jullie.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "De wedstrijd is aan het eind van de ronde gepauzeerd. Hij gaat verder als {{names}} terug is, of als een admin beslist.",
       "pausedBodyWaiting_other": "De wedstrijd is aan het eind van de ronde gepauzeerd. Hij gaat verder als {{names}} terug zijn, of als een admin beslist.",
       "reconnect": "Opnieuw verbinden",
-      "tryOtherBody": "Niet binnengekomen? Je netwerk heeft misschien het andere adres nodig.",
-      "tryOtherLan": "Verbinden via LAN",
-      "tryOtherPublic": "Verbinden via internet"
+      "tryOtherBody": "Niet binnengekomen? Probeer de andere.",
+      "tryOtherLan": "Ik ben op locatie",
+      "tryOtherPublic": "Ik speel thuis"
     }
   },
   "serversPage": {

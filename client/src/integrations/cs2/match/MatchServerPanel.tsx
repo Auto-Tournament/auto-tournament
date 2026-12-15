@@ -466,7 +466,8 @@ export function MatchServerPanel({
             </Typography>
           </Box>
         )}
-        {/* The drafts' match room: Connect and LAN / Internet on one row, the console line under it. */}
+        {/* The drafts' match room: Connect and "at the venue / from home" (the LAN or the public
+            address) on one row, the console line under it. */}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }}>
           <Box
             component={motion.div}
@@ -504,6 +505,8 @@ export function MatchServerPanel({
               data-testid="match-connect-via"
               sx={{
                 display: 'flex',
+                // On a phone it gets a row of its own: fill it, so both labels fit.
+                flex: { xs: '1 1 100%', sm: '0 0 auto' },
                 borderRadius: radii.pill,
                 bgcolor: tokens.color.paper3,
                 p: 0.5,
@@ -521,8 +524,9 @@ export function MatchServerPanel({
                     data-testid={`match-connect-via-${a.kind}`}
                     onClick={() => setVia(a.kind)}
                     sx={{
+                      flex: { xs: '1 1 auto', sm: '0 0 auto' },
                       minHeight: 44,
-                      px: 2,
+                      px: { xs: 1.5, sm: 2 },
                       border: 0,
                       borderRadius: radii.pill,
                       bgcolor: on ? tokens.color.rule : 'transparent',

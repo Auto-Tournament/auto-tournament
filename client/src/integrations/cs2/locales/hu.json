@@ -393,9 +393,9 @@
       "resumedBody": "Csatlakozz újra: a meccs az utolsó körmentéstől folytatódik.",
       "noPassword": "Nincs jelszó: rajta vagy a listán.",
       "startsGame": "Nincs megnyitva a CS2? A gomb elindítja.",
-      "via": "Csatlakozás ezen keresztül",
-      "viaLan": "LAN",
-      "viaPublic": "Internet",
+      "via": "Honnan játszol?",
+      "viaLan": "A helyszínen",
+      "viaPublic": "Otthonról",
       "viaRecommended": "neked",
       "vetoDoneChip": "Veto kész · {{map}}",
       "queueNext": "sorban áll szerverre: a következő szabad a tiéd.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "A meccs a kör végén megállt. Akkor folytatódik, amikor {{names}} visszatér, vagy amikor egy admin dönt.",
       "pausedBodyWaiting_other": "A meccs a kör végén megállt. Akkor folytatódik, amikor {{names}} visszatérnek, vagy amikor egy admin dönt.",
       "reconnect": "Újracsatlakozás",
-      "tryOtherBody": "Nem sikerült bejutni? Lehet, hogy a hálózatodnak a másik cím kell.",
-      "tryOtherLan": "Csatlakozás LAN-on",
-      "tryOtherPublic": "Csatlakozás interneten"
+      "tryOtherBody": "Nem sikerült bejutni? Próbáld a másikat.",
+      "tryOtherLan": "A helyszínen vagyok",
+      "tryOtherPublic": "Otthonról játszom"
     }
   },
   "serversPage": {

@@ -393,9 +393,9 @@
       "resumedBody": "Verbinde dich neu: Das Match geht ab dem letzten Runden-Backup weiter.",
       "noPassword": "Kein Passwort: Du stehst auf der Liste.",
       "startsGame": "CS2 nicht offen? Der Button startet es.",
-      "via": "Verbinden über",
-      "viaLan": "LAN",
-      "viaPublic": "Internet",
+      "via": "Wo spielst du?",
+      "viaLan": "Vor Ort",
+      "viaPublic": "Von zu Hause",
       "viaRecommended": "für dich",
       "vetoDoneChip": "Veto fertig · {{map}}",
       "queueNext": "wartet auf einen Server: Der nächste freie gehört euch.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "Das Match wurde am Rundenende pausiert. Es geht weiter, wenn {{names}} zurück ist oder ein Admin entscheidet.",
       "pausedBodyWaiting_other": "Das Match wurde am Rundenende pausiert. Es geht weiter, wenn {{names}} zurück sind oder ein Admin entscheidet.",
       "reconnect": "Neu verbinden",
-      "tryOtherBody": "Nicht reingekommen? Dein Netzwerk braucht vielleicht die andere Adresse.",
-      "tryOtherLan": "Über LAN verbinden",
-      "tryOtherPublic": "Über Internet verbinden"
+      "tryOtherBody": "Nicht reingekommen? Versuch die andere.",
+      "tryOtherLan": "Ich bin vor Ort",
+      "tryOtherPublic": "Ich spiele von zu Hause"
     }
   },
   "serversPage": {

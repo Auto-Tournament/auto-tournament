@@ -393,9 +393,9 @@
       "resumedBody": "Koble til igjen: kampen fortsetter fra den siste rundesikkerhetskopien.",
       "noPassword": "Uten passord: dere står på listen.",
       "startsGame": "Er ikke CS2 åpent? Knappen starter det.",
-      "via": "Koble til via",
-      "viaLan": "LAN",
-      "viaPublic": "Internett",
+      "via": "Hvor spiller du fra?",
+      "viaLan": "På stedet",
+      "viaPublic": "Hjemmefra",
       "viaRecommended": "for deg",
       "vetoDoneChip": "Veto ferdig · {{map}}",
       "queueNext": "i kø for en server: den neste som blir ledig, er din.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "Kampen ble satt på pause på slutten av runden. Den fortsetter når {{names}} er tilbake, eller når en admin bestemmer det.",
       "pausedBodyWaiting_other": "Kampen ble satt på pause på slutten av runden. Den fortsetter når {{names}} er tilbake, eller når en admin bestemmer det.",
       "reconnect": "Koble til igjen",
-      "tryOtherBody": "Kom du ikke inn? Nettverket ditt trenger kanskje den andre adressen.",
-      "tryOtherLan": "Koble til via LAN",
-      "tryOtherPublic": "Koble til via internett"
+      "tryOtherBody": "Kom du ikke inn? Prøv den andre.",
+      "tryOtherLan": "Jeg er på stedet",
+      "tryOtherPublic": "Jeg spiller hjemmefra"
     }
   },
   "serversPage": {

@@ -393,9 +393,9 @@
       "resumedBody": "Yeniden bağlan: maç son raunt yedeğinden devam ediyor.",
       "noPassword": "Şifre yok: listedesin.",
       "startsGame": "CS2 açık değil mi? Düğme onu başlatır.",
-      "via": "Bağlantı yolu",
-      "viaLan": "LAN",
-      "viaPublic": "İnternet",
+      "via": "Nereden oynuyorsun?",
+      "viaLan": "Etkinlik yerinde",
+      "viaPublic": "Evden",
       "viaRecommended": "senin için",
       "vetoDoneChip": "Veto bitti · {{map}}",
       "queueNext": "bir sunucu için sırada: boşalan ilk sunucu senin.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "Maç raundun sonunda duraklatıldı. {{names}} döndüğünde ya da bir yönetici karar verdiğinde devam eder.",
       "pausedBodyWaiting_other": "Maç raundun sonunda duraklatıldı. {{names}} döndüğünde ya da bir yönetici karar verdiğinde devam eder.",
       "reconnect": "Yeniden bağlan",
-      "tryOtherBody": "Giremedin mi? Ağının diğer adrese ihtiyacı olabilir.",
-      "tryOtherLan": "LAN üzerinden bağlan",
-      "tryOtherPublic": "İnternet üzerinden bağlan"
+      "tryOtherBody": "Giremedin mi? Diğerini dene.",
+      "tryOtherLan": "Etkinlik yerindeyim",
+      "tryOtherPublic": "Evden oynuyorum"
     }
   },
   "serversPage": {

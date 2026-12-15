@@ -393,9 +393,9 @@
       "resumedBody": "Kết nối lại: trận tiếp tục từ bản sao lưu hiệp gần nhất.",
       "noPassword": "Không cần mật khẩu: bạn có trong danh sách.",
       "startsGame": "Chưa mở CS2? Nút này sẽ mở giúp.",
-      "via": "Kết nối qua",
-      "viaLan": "LAN",
-      "viaPublic": "Internet",
+      "via": "Bạn chơi từ đâu?",
+      "viaLan": "Tại địa điểm",
+      "viaPublic": "Từ nhà",
       "viaRecommended": "cho bạn",
       "vetoDoneChip": "Veto xong · {{map}}",
       "queueNext": "đang xếp hàng chờ máy chủ: máy trống tiếp theo là của bạn.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "Trận tạm dừng khi hết hiệp. Trận tiếp tục khi {{names}} quay lại, hoặc khi quản trị viên quyết định.",
       "pausedBodyWaiting_other": "Trận tạm dừng khi hết hiệp. Trận tiếp tục khi {{names}} quay lại, hoặc khi quản trị viên quyết định.",
       "reconnect": "Kết nối lại",
-      "tryOtherBody": "Không vào được? Mạng của bạn có thể cần địa chỉ còn lại.",
-      "tryOtherLan": "Kết nối qua LAN",
-      "tryOtherPublic": "Kết nối qua internet"
+      "tryOtherBody": "Không vào được? Thử cái còn lại.",
+      "tryOtherLan": "Tôi đang ở địa điểm",
+      "tryOtherPublic": "Tôi chơi từ nhà"
     }
   },
   "serversPage": {

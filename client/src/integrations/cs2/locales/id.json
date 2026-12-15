@@ -393,9 +393,9 @@
       "resumedBody": "Hubungkan lagi: pertandingan berlanjut dari cadangan ronde terakhir.",
       "noPassword": "Tanpa kata sandi: Anda ada di daftar.",
       "startsGame": "CS2 belum terbuka? Tombol ini membukanya.",
-      "via": "Hubungkan lewat",
-      "viaLan": "LAN",
-      "viaPublic": "Internet",
+      "via": "Anda main dari mana?",
+      "viaLan": "Di lokasi",
+      "viaPublic": "Dari rumah",
       "viaRecommended": "untuk Anda",
       "vetoDoneChip": "Veto selesai · {{map}}",
       "queueNext": "mengantre server: server kosong berikutnya untuk Anda.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "Pertandingan dijeda di akhir ronde. Pertandingan berlanjut saat {{names}} kembali, atau saat admin memutuskan.",
       "pausedBodyWaiting_other": "Pertandingan dijeda di akhir ronde. Pertandingan berlanjut saat {{names}} kembali, atau saat admin memutuskan.",
       "reconnect": "Sambung ulang",
-      "tryOtherBody": "Tidak bisa masuk? Jaringan Anda mungkin butuh alamat yang satunya.",
-      "tryOtherLan": "Hubungkan lewat LAN",
-      "tryOtherPublic": "Hubungkan lewat internet"
+      "tryOtherBody": "Tidak bisa masuk? Coba yang satunya.",
+      "tryOtherLan": "Saya di lokasi",
+      "tryOtherPublic": "Saya main dari rumah"
     }
   },
   "serversPage": {

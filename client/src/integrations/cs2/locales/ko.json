@@ -393,9 +393,9 @@
       "resumedBody": "다시 접속하세요. 경기는 마지막 라운드 백업부터 이어져요.",
       "noPassword": "비밀번호 없음: 명단에 있어요.",
       "startsGame": "CS2가 안 열려 있나요? 버튼을 누르면 실행돼요.",
-      "via": "접속 방식",
-      "viaLan": "LAN",
-      "viaPublic": "인터넷",
+      "via": "어디에서 플레이하나요?",
+      "viaLan": "현장에서",
+      "viaPublic": "집에서",
       "viaRecommended": "추천",
       "vetoDoneChip": "밴/픽 완료 · {{map}}",
       "queueNext": "서버 대기 중: 다음에 비는 서버가 내 거예요.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "라운드가 끝날 때 경기가 일시정지됐어요. {{names}}이(가) 돌아오거나 관리자가 정하면 계속돼요.",
       "pausedBodyWaiting_other": "라운드가 끝날 때 경기가 일시정지됐어요. {{names}}이(가) 돌아오거나 관리자가 정하면 계속돼요.",
       "reconnect": "다시 접속",
-      "tryOtherBody": "못 들어갔나요? 네트워크에 다른 주소가 필요할 수 있어요.",
-      "tryOtherLan": "LAN으로 접속",
-      "tryOtherPublic": "인터넷으로 접속"
+      "tryOtherBody": "못 들어갔나요? 다른 쪽을 시도해 보세요.",
+      "tryOtherLan": "현장에 있어요",
+      "tryOtherPublic": "집에서 플레이해요"
     }
   },
   "serversPage": {
