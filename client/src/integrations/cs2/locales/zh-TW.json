@@ -393,9 +393,9 @@
       "resumedBody": "請重新連線：比賽從上一個回合備份繼續。",
       "noPassword": "無需密碼：你在名單上。",
       "startsGame": "沒開 CS2？按鈕會啟動它。",
-      "via": "連線方式",
-      "viaLan": "區域網路",
-      "viaPublic": "網際網路",
+      "via": "你在哪裡玩？",
+      "viaLan": "在現場",
+      "viaPublic": "在家",
       "viaRecommended": "推薦",
       "vetoDoneChip": "禁選完成 · {{map}}",
       "queueNext": "正在排隊等待伺服器：下一臺空閒的就是你的。",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "比賽在回合結束時暫停。{{names}} 回來或管理員決定後繼續。",
       "pausedBodyWaiting_other": "比賽在回合結束時暫停。{{names}} 回來或管理員決定後繼續。",
       "reconnect": "重新連線",
-      "tryOtherBody": "沒有進入伺服器？你的網路可能需要另一個位址。",
-      "tryOtherLan": "透過區域網路連線",
-      "tryOtherPublic": "透過網際網路連線"
+      "tryOtherBody": "沒有進入伺服器？試試另一個。",
+      "tryOtherLan": "我在現場",
+      "tryOtherPublic": "我在家玩"
     }
   },
   "serversPage": {

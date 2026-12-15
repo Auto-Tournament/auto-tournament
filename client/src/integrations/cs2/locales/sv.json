@@ -393,9 +393,9 @@
       "resumedBody": "Anslut igen: matchen fortsätter från senaste rundbackupen.",
       "noPassword": "Inget lösenord: du står på listan.",
       "startsGame": "CS2 inte öppet? Knappen startar det.",
-      "via": "Anslut via",
-      "viaLan": "LAN",
-      "viaPublic": "Internet",
+      "via": "Var spelar du ifrån?",
+      "viaLan": "På plats",
+      "viaPublic": "Hemifrån",
       "viaRecommended": "för dig",
       "vetoDoneChip": "Vetot klart · {{map}}",
       "queueNext": "i kö för en server: nästa lediga är din.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "Matchen pausades i slutet av rundan. Den fortsätter när {{names}} är tillbaka, eller när en admin bestämmer.",
       "pausedBodyWaiting_other": "Matchen pausades i slutet av rundan. Den fortsätter när {{names}} är tillbaka, eller när en admin bestämmer.",
       "reconnect": "Anslut igen",
-      "tryOtherBody": "Kom du inte in? Ditt nätverk kan behöva den andra adressen.",
-      "tryOtherLan": "Anslut via LAN",
-      "tryOtherPublic": "Anslut via internet"
+      "tryOtherBody": "Kom du inte in? Prova den andra.",
+      "tryOtherLan": "Jag är på plats",
+      "tryOtherPublic": "Jag spelar hemifrån"
     }
   },
   "serversPage": {

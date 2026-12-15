@@ -393,9 +393,9 @@
       "resumedBody": "Yhdistä uudelleen: ottelu jatkuu viimeisimmästä erävarmuuskopiosta.",
       "noPassword": "Ei salasanaa: olet listalla.",
       "startsGame": "Eikö CS2 ole auki? Painike käynnistää sen.",
-      "via": "Yhdistä kautta",
-      "viaLan": "LAN",
-      "viaPublic": "Internet",
+      "via": "Mistä pelaat?",
+      "viaLan": "Paikan päällä",
+      "viaPublic": "Kotoa",
       "viaRecommended": "sinulle",
       "vetoDoneChip": "Veto valmis · {{map}}",
       "queueNext": "jonossa palvelimelle: seuraava vapautuva on teidän.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "Ottelu pysähtyi erän lopussa. Se jatkuu, kun {{names}} on takaisin tai kun ylläpitäjä päättää.",
       "pausedBodyWaiting_other": "Ottelu pysähtyi erän lopussa. Se jatkuu, kun {{names}} ovat takaisin tai kun ylläpitäjä päättää.",
       "reconnect": "Yhdistä uudelleen",
-      "tryOtherBody": "Etkö päässyt sisään? Verkkosi saattaa tarvita toisen osoitteen.",
-      "tryOtherLan": "Yhdistä LANin kautta",
-      "tryOtherPublic": "Yhdistä internetin kautta"
+      "tryOtherBody": "Etkö päässyt sisään? Kokeile toista.",
+      "tryOtherLan": "Olen paikan päällä",
+      "tryOtherPublic": "Pelaan kotoa"
     }
   },
   "serversPage": {

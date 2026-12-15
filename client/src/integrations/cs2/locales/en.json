@@ -393,9 +393,9 @@
       "resumedBody": "Connect again: the match continues from the last round backup.",
       "noPassword": "No password: you're on the list.",
       "startsGame": "CS2 not open? The button starts it.",
-      "via": "Connect via",
-      "viaLan": "LAN",
-      "viaPublic": "Internet",
+      "via": "Where are you playing?",
+      "viaLan": "At the venue",
+      "viaPublic": "From home",
       "viaRecommended": "for you",
       "vetoDoneChip": "Veto done · {{map}}",
       "queueNext": "in line for a server: the next one that is free is yours.",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "The match paused at the end of the round. It goes on when {{names}} is back, or when an admin decides.",
       "pausedBodyWaiting_other": "The match paused at the end of the round. It goes on when {{names}} are back, or when an admin decides.",
       "reconnect": "Reconnect",
-      "tryOtherBody": "Didn't get in? Your network may need the other address.",
-      "tryOtherLan": "Connect via LAN",
-      "tryOtherPublic": "Connect via internet"
+      "tryOtherBody": "Didn't get in? Try the other one.",
+      "tryOtherLan": "I'm at the venue",
+      "tryOtherPublic": "I'm playing from home"
     }
   },
   "serversPage": {

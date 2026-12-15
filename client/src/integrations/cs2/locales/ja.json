@@ -393,9 +393,9 @@
       "resumedBody": "もう一度接続してください:試合は最後のラウンドバックアップから再開します。",
       "noPassword": "パスワードなし:あなたはリストに登録されています。",
       "startsGame": "CS2 が開いていない場合はボタンで起動します。",
-      "via": "接続方法",
-      "viaLan": "LAN",
-      "viaPublic": "インターネット",
+      "via": "どこからプレイしますか?",
+      "viaLan": "会場から",
+      "viaPublic": "自宅から",
       "viaRecommended": "おすすめ",
       "vetoDoneChip": "BAN/ピック完了 · {{map}}",
       "queueNext": "サーバー待ち:次に空いたサーバーがあなたのものです。",
@@ -406,9 +406,9 @@
       "pausedBodyWaiting_one": "ラウンド終了時に試合が一時停止しました。{{names}} が戻るか、管理者が判断すると再開します。",
       "pausedBodyWaiting_other": "ラウンド終了時に試合が一時停止しました。{{names}} が戻るか、管理者が判断すると再開します。",
       "reconnect": "再接続",
-      "tryOtherBody": "入れませんでしたか?ネットワークによっては別のアドレスが必要です。",
-      "tryOtherLan": "LAN で接続",
-      "tryOtherPublic": "インターネットで接続"
+      "tryOtherBody": "入れませんでしたか?もう一方を試してください。",
+      "tryOtherLan": "会場にいます",
+      "tryOtherPublic": "自宅からプレイします"
     }
   },
   "serversPage": {
