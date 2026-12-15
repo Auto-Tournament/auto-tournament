@@ -924,7 +924,7 @@ export const skinService = {
               RARITIES.includes(s.rarity) &&
               typeof s.image === 'string'
           ),
-          // csm 1.30 and newer list the agents too.
+          // csm 1.29.4 and newer list the agents too.
           ...agentEntries(body.agents),
         ],
         await skinPrices()
