@@ -894,6 +894,12 @@ export interface GameIntegration<D extends IntegrationData = IntegrationData> {
    */
   fillsShortTeams?(tournament: { settings?: TournamentSettings }): boolean;
   /**
+   * The match's pre-match phase has not opened because no resource is free
+   * for it yet (CS2: more vetoes than servers, so the veto waits). Players are
+   * told the match waits for a server. Omitted means `false`.
+   */
+  preMatchWaitsForResource?(slug: string): boolean;
+  /**
    * A match got both participants and `isReadyToAllocate` returned `false`:
    * run the integration's pre-match phase. The integration readies and
    * allocates the match when the phase ends (CS2 simulation: the automated

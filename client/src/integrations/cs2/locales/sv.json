@@ -333,6 +333,7 @@
     "opensInTitle": "Vetot öppnar om",
     "notStartedTitle": "Vetot öppnar när turneringen startar",
     "waitsForMatchTitle": "Vetot öppnar efter er förra match",
+    "waitsForServerTitle": "Vetot öppnar när en server är ledig",
     "notStartedBody": "Tills dess är kartorna nedan poolen.",
     "title": "kartveto",
     "sideInWindow": "Välj CT eller T i fönstret.",
