@@ -786,7 +786,10 @@ router.get('/me/match-status', async (req: Request, res: Response) => {
       });
     }
 
-    if ((match.status === 'pending' || match.status === 'ready') && vetoOff) {
+    // No veto, or its veto waits for a free server: the match waits for a server.
+    const waitsForResource =
+      integrationForMatch(match).preMatchWaitsForResource?.(match.slug) ?? false;
+    if ((match.status === 'pending' || match.status === 'ready') && (vetoOff || waitsForResource)) {
       return res.json({
         success: true,
         status: 'waiting_server',

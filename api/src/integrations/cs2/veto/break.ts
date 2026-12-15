@@ -62,6 +62,10 @@ export async function vetoOpenedAfterHold(slug: string): Promise<void> {
       !['pending', 'ready'].includes(row.status)
     )
       return;
+    // More vetoes than servers: it waits for one and is announced then (./serverGate.ts).
+    const { refreshServerGate, vetoWaitsForServer } = await import('./serverGate');
+    await refreshServerGate();
+    if (vetoWaitsForServer(slug)) return;
     const last = announcedAt.get(slug);
     if (last !== undefined && Date.now() - last < ANNOUNCE_ONCE_MS) return;
     announcedAt.set(slug, Date.now());

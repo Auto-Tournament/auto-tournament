@@ -13,7 +13,8 @@
  * grace when an admin released the hold early.
  *
  * A held match (an admin's hold, or the break between a team's matches) has
- * no clock: its veto opens when the hold ends (`opensAt` until then).
+ * no clock: its veto opens when the hold ends (`opensAt` until then). Nor has
+ * one whose veto waits for a free server (./serverGate.ts).
  */
 
 import { db } from '../../../config/database';
@@ -23,6 +24,7 @@ import { cs2Settings } from '../settingsReaders';
 import { autoCompleteVetoForMatch } from './simulation';
 import { isVoteVeto, MM_VOTE_SECONDS } from './vote';
 import { WAITS_FOR_EARLIER_MATCH_SQL } from '../../../utils/earlierMatch';
+import { vetoWaitsForServer } from './serverGateState';
 
 // Each second: a matchmaking vote's turn is only 10 s (./vote.ts).
 const TICK_MS = 1_000;
@@ -187,7 +189,7 @@ async function openVetoMatches(): Promise<DbMatchRow[]> {
 }
 
 async function tournamentVetoMatches(): Promise<DbMatchRow[]> {
-  return db.queryAsync<DbMatchRow>(
+  const rows = await db.queryAsync<DbMatchRow>(
     `SELECT m.* FROM matches m
        JOIN tournament t ON t.id = m.tournament_id
       WHERE t.status = 'in_progress'
@@ -205,6 +207,7 @@ async function tournamentVetoMatches(): Promise<DbMatchRow[]> {
           OR (m.veto_state IS NOT NULL AND m.status IN ('pending', 'ready') AND m.veto_state NOT LIKE '%"status":"completed"%')
         )`
   );
+  return rows.filter((m) => !vetoWaitsForServer(m.slug));
 }
 
 function stepOf(rawVeto: string | null | undefined): number {

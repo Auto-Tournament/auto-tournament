@@ -23,6 +23,7 @@ import { checkAdminAccess, requireAuth } from '../../../middleware/auth';
 import { tournamentRowToResponse } from '../../../utils/tournamentRow';
 import { mapService } from '../maps/mapService';
 import { vetoTurnDeadline, vetoWaitingOnHold } from './timer';
+import { vetoWaitsForServer } from './serverGate';
 import { postVetoProgress } from './chatLines';
 import { storeStandaloneVetoConfig } from './standaloneConfig';
 import { isVoteVeto, MM_VOTE_SECONDS, sidesOf, votersOf } from './vote';
@@ -350,8 +351,15 @@ router.get('/:matchSlug', async (req: Request, res: Response) => {
     const waitsForMatch =
       vetoState.status !== 'completed' && !notStarted && (await waitsForEarlierMatch(matchSlug));
     if (waitsForMatch) Object.assign(vetoState, { notStarted: true, waitsForMatch: true });
+    // More vetoes than servers (./serverGate.ts): it opens when a server is free.
+    const waitsForServer =
+      vetoState.status !== 'completed' &&
+      !notStarted &&
+      !waitsForMatch &&
+      vetoWaitsForServer(matchSlug);
+    if (waitsForServer) Object.assign(vetoState, { notStarted: true, waitsForServer: true });
     const turnClock =
-      vetoState.status === 'completed' || notStarted || waitsForMatch
+      vetoState.status === 'completed' || notStarted || waitsForMatch || waitsForServer
         ? null
         : await vetoTurnDeadline(matchSlug, match.veto_state, voting ? MM_VOTE_SECONDS : undefined);
     // Matchmaking votes (./vote.ts): who may vote, for the avatars on the board.
@@ -440,6 +448,13 @@ async function vetoAction(req: Request, res: Response) {
         success: false,
         error: 'The veto opens after your previous match.',
         code: 'waits_for_match',
+      });
+    }
+    if (vetoWaitsForServer(matchSlug)) {
+      return res.status(409).json({
+        success: false,
+        error: 'The veto opens when a server is free.',
+        code: 'waits_for_server',
       });
     }
     // The break between a team's matches (or an admin's hold): the veto opens when it ends.

@@ -144,6 +144,14 @@ export const VetoInterface: React.FC<VetoInterfaceProps> = ({
     loadVetoState();
   }, [loadVetoState]);
 
+  // Waiting for a free server: no event says when one is, so look again every 10 s.
+  const waitsForServer = vetoState?.waitsForServer === true;
+  useEffect(() => {
+    if (!waitsForServer) return undefined;
+    const id = setInterval(() => void loadVetoState(), 10_000);
+    return () => clearInterval(id);
+  }, [waitsForServer, loadVetoState]);
+
   // Socket.IO for real-time veto updates
   const socket = useSocket();
 
@@ -633,7 +641,9 @@ export const VetoInterface: React.FC<VetoInterfaceProps> = ({
             {t(
               vetoState.waitsForMatch
                 ? 'vetoInterface.waitsForMatchTitle'
-                : 'vetoInterface.notStartedTitle'
+                : vetoState.waitsForServer
+                  ? 'vetoInterface.waitsForServerTitle'
+                  : 'vetoInterface.notStartedTitle'
             )}
           </Typography>
           <Typography color="text.secondary" sx={{ maxWidth: 560 }}>

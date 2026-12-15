@@ -333,6 +333,7 @@
     "opensInTitle": "De veto opent over",
     "notStartedTitle": "De veto opent als het toernooi begint",
     "waitsForMatchTitle": "De veto opent na jullie vorige wedstrijd",
+    "waitsForServerTitle": "De veto opent zodra er een server vrij is",
     "notStartedBody": "Tot dan zijn de maps hieronder de pool.",
     "title": "mapveto",
     "sideInWindow": "Kies CT of T in het venster.",

@@ -334,6 +334,7 @@
     "opensInTitle": "Il veto si apre tra",
     "notStartedTitle": "Il veto si apre quando inizia il torneo",
     "waitsForMatchTitle": "Il veto si apre dopo la vostra partita precedente",
+    "waitsForServerTitle": "Il veto si apre quando un server è libero",
     "notStartedBody": "Fino ad allora, le mappe qui sotto sono il pool.",
     "title": "veto delle mappe",
     "sideInWindow": "Scegli CT o T nella finestra.",

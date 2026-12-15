@@ -64,6 +64,7 @@ import type {
 } from '../types';
 import { cs2ShareCards } from './shareCards';
 import { spectatorDelay } from './gotv';
+import { vetoWaitsForServer } from './veto/serverGateState';
 import {
   CS2_STATS_SCHEMA,
   cs2PlayerStatsColumns,
@@ -259,6 +260,10 @@ export const cs2Integration: GameIntegration<Cs2Data> = {
   usesPreMatchPhase(tournament) {
     return vetoOn(tournament.settings);
   },
+  /** More vetoes than servers: this one waits for a free server (veto/serverGate.ts). */
+  preMatchWaitsForResource(slug) {
+    return vetoWaitsForServer(slug);
+  },
 
   /**
    * The veto opens: the match stays `pending` so the players' veto page and
@@ -299,6 +304,10 @@ export const cs2Integration: GameIntegration<Cs2Data> = {
       void announceVetoOpen(ctx.slug, opensAt);
       return;
     }
+    // More vetoes than servers: this one waits for a free server and is announced then.
+    const { refreshServerGate, vetoWaitsForServer } = await import('./veto/serverGate');
+    await refreshServerGate();
+    if (vetoWaitsForServer(ctx.slug)) return;
     log.info(`[VETO] Both teams known for ${ctx.slug}: the veto is open`);
     void announceVetoOpen(ctx.slug);
   },

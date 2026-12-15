@@ -29,6 +29,7 @@ const OPTIONAL_METHODS = [
   'seed',
   'isReadyToAllocate',
   'usesPreMatchPhase',
+  'preMatchWaitsForResource',
   'onMatchReady',
   'startPendingPreMatchPhases',
   'preMatchTurn',

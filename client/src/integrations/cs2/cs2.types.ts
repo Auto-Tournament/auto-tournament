@@ -320,6 +320,8 @@ export interface VetoState {
   notStarted?: boolean;
   /** Round robin: a team in it still has an earlier match to play. */
   waitsForMatch?: boolean;
+  /** More vetoes than servers: this one opens when a server is free. */
+  waitsForServer?: boolean;
   /** A matchmaking vote: the current step's votes, steam id → map or side. */
   votes?: Record<string, string>;
 }

@@ -10,6 +10,7 @@ import { startRecorderRecovery, stopRecorderRecovery } from './demos/recorderRec
 import { startAutoStart } from './fleet/autoStart';
 import { startFullTeam } from './fleet/fullTeam';
 import { startVetoTimer, stopVetoTimer } from './veto/timer';
+import { startServerGate, stopServerGate } from './veto/serverGate';
 import { startWaitingSweep, stopWaitingSweep } from './waitingSweep';
 import { startMasterSweep, stopMasterSweep } from './demos/masterSweep';
 import { startCs2AdminNotices, stopCs2AdminNotices } from './adminNotices';
@@ -81,6 +82,7 @@ export async function startCs2(): Promise<void> {
   startFullTeam();
   // A veto step a team does not take in time is taken for them (veto_turn_seconds).
   startVetoTimer();
+  startServerGate();
   // Ready matches still without a server get another try every 15 s.
   startWaitingSweep();
   startMasterSweep();
@@ -138,6 +140,7 @@ export async function startCs2(): Promise<void> {
 export function stopCs2(): void {
   stopRecorderRecovery();
   stopVetoTimer();
+  stopServerGate();
   stopCs2AdminNotices();
   stopGameMessages();
   stopChatBridge();
