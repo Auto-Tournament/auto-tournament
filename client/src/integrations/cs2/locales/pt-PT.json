@@ -1400,7 +1400,8 @@
     "equippedTitle": "Equipadas",
     "slot": {
       "knife": "Faca",
-      "gloves": "Luvas"
+      "gloves": "Luvas",
+      "agent": "Agente"
     },
     "filter": {
       "all": "Todas",
@@ -1409,7 +1410,8 @@
       "smgs": "SMGs",
       "heavy": "Pesadas",
       "knives": "Facas",
-      "gloves": "Luvas"
+      "gloves": "Luvas",
+      "agents": "Agentes"
     },
     "sortLabel": "Ordenar",
     "sort": {

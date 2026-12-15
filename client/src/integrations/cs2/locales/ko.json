@@ -1386,7 +1386,8 @@
     "equippedTitle": "장착됨",
     "slot": {
       "knife": "칼",
-      "gloves": "장갑"
+      "gloves": "장갑",
+      "agent": "요원"
     },
     "filter": {
       "all": "전체",
@@ -1395,7 +1396,8 @@
       "smgs": "기관단총",
       "heavy": "중화기",
       "knives": "칼",
-      "gloves": "장갑"
+      "gloves": "장갑",
+      "agents": "요원"
     },
     "sortLabel": "정렬",
     "sort": {

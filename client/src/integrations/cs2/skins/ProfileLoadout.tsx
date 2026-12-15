@@ -39,8 +39,9 @@ function arrange(
     .map((skin, i) => ({ skin, big: i < BIG }));
 }
 
-/** Knife and gloves first, then weapons in a steady order. */
-const slotRank = (slot: string) => (slot === 'knife' ? 0 : slot === 'gloves' ? 1 : 2);
+/** The agent, knife and gloves first, then weapons in a steady order. */
+const slotRank = (slot: string) =>
+  slot.startsWith('agent_') ? 0 : slot === 'knife' ? 1 : slot === 'gloves' ? 2 : 3;
 
 function Tile({ skin, big, onClick }: { skin: OwnedSkin; big: boolean; onClick: () => void }) {
   return (
@@ -151,7 +152,9 @@ function SideLoadout({
             <Tile
               key={skin.id}
               skin={skin}
-              big={skin.slot === 'knife' || skin.slot === 'gloves'}
+              big={
+                skin.slot === 'knife' || skin.slot === 'gloves' || skin.slot.startsWith('agent_')
+              }
               onClick={() => onInspect(skin.id)}
             />
           ))}

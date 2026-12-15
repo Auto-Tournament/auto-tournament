@@ -23,7 +23,7 @@ import { log } from '../../../utils/logger';
 import { resolveViewerAccount } from '../../../utils/viewerIdentity';
 import {
   RARITIES,
-  SKIN_IMAGES_BASE,
+  skinImageUrl,
   SkinError,
   type Rarity,
   skinService,
@@ -233,7 +233,7 @@ router.get('/me/trade-up', async (req, res) => {
         name: s.name,
         rarity: s.rarity,
         wear: s.wear ?? null,
-        imageUrl: `${SKIN_IMAGES_BASE}/${s.image}`,
+        imageUrl: skinImageUrl(s.image),
       })),
     });
   } catch (error) {
@@ -687,7 +687,7 @@ router.get('/admin/catalog', requireAuth, async (req, res) => {
         return {
           ...s,
           variant,
-          imageUrl: `${SKIN_IMAGES_BASE}/${s.image}`,
+          imageUrl: skinImageUrl(s.image),
         };
       })
       .filter((s) => {

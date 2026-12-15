@@ -1386,7 +1386,8 @@
     "equippedTitle": "Dipakai",
     "slot": {
       "knife": "Pisau",
-      "gloves": "Sarung Tangan"
+      "gloves": "Sarung Tangan",
+      "agent": "Agen"
     },
     "filter": {
       "all": "Semua",
@@ -1395,7 +1396,8 @@
       "smgs": "SMG",
       "heavy": "Berat",
       "knives": "Pisau",
-      "gloves": "Sarung Tangan"
+      "gloves": "Sarung Tangan",
+      "agents": "Agen"
     },
     "sortLabel": "Urutkan",
     "sort": {

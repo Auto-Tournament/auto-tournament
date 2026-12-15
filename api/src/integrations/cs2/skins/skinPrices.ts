@@ -18,8 +18,8 @@ import { db } from '../../../config/database';
 import { log } from '../../../utils/logger';
 
 const ITEMS_URL = 'https://api.skinport.com/v1/items?app_id=730&currency=USD&tradable=0';
-// v2: per wear, every skin (v1 was one median per knife and glove finish).
-const SETTING_KEY = 'skins_prices_v2';
+// v3: agents too (v2 was weapon skins per wear; v1 one median per knife and glove finish).
+const SETTING_KEY = 'skins_prices_v3';
 const TTL_MS = 24 * 60 * 60 * 1000;
 /** After a failed fetch, wait this long before trying again. */
 const RETRY_MS = 30 * 60 * 1000;
@@ -103,13 +103,33 @@ export function parseMarketName(
 }
 
 /** Each finish's price per wear: the wear's median sale price (else Skinport's suggested, else the lowest listing). */
+/** Market items with "<name> | <thing>" and no wear that are not agents. */
+const NOT_AGENTS =
+  /^(Sticker|Patch|Graffiti|Sealed Graffiti|Music Kit|StatTrak|Souvenir|Charm|★) |^StatTrak™ /;
+
+/**
+ * An agent's market name ("Special Agent Ava | FBI": no wear): its name and
+ * faction, or null for anything else.
+ */
+export function parseAgentName(name: string): { name: string; faction: string } | null {
+  if (NOT_AGENTS.test(name) || name.includes('(')) return null;
+  const parts = name.split(' | ');
+  return parts.length === 2 && parts[0] && parts[1] ? { name: parts[0], faction: parts[1] } : null;
+}
+
 export function pricesFromItems(items: SkinportItem[]): Record<string, WearPrices> {
   const prices: Record<string, WearPrices> = {};
   for (const item of items) {
-    const parsed = parseMarketName(item.market_hash_name);
-    if (!parsed) continue;
     const price = item.median_price ?? item.suggested_price ?? item.min_price;
     if (typeof price !== 'number' || !(price > 0)) continue;
+    const parsed = parseMarketName(item.market_hash_name);
+    if (!parsed) {
+      // An agent has one price: kept as its Factory New one (skinService withPrices).
+      const agent = parseAgentName(item.market_hash_name);
+      if (agent)
+        prices[priceKey(agent.name, agent.faction, null)] = { fn: Math.round(price * 100) / 100 };
+      continue;
+    }
     const key = priceKey(parsed.weaponName, parsed.finish, item.version);
     (prices[key] ??= {})[parsed.wear] = Math.round(price * 100) / 100;
   }

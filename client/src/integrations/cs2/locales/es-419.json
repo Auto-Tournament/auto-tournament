@@ -1406,7 +1406,8 @@
     "equippedTitle": "Equipadas",
     "slot": {
       "knife": "Cuchillo",
-      "gloves": "Guantes"
+      "gloves": "Guantes",
+      "agent": "Agente"
     },
     "filter": {
       "all": "Todas",
@@ -1415,7 +1416,8 @@
       "smgs": "Subfusiles",
       "heavy": "Pesadas",
       "knives": "Cuchillos",
-      "gloves": "Guantes"
+      "gloves": "Guantes",
+      "agents": "Agentes"
     },
     "sortLabel": "Ordenar",
     "sort": {

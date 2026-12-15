@@ -1400,7 +1400,8 @@
     "equippedTitle": "Equipaggiate",
     "slot": {
       "knife": "Coltello",
-      "gloves": "Guanti"
+      "gloves": "Guanti",
+      "agent": "Agente"
     },
     "filter": {
       "all": "Tutte",
@@ -1409,7 +1410,8 @@
       "smgs": "SMG",
       "heavy": "Armi pesanti",
       "knives": "Coltelli",
-      "gloves": "Guanti"
+      "gloves": "Guanti",
+      "agents": "Agenti"
     },
     "sortLabel": "Ordina",
     "sort": {

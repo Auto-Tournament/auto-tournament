@@ -1386,7 +1386,8 @@
     "equippedTitle": "Varustettu",
     "slot": {
       "knife": "Veitsi",
-      "gloves": "Hanskat"
+      "gloves": "Hanskat",
+      "agent": "Agentti"
     },
     "filter": {
       "all": "Kaikki",
@@ -1395,7 +1396,8 @@
       "smgs": "Konepistoolit",
       "heavy": "Raskaat",
       "knives": "Veitset",
-      "gloves": "Hanskat"
+      "gloves": "Hanskat",
+      "agents": "Agentit"
     },
     "sortLabel": "Järjestä",
     "sort": {

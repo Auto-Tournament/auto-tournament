@@ -1386,7 +1386,8 @@
     "equippedTitle": "สวมใส่อยู่",
     "slot": {
       "knife": "มีด",
-      "gloves": "ถุงมือ"
+      "gloves": "ถุงมือ",
+      "agent": "เอเจนต์"
     },
     "filter": {
       "all": "ทั้งหมด",
@@ -1395,7 +1396,8 @@
       "smgs": "ปืนกลมือ",
       "heavy": "อาวุธหนัก",
       "knives": "มีด",
-      "gloves": "ถุงมือ"
+      "gloves": "ถุงมือ",
+      "agents": "เอเจนต์"
     },
     "sortLabel": "เรียง",
     "sort": {

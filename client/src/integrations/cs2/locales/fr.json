@@ -1400,7 +1400,8 @@
     "equippedTitle": "Équipés",
     "slot": {
       "knife": "Couteau",
-      "gloves": "Gants"
+      "gloves": "Gants",
+      "agent": "Agent"
     },
     "filter": {
       "all": "Tous",
@@ -1409,7 +1410,8 @@
       "smgs": "Mitraillettes",
       "heavy": "Armes lourdes",
       "knives": "Couteaux",
-      "gloves": "Gants"
+      "gloves": "Gants",
+      "agents": "Agents"
     },
     "sortLabel": "Trier",
     "sort": {

@@ -1380,7 +1380,8 @@
     "equippedTitle": "已装备",
     "slot": {
       "knife": "刀",
-      "gloves": "手套"
+      "gloves": "手套",
+      "agent": "探员"
     },
     "filter": {
       "all": "全部",
@@ -1389,7 +1390,8 @@
       "smgs": "微型冲锋枪",
       "heavy": "重型武器",
       "knives": "刀",
-      "gloves": "手套"
+      "gloves": "手套",
+      "agents": "探员"
     },
     "sortLabel": "排序",
     "sort": {

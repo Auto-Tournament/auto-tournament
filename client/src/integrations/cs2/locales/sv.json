@@ -1386,7 +1386,8 @@
     "equippedTitle": "Utrustad",
     "slot": {
       "knife": "Kniv",
-      "gloves": "Handskar"
+      "gloves": "Handskar",
+      "agent": "Agent"
     },
     "filter": {
       "all": "Alla",
@@ -1395,7 +1396,8 @@
       "smgs": "SMG",
       "heavy": "Tunga",
       "knives": "Knivar",
-      "gloves": "Handskar"
+      "gloves": "Handskar",
+      "agents": "Agenter"
     },
     "sortLabel": "Sortera",
     "sort": {

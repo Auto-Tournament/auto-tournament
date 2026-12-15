@@ -1386,7 +1386,8 @@
     "equippedTitle": "Kuşanılanlar",
     "slot": {
       "knife": "Bıçak",
-      "gloves": "Eldiven"
+      "gloves": "Eldiven",
+      "agent": "Ajan"
     },
     "filter": {
       "all": "Tümü",
@@ -1395,7 +1396,8 @@
       "smgs": "Hafif makineliler",
       "heavy": "Ağır",
       "knives": "Bıçaklar",
-      "gloves": "Eldivenler"
+      "gloves": "Eldivenler",
+      "agents": "Ajanlar"
     },
     "sortLabel": "Sırala",
     "sort": {

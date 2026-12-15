@@ -29,7 +29,7 @@ import { equippedFor, type LoadoutTeam } from './loadoutSides';
 import { canPick, togglePick } from './tradeUp';
 import { TradeUpPanel } from './TradeUpPanel';
 import { TryoutLink } from './TryoutLink';
-import { skinCategory, type SkinCategory } from './categories';
+import { SKIN_CATEGORIES, skinCategory, type SkinCategory } from './categories';
 
 const { color } = tokens;
 const RARITY_ORDER: Rarity[] = [
@@ -217,14 +217,17 @@ export function InventoryPage() {
               </Typography>
               {([3, 2] as const).map((team) => {
                 const on = equippedFor(inventory, team);
-                // This side's slots: knife, gloves, and the weapons it buys that have a skin.
+                // This side's slots: its agent, knife, gloves, and the weapons it buys that have a skin.
+                const agentSlot = team === 3 ? 'agent_ct' : 'agent_t';
                 const sideSlots = slots.filter(
                   (slot) =>
-                    inventory.some(
-                      (s) => s.slot === slot && (s.side === null || s.side === team)
-                    ) ||
+                    slot === agentSlot ||
                     slot === 'knife' ||
-                    slot === 'gloves'
+                    slot === 'gloves' ||
+                    (!slot.startsWith('agent_') &&
+                      inventory.some(
+                        (s) => s.slot === slot && (s.side === null || s.side === team)
+                      ))
                 );
                 return (
                   <Box
@@ -255,7 +258,9 @@ export function InventoryPage() {
                             ? t('skins.slot.knife')
                             : slot === 'gloves'
                               ? t('skins.slot.gloves')
-                              : (inventory.find((s) => s.slot === slot)?.weaponName ?? slot);
+                              : slot === agentSlot
+                                ? t('skins.slot.agent')
+                                : (inventory.find((s) => s.slot === slot)?.weaponName ?? slot);
                         // An equipped slot opens its skin; an empty one shows the skins that fit it.
                         return (
                           <SlotTile
@@ -300,7 +305,9 @@ export function InventoryPage() {
                                     ? 'knives'
                                     : slot === 'gloves'
                                       ? 'gloves'
-                                      : 'all'
+                                      : slot === agentSlot
+                                        ? 'agents'
+                                        : 'all'
                               );
                             }}
                           />
@@ -322,9 +329,7 @@ export function InventoryPage() {
               }}
             >
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                {(
-                  ['all', 'rifles', 'pistols', 'smgs', 'heavy', 'knives', 'gloves'] as Filter[]
-                ).map(chip)}
+                {(['all', ...SKIN_CATEGORIES] as Filter[]).map(chip)}
               </Box>
               {own && tradeUpCount !== null && !trading && (
                 <Button

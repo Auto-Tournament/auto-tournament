@@ -1386,7 +1386,8 @@
     "equippedTitle": "Đã trang bị",
     "slot": {
       "knife": "Dao",
-      "gloves": "Găng tay"
+      "gloves": "Găng tay",
+      "agent": "Đặc vụ"
     },
     "filter": {
       "all": "Tất cả",
@@ -1395,7 +1396,8 @@
       "smgs": "Súng tiểu liên",
       "heavy": "Hạng nặng",
       "knives": "Dao",
-      "gloves": "Găng tay"
+      "gloves": "Găng tay",
+      "agents": "Đặc vụ"
     },
     "sortLabel": "Sắp xếp",
     "sort": {

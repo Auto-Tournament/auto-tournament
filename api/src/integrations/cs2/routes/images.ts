@@ -6,6 +6,7 @@
  *   GET /api/game/cs2/img/map-icons/:file   map icons (SVG)
  *   GET /api/game/cs2/img/skins-256/:file   skin cards and inventories
  *   GET /api/game/cs2/img/skins/:file       skins at full size (inspect), wear looks too
+ *   GET /api/game/cs2/img/agents/:file      agents (csm 1.30 and newer)
  *
  * They are Valve's, so neither the platform nor csm ships them: a connected csm host reads
  * each from its own CS2 install the first time it is asked for (fleet/hosts/assets.ts), and
@@ -25,7 +26,14 @@ import type { HostAssetSet } from '../fleet/protocol/host/v1';
 const router = Router();
 
 const CACHE_DIR = path.join(DATA_DIR, 'cache', 'cs2-pictures');
-const SETS = new Set<HostAssetSet>(['maps-1280', 'maps-480', 'map-icons', 'skins-256', 'skins']);
+const SETS = new Set<HostAssetSet>([
+  'maps-1280',
+  'maps-480',
+  'map-icons',
+  'skins-256',
+  'skins',
+  'agents',
+]);
 const FILE = /^[a-z0-9_-]{1,150}\.(webp|png|svg)$/;
 /** A picture no host had (or with no host connected) is not asked for again this long. */
 const MISS_TTL_MS = 10 * 60 * 1000;
@@ -89,7 +97,7 @@ function resolvePicture(set: HostAssetSet, file: string): Promise<string | null>
  *     tags: [CS2]
  *     summary: A map or skin picture (public)
  *     description: >-
- *       set is maps-1280, maps-480, map-icons, skins-256 or skins. Read from a connected
+ *       set is maps-1280, maps-480, map-icons, skins-256, skins or agents. Read from a connected
  *       csm host's CS2 install the first time, then from the platform's disk cache.
  *     parameters:
  *       - { in: path, name: set, required: true, schema: { type: string } }

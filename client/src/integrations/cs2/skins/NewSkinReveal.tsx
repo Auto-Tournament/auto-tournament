@@ -25,6 +25,7 @@ import {
   type OwnedSkin,
 } from './useSkins';
 import { rarityColor } from './rarity';
+import { isAgent } from './categories';
 
 const { color } = tokens;
 
@@ -184,10 +185,10 @@ function ChoiceReveal({
                 <Typography
                   sx={{ ...mono, fontSize: '0.8125rem', color: tone, textTransform: 'uppercase' }}
                 >
-                  {t(`skins.rarity.${o.rarity}`, { defaultValue: o.rarity })} ·{' '}
-                  {t(`skins.wear.${wearKey(o.float)}`)}
+                  {t(`skins.rarity.${o.rarity}`, { defaultValue: o.rarity })}
+                  {!isAgent(o.weapon) && ` · ${t(`skins.wear.${wearKey(o.float)}`)}`}
                 </Typography>
-                <WearBar float={o.float} pattern={o.pattern} />
+                {!isAgent(o.weapon) && <WearBar float={o.float} pattern={o.pattern} />}
                 <PriceScale price={o.price ?? null} rarity={o.rarity} />
                 <Typography sx={{ fontWeight: 600, color: tone }}>
                   {busy === index ? t('skins.keeping') : t('skins.keepThis')}
@@ -377,10 +378,14 @@ function Reveal() {
           />
         </Box>
         <Box sx={{ width: '100%', maxWidth: 360 }}>
-          <Typography sx={{ fontSize: '0.875rem', color: color.muted, textAlign: 'center' }}>
-            {t(`skins.wear.${wearKey(skin.float)}`)}
-          </Typography>
-          <WearBar float={skin.float} pattern={skin.pattern} />
+          {!isAgent(skin.weapon) && (
+            <>
+              <Typography sx={{ fontSize: '0.875rem', color: color.muted, textAlign: 'center' }}>
+                {t(`skins.wear.${wearKey(skin.float)}`)}
+              </Typography>
+              <WearBar float={skin.float} pattern={skin.pattern} />
+            </>
+          )}
           <PriceScale price={skin.price ?? null} rarity={skin.rarity} />
         </Box>
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: 'center' }}>

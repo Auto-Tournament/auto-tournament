@@ -1386,7 +1386,8 @@
     "equippedTitle": "Equipped",
     "slot": {
       "knife": "Knife",
-      "gloves": "Gloves"
+      "gloves": "Gloves",
+      "agent": "Agent"
     },
     "filter": {
       "all": "All",
@@ -1395,7 +1396,8 @@
       "smgs": "SMGs",
       "heavy": "Heavy",
       "knives": "Knives",
-      "gloves": "Gloves"
+      "gloves": "Gloves",
+      "agents": "Agents"
     },
     "sortLabel": "Sort",
     "sort": {
