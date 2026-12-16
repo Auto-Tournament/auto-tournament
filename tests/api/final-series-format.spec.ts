@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import { setupTournament } from '../helpers/tournamentSetup';
-import { getAuthHeader } from '../helpers/auth';
+import { getAuthHeader, signInViaRequest } from '../helpers/auth';
 import { sendReadyUpEvents, seriesEnd } from '../helpers/readyUp';
 import { finalSlugOf, seriesFormatFor } from '../../api/src/utils/seriesFormat';
 
@@ -15,7 +15,12 @@ import { finalSlugOf, seriesFormatFor } from '../../api/src/utils/seriesFormat';
  * @tag regression
  */
 
-test.describe('final series length', () => {
+test.describe.serial('final series length', () => {
+  test.beforeEach(async ({ request }) => {
+    await signInViaRequest(request);
+    await request.put('/api/settings', { data: { simulateMatches: false } });
+  });
+
   test('finds the final in every bracket shape', { tag: ['@api'] }, () => {
     // Single elimination: the last round.
     expect(finalSlugOf('single_elimination', ['r1m1', 'r1m2', 'r2m1'])).toBe('r2m1');
