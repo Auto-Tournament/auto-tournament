@@ -2440,11 +2440,23 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
     const now = Math.floor(Date.now() / 1000);
     const created: Array<{ slug: string; id: number }> = [];
 
+    // Manual matches are numbered per tournament, not per request: a later batch
+    // carries on after the earlier ones, so its team IDs (and default slugs) are new.
+    const firstTeamId = shuffleTeamId(tournamentId, 0, 0, 1);
+    const earlierTeams = await db.queryAsync<{ id: string }>(
+      'SELECT id FROM teams WHERE id LIKE ?',
+      [firstTeamId.replace('-m0-', '-m%-')]
+    );
+    const numberBefore = earlierTeams.reduce(
+      (max, team) => Math.max(max, Number(/-m(\d+)-team1$/.exec(team.id)?.[1] ?? 0)),
+      0
+    );
+
     // Helper to generate a safe, mostly‑unique slug when none is provided.
-    const generateSlug = (index: number): string => {
+    const generateSlug = (matchNumber: number): string => {
       // Keep slugs readable and scoped to "manual shuffle" so they are easy to
       // distinguish from auto‑generated shuffle rounds.
-      return `shuffle-manual-${now}-${index + 1}`;
+      return `shuffle-manual-${now}-${matchNumber}`;
     };
 
     // Insert all matches in a simple for‑loop so we can abort on the first hard error.
@@ -2524,18 +2536,21 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
         mp_maxrounds: resolvedMaxRounds,
       };
 
-      const team1Id = shuffleTeamId(tournamentId, 0, index + 1, 1);
-      const team2Id = shuffleTeamId(tournamentId, 0, index + 1, 2);
+      const matchNumber = numberBefore + index + 1;
+      const team1Id = shuffleTeamId(tournamentId, 0, matchNumber, 1);
+      const team2Id = shuffleTeamId(tournamentId, 0, matchNumber, 2);
 
-      const defaultTeam1Name = matchDef.team1Name || matchDef.label || `Shuffle Team ${index + 1}A`;
-      const defaultTeam2Name = matchDef.team2Name || matchDef.label || `Shuffle Team ${index + 1}B`;
+      const defaultTeam1Name =
+        matchDef.team1Name || matchDef.label || `Shuffle Team ${matchNumber}A`;
+      const defaultTeam2Name =
+        matchDef.team2Name || matchDef.label || `Shuffle Team ${matchNumber}B`;
 
       // Persist temporary teams so that match detail views can enrich players with
       // avatars and names just like auto‑generated shuffle rounds.
       await db.insertAsync('teams', {
         id: team1Id,
         name: defaultTeam1Name,
-        tag: `MR0M${index + 1}T1`,
+        tag: `MR0M${matchNumber}T1`,
         players: JSON.stringify(
           team1Players.map((p) => ({
             steamId: p.id,
@@ -2550,7 +2565,7 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
       await db.insertAsync('teams', {
         id: team2Id,
         name: defaultTeam2Name,
-        tag: `MR0M${index + 1}T2`,
+        tag: `MR0M${matchNumber}T2`,
         players: JSON.stringify(
           team2Players.map((p) => ({
             steamId: p.id,
@@ -2586,7 +2601,7 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
       // Random CT starting side for this single‑map match.
       const mapSide: 'team1_ct' | 'team2_ct' = Math.random() > 0.5 ? 'team1_ct' : 'team2_ct';
 
-      const slug = (matchDef.slug || '').trim() || generateSlug(index);
+      const slug = (matchDef.slug || '').trim() || generateSlug(matchNumber);
 
       // TODO: this builds a MatchZy Enhanced config in core; route it through the CS2
       // integration's standalone buildMatchConfig in a follow-up.
@@ -2610,13 +2625,13 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
         team1: {
           id: team1Id,
           name: defaultTeam1Name,
-          tag: `MR0M${index + 1}T1`,
+          tag: `MR0M${matchNumber}T1`,
           players: team1ConfigPlayers,
         },
         team2: {
           id: team2Id,
           name: defaultTeam2Name,
-          tag: `MR0M${index + 1}T2`,
+          tag: `MR0M${matchNumber}T2`,
           players: team2ConfigPlayers,
         },
       };
