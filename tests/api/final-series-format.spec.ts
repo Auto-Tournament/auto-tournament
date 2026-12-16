@@ -72,13 +72,20 @@ test.describe.serial('final series length', () => {
     return ((await res.json()) as { num_maps?: number }).num_maps ?? 0;
   }
 
-  async function bracket(request: APIRequestContext) {
+  /** This test's tournament's bracket (other tests' matches stay in the list). */
+  async function bracket(request: APIRequestContext, tournamentId: number) {
     const res = await request.get('/api/matches', { headers: getAuthHeader() });
     expect(res.ok(), await res.text()).toBe(true);
     const body = (await res.json()) as {
-      matches?: Array<{ slug: string; round: number; status: string; team1?: unknown }>;
+      matches?: Array<{
+        slug: string;
+        round: number;
+        status: string;
+        tournamentId?: number | null;
+        team1?: unknown;
+      }>;
     };
-    return (body.matches ?? []).filter((m) => m.round > 0);
+    return (body.matches ?? []).filter((m) => m.round > 0 && m.tournamentId === tournamentId);
   }
 
   test(
@@ -94,8 +101,9 @@ test.describe.serial('final series length', () => {
         settings: { seedingMethod: 'manual', finalFormat: 'bo5' },
       });
       expect(setup, 'tournament setup failed').toBeTruthy();
+      const tournamentId = setup!.tournament.id;
 
-      const matches = await bracket(request);
+      const matches = await bracket(request, tournamentId);
       expect(matches).toHaveLength(3);
       const finalSlug = finalSlugOf(
         'single_elimination',
@@ -115,7 +123,7 @@ test.describe.serial('final series length', () => {
       await expect
         .poll(
           async () => {
-            const final = (await bracket(request)).find((m) => m.slug === finalSlug);
+            const final = (await bracket(request, tournamentId)).find((m) => m.slug === finalSlug);
             return Boolean(final?.team1);
           },
           { timeout: 15_000 }
