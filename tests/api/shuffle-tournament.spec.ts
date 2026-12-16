@@ -513,4 +513,43 @@ test.describe.serial('Shuffle Tournament API', () => {
       }
     }
   );
+
+  test(
+    'takes a second batch of manual matches in the same tournament (#1715)',
+    {
+      tag: ['@api', '@shuffle', '@tournament'],
+    },
+    async ({ request }) => {
+      const tournament = await createShuffleTournament(request, {
+        name: 'Manual batches',
+        mapSequence: ['de_mirage'],
+      });
+      expect(tournament).toBeTruthy();
+      const players = await createTestPlayers(request, 4, 'manual-batch', 1500);
+      expect(players?.length).toBe(4);
+      const ids = players!.map((p) => p.id);
+      expect((await registerPlayers(request, ids, tournament!.id))?.registered).toBe(4);
+
+      const sendBatch = (team1: string, team2: string) =>
+        request.post(`/api/tournament/${tournament!.id}/manual-matches`, {
+          headers: getAuthHeader(),
+          data: {
+            map: 'de_mirage',
+            matches: [{ team1PlayerIds: [team1], team2PlayerIds: [team2] }],
+          },
+        });
+
+      const first = await sendBatch(ids[0], ids[1]);
+      expect(first.status()).toBe(201);
+      // The second batch used to reuse the first one's team IDs.
+      const second = await sendBatch(ids[2], ids[3]);
+      expect(second.status(), await second.text()).toBe(201);
+
+      const slugs = [
+        ...((await first.json()) as { created: Array<{ slug: string }> }).created,
+        ...((await second.json()) as { created: Array<{ slug: string }> }).created,
+      ].map((m) => m.slug);
+      expect(new Set(slugs).size).toBe(2);
+    }
+  );
 });
