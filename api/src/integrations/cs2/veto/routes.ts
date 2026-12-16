@@ -450,7 +450,8 @@ async function vetoAction(req: Request, res: Response) {
         code: 'waits_for_match',
       });
     }
-    if (vetoWaitsForServer(matchSlug)) {
+    // An admin acting for a team overrides the wait (checked as admin below).
+    if (vetoWaitsForServer(matchSlug) && actAs !== 'team1' && actAs !== 'team2') {
       return res.status(409).json({
         success: false,
         error: 'The veto opens when a server is free.',

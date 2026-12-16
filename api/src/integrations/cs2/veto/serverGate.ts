@@ -13,8 +13,8 @@
  *
  * Autoscale is not held up by this: its demand counts every match with both
  * teams and no server, whatever its veto (fleet/autoscale/scaler.ts). An
- * instance with no Ready Up servers and nothing to start has no pool to wait
- * for, so its vetoes open as before.
+ * instance with no Ready Up server on and nothing to start has no pool to wait
+ * for, so its vetoes open as before. An admin acting for a team skips the wait.
  *
  * The state is in memory. After a restart the first pass works it out again;
  * a match let through then is not announced a second time.
@@ -62,7 +62,9 @@ async function serverCount(): Promise<number | null> {
   ]);
   if (!pool) return null;
   const startable = pool.startableCount ?? 0;
-  if (pool.resources.length === 0 && startable === 0) return null;
+  // Only servers that are on, or that the autoscaler starts, make a pool to wait for:
+  // with none (no Ready Up servers, or all of them off or never linked) vetoes open as before.
+  if (!pool.resources.some((server) => server.online) && startable === 0) return null;
   return free.length + startable;
 }
 
