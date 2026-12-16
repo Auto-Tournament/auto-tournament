@@ -20,6 +20,7 @@ import {
   type Player,
 } from '../helpers/players';
 import { createTestServer } from '../helpers/servers';
+import { shuffleTeamId } from '../../api/src/utils/matchSlug';
 
 /**
  * Shuffle Tournament API tests
@@ -550,6 +551,63 @@ test.describe.serial('Shuffle Tournament API', () => {
         ...((await second.json()) as { created: Array<{ slug: string }> }).created,
       ].map((m) => m.slug);
       expect(new Set(slugs).size).toBe(2);
+    }
+  );
+
+  test(
+    "deleting a shuffle tournament removes its teams, except a kept match's",
+    {
+      tag: ['@api', '@shuffle', '@tournament'],
+    },
+    async ({ request }) => {
+      const tournament = await createShuffleTournament(request, {
+        name: 'Delete teams',
+        mapSequence: ['de_mirage'],
+      });
+      expect(tournament).toBeTruthy();
+      const id = tournament!.id;
+      const players = await createTestPlayers(request, 4, 'delete-teams', 1500);
+      const ids = players!.map((p) => p.id);
+      expect((await registerPlayers(request, ids, id))?.registered).toBe(4);
+      const batch = await request.post(`/api/tournament/${id}/manual-matches`, {
+        headers: getAuthHeader(),
+        data: {
+          map: 'de_mirage',
+          matches: [
+            { team1PlayerIds: [ids[0]], team2PlayerIds: [ids[1]] },
+            { team1PlayerIds: [ids[2]], team2PlayerIds: [ids[3]] },
+          ],
+        },
+      });
+      expect(batch.status()).toBe(201);
+      const [played] = ((await batch.json()) as { created: Array<{ slug: string }> }).created;
+      // A fresh tournament's manual matches are m1 and m2.
+      const playedTeams = [shuffleTeamId(id, 0, 1, 1), shuffleTeamId(id, 0, 1, 2)];
+      const unplayedTeams = [shuffleTeamId(id, 0, 2, 1), shuffleTeamId(id, 0, 2, 2)];
+      for (const team of [...playedTeams, ...unplayedTeams]) {
+        expect(
+          (await request.get(`/api/teams/${team}`, { headers: getAuthHeader() })).status()
+        ).toBe(200);
+      }
+      await request.post('/api/test/match-state', {
+        data: { slug: played.slug, status: 'completed' },
+      });
+
+      const del = await request.delete('/api/tournament?keepPlayed=1', {
+        headers: { ...getAuthHeader(), 'x-tournament-id': String(id) },
+      });
+      expect(del.ok()).toBe(true);
+
+      for (const team of playedTeams) {
+        expect(
+          (await request.get(`/api/teams/${team}`, { headers: getAuthHeader() })).status()
+        ).toBe(200);
+      }
+      for (const team of unplayedTeams) {
+        expect(
+          (await request.get(`/api/teams/${team}`, { headers: getAuthHeader() })).status()
+        ).toBe(404);
+      }
     }
   );
 });
