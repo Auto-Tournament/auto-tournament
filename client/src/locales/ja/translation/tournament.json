@@ -563,6 +563,9 @@
           "double": "ブラケットリセット。現在は1回のグランドファイナルとして行われます。完全なリセット対応は予定中です。",
           "none": "グランドファイナルなし:勝者側の決勝で優勝が決まります。"
         },
+        "finalSeries": "決勝の長さ",
+        "finalSeriesHelp": "決勝の長さです。他より長くできます（例: Bo3 の後に Bo5）。",
+        "finalSeriesSame": "他と同じ",
         "teams": "チーム",
         "teamsHelpPowerOfTwo": "エリミネーション形式のトーナメント表には {{counts}} チームが必要です。チームを選ぶまでは概要に使われます。",
         "teamsHelpRange": "{{min}}〜{{max}} チーム。チームを選ぶまでは概要に使われます。",
@@ -606,6 +609,7 @@
           "double": "{{format}} · グランドファイナル、ブラケットリセット",
           "none": "{{format}} · グランドファイナルなし"
         },
+        "seriesWithFinal": "{{format}} · 決勝 {{final}}",
         "teams": "チーム",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} 予定",

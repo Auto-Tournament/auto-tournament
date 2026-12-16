@@ -597,6 +597,9 @@
           "double": "Reset drabinki. Na razie gra się go jak jeden wielki finał; pełny reset jest w planach.",
           "none": "Bez wielkiego finału: turniej rozstrzyga finał drabinki wygranych."
         },
+        "finalSeries": "Długość finału",
+        "finalSeriesHelp": "Jak długi jest finał. Może być dłuższy niż reszta, np. Bo5 po Bo3.",
+        "finalSeriesSame": "Jak reszta",
         "teams": "Drużyny",
         "teamsHelpPowerOfTwo": "Drabinki eliminacyjne wymagają {{counts}} drużyn. Używane w podsumowaniu, dopóki nie wybierzesz drużyn.",
         "teamsHelpRange": "Od {{min}} do {{max}} drużyn. Używane w podsumowaniu, dopóki nie wybierzesz drużyn.",
@@ -640,6 +643,7 @@
           "double": "{{format}} · wielki finał, reset drabinki",
           "none": "{{format}} · bez wielkiego finału"
         },
+        "seriesWithFinal": "{{format}} · finał {{final}}",
         "teams": "Drużyny",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "Planowane: {{count}}",

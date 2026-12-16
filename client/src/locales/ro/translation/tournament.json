@@ -580,6 +580,9 @@
           "double": "Resetarea tabloului. Deocamdată se joacă precum o singură mare finală; suportul complet pentru resetare este planificat.",
           "none": "Fără mare finală: finala tabloului superior decide turneul."
         },
+        "finalSeries": "Lungimea finalei",
+        "finalSeriesHelp": "Cât de lungă e finala. Poate fi mai lungă decât restul, de exemplu Bo5 după Bo3.",
+        "finalSeriesSame": "La fel ca restul",
         "teams": "Echipe",
         "teamsHelpPowerOfTwo": "Tablourile eliminatorii au nevoie de un număr de echipe dintre: {{counts}}. Se folosește pentru rezumat până alegi echipele.",
         "teamsHelpRange": "Echipe: între {{min}} și {{max}}. Se folosește pentru rezumat până alegi echipele.",
@@ -623,6 +626,7 @@
           "double": "{{format}} · mare finală, resetarea tabloului",
           "none": "{{format}} · fără mare finală"
         },
+        "seriesWithFinal": "{{format}} · finală {{final}}",
         "teams": "Echipe",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "planificate: {{count}}",

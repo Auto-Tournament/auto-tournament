@@ -580,6 +580,9 @@
           "double": "Reset del tabellone. Per ora si gioca come un'unica finalissima; il reset completo è in programma.",
           "none": "Nessuna finalissima: la finale del tabellone vincenti decide il torneo."
         },
+        "finalSeries": "Durata della finale",
+        "finalSeriesHelp": "Quanto dura la finale. Può essere più lunga del resto, ad esempio Bo5 dopo i Bo3.",
+        "finalSeriesSame": "Come il resto",
         "teams": "Squadre",
         "teamsHelpPowerOfTwo": "I tabelloni a eliminazione richiedono {{counts}} squadre. Usato per il riepilogo finché non scegli le squadre.",
         "teamsHelpRange": "Tra {{min}} e {{max}} squadre. Usato per il riepilogo finché non scegli le squadre.",
@@ -623,6 +626,7 @@
           "double": "{{format}} · finalissima, reset del tabellone",
           "none": "{{format}} · nessuna finalissima"
         },
+        "seriesWithFinal": "{{format}} · finale {{final}}",
         "teams": "Squadre",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} previste",

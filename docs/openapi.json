@@ -21840,6 +21840,16 @@
                       "thirdPlaceMatch": {
                         "type": "boolean"
                       },
+                      "finalFormat": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                          "bo1",
+                          "bo3",
+                          "bo5"
+                        ],
+                        "description": "The final's own series length; unset or null plays the tournament's format."
+                      },
                       "autoAdvance": {
                         "type": "boolean"
                       },

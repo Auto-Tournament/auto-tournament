@@ -563,6 +563,9 @@
           "double": "대진 리셋. 지금은 그랜드 파이널 한 번처럼 진행돼요. 완전한 리셋 지원 예정이에요.",
           "none": "그랜드 파이널 없음: 승자조 결승으로 토너먼트가 결정돼요."
         },
+        "finalSeries": "결승 길이",
+        "finalSeriesHelp": "결승의 길이입니다. 다른 경기보다 길게 할 수 있습니다(예: Bo3 다음 Bo5).",
+        "finalSeriesSame": "다른 경기와 같음",
         "teams": "팀",
         "teamsHelpPowerOfTwo": "엘리미네이션 대진표에는 {{counts}}팀이 필요해요. 팀을 고를 때까지 요약에 사용돼요.",
         "teamsHelpRange": "{{min}}~{{max}}팀. 팀을 고를 때까지 요약에 사용돼요.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · 그랜드 파이널, 대진 리셋",
           "none": "{{format}} · 그랜드 파이널 없음"
         },
+        "seriesWithFinal": "{{format}} · 결승 {{final}}",
         "teams": "팀",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}}팀 예정",

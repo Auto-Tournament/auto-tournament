@@ -15,6 +15,7 @@ import { GroupsFields } from './GroupsFields';
 import { SegmentedControl } from './SegmentedControl';
 import { TeamCountStepper } from './TeamCountStepper';
 import { teamCountChoices } from './setupSteps';
+import { HAS_FINAL, type SeriesFormat } from '../../../utils/finalSeries';
 import type { SetupFormHandlers, SetupFormValues } from './TournamentSetup';
 
 export function FormatStep({
@@ -40,6 +41,9 @@ export function FormatStep({
 }) {
   const { t } = useTranslation();
   const choices = teamCountChoices(form.type);
+  // What the final plays unless it has its own length: a groups tournament's
+  // playoffs length, else the series length.
+  const finalBase = form.type === 'groups' ? form.groups.playoffFormat : form.format;
   const rule =
     choices.length > 0 && choices[choices.length - 1] - choices[0] + 1 !== choices.length;
   return (
@@ -114,6 +118,28 @@ export function FormatStep({
                   value,
                   label: t(`tournament.setup.format.grandFinalOptions.${value}`),
                   testId: `tournament-grand-final-option-${value}`,
+                }))}
+              />
+            </FormField>
+          )}
+          {HAS_FINAL.has(form.type) && (
+            <FormField
+              label={t('tournament.setup.format.finalSeries')}
+              help={t('tournament.setup.format.finalSeriesHelp')}
+            >
+              <SegmentedControl
+                label={t('tournament.setup.format.finalSeries')}
+                // Unset, the final plays like the rest: it shows the rest's length.
+                value={form.finalFormat || finalBase}
+                onChange={(value) =>
+                  handlers.onFinalFormatChange(value === finalBase ? '' : (value as SeriesFormat))
+                }
+                disabled={locked}
+                testId="tournament-final-format-selector"
+                options={['bo1', 'bo3', 'bo5'].map((value) => ({
+                  value,
+                  label: value.replace(/^bo/, 'Bo'),
+                  testId: `tournament-final-format-option-${value}`,
                 }))}
               />
             </FormField>

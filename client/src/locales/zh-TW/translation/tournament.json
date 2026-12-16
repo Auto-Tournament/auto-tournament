@@ -563,6 +563,9 @@
           "double": "賽程表重置。目前按一場總決賽進行；完整的重置支援正在計劃中。",
           "none": "沒有總決賽：勝者組決賽決定賽事冠軍。"
         },
+        "finalSeries": "決賽長度",
+        "finalSeriesHelp": "決賽打多長。可以比其他比賽更長，例如 Bo3 之後打 Bo5。",
+        "finalSeriesSame": "與其他比賽相同",
         "teams": "戰隊",
         "teamsHelpPowerOfTwo": "淘汰賽賽程表需要 {{counts}} 支戰隊。在你選擇戰隊前用於摘要。",
         "teamsHelpRange": "{{min}} 到 {{max}} 支戰隊。在你選擇戰隊前用於摘要。",
@@ -606,6 +609,7 @@
           "double": "{{format}} · 總決賽，賽程表重置",
           "none": "{{format}} · 無總決賽"
         },
+        "seriesWithFinal": "{{format}} · 決賽 {{final}}",
         "teams": "戰隊",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "計劃 {{count}} 支",

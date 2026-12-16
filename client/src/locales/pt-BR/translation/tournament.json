@@ -580,6 +580,9 @@
           "double": "Reset da chave. Por enquanto é jogado como uma grande final; o suporte completo ao reset está planejado.",
           "none": "Sem grande final: a final da chave superior decide o torneio."
         },
+        "finalSeries": "Duração da final",
+        "finalSeriesHelp": "Quanto dura a final. Ela pode ser mais longa que o resto, por exemplo Bo5 depois de Bo3.",
+        "finalSeriesSame": "Igual ao resto",
         "teams": "Times",
         "teamsHelpPowerOfTwo": "Chaves eliminatórias precisam de {{counts}} times. Usado no resumo até você escolher os times.",
         "teamsHelpRange": "Entre {{min}} e {{max}} times. Usado no resumo até você escolher os times.",
@@ -623,6 +626,7 @@
           "double": "{{format}} · grande final, reset da chave",
           "none": "{{format}} · sem grande final"
         },
+        "seriesWithFinal": "{{format}} · final {{final}}",
         "teams": "Times",
         "teamSize": "{{size}} contra {{size}}",
         "teamsPlanned": "{{count}} previstos",

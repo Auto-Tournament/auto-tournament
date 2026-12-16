@@ -19,6 +19,7 @@ import { matchPagePath, paths, tournamentTabPath } from '../../paths';
 import { fontDisplay, tokens } from '../../theme/tokens';
 import { StatusHero } from './ui/draftUi';
 import { useIntegrationFor } from '../../integrations/registry';
+import { finalFormatOf } from '../../utils/finalSeries';
 
 const opponentOf = (m: Match, teamId: string) => (m.team1?.id === teamId ? m.team2 : m.team1);
 
@@ -219,6 +220,7 @@ export function WhatsNextCard({
               matches={matches}
               tournamentType={tournament.type}
               format={tournament.format}
+              finalFormat={finalFormatOf(tournament.settings)}
               yourTeamId={teamId}
             />
           </Box>

@@ -8,6 +8,7 @@ import { nearestTeamCount } from './setupSteps';
 import { DEFAULT_SETUP_GAME } from './games';
 import { gameSettingsFor, moduleKeysOf } from './gameSettings';
 import { DEFAULT_ELO_TEMPLATE_ID } from './EloTemplateSelect';
+import { finalFormatOf, HAS_FINAL, type SeriesFormat } from '../../../utils/finalSeries';
 
 export type GrandFinalMode = 'none' | 'simple' | 'double';
 
@@ -38,6 +39,7 @@ export const DEFAULT_FORM: SetupFormValues = {
   format: 'bo3',
   selectedTeams: [],
   grandFinalMode: 'simple',
+  finalFormat: '',
   shuffleSettings: { teamSize: 5 },
   eloTemplateId: DEFAULT_ELO_TEMPLATE_ID,
   plannedTeams: 8,
@@ -81,6 +83,7 @@ export const formKeyOf = (tournament: TournamentRecord) =>
     tournament.teamSize,
     tournament.eloTemplateId,
     grandFinalModeOf(tournament),
+    finalFormatOf(tournament.settings),
     tournament.type === 'groups' ? groupsFormOf(tournament.settings) : null,
     matchTimesFormOf(tournament.settings),
     tournament.game ?? null,
@@ -108,10 +111,24 @@ export const formFromTournament = (tournament: TournamentRecord): SetupFormValue
     // Stored even when the type isn't double elimination, so switching to it
     // (or saving untouched) keeps the saved behaviour.
     grandFinalMode: grandFinalModeOf(tournament),
+    finalFormat: finalFormatOf(tournament.settings) ?? '',
     plannedTeams:
       teamCount >= 2 ? teamCount : nearestTeamCount(tournament.type, DEFAULT_FORM.plannedTeams),
     shuffleSettings: { teamSize: tournament.type === 'shuffle' ? tournament.teamSize || 5 : 5 },
     groups: groupsFormOf(tournament.settings),
     matchTimes: matchTimesFormOf(tournament.settings),
   };
+};
+
+/**
+ * `settings.finalFormat` for the form: the final's own series length, or null
+ * when it plays like the rest (no final, unset, or the same as the series the
+ * final would play anyway: a groups tournament's playoffs, else the format).
+ */
+export const finalFormatSetting = (
+  form: Pick<SetupFormValues, 'type' | 'format' | 'finalFormat' | 'groups'>
+): SeriesFormat | null => {
+  if (!HAS_FINAL.has(form.type) || !form.finalFormat) return null;
+  const base = form.type === 'groups' ? form.groups.playoffFormat : form.format;
+  return form.finalFormat === base ? null : form.finalFormat;
 };

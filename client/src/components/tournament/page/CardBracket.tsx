@@ -9,6 +9,7 @@ import { tokens, fontDisplay, mono } from '../../../theme/tokens';
 import { TeamIdentity, resultInk } from '../ui/draftUi';
 import { matchPagePath } from '../../../paths';
 import { fmtDayTime } from '../../../utils/time';
+import { finalSlugOf } from '../../../utils/finalSeries';
 
 const { color } = tokens;
 
@@ -16,6 +17,9 @@ type Tone = 'live' | 'veto' | 'done' | 'next';
 
 /** The viewer's team: its rows get an orange ring and "You" (live test, 2026-10-15). */
 const YourTeam = createContext<string | null>(null);
+
+/** The final, when it has its own series length (settings.finalFormat). */
+const FinalSeries = createContext<{ slug: string; bestOf: number } | null>(null);
 
 /**
  * The public Bracket tab's bracket (tournament drafts, board 8): every match
@@ -27,17 +31,27 @@ const YourTeam = createContext<string | null>(null);
  */
 export function CardBracket({
   yourTeamId = null,
+  finalFormat = null,
   ...props
 }: {
   matches: Match[];
   tournamentType: string;
   format: string;
+  /** The final's own series length (settings.finalFormat), when it has one. */
+  finalFormat?: string | null;
   /** The viewer's team, ringed in orange wherever it plays. */
   yourTeamId?: string | null;
 }) {
+  const finalSlug = finalFormat ? finalSlugOf(props.matches.map((m) => m.slug)) : null;
+  const final =
+    finalSlug && finalFormat
+      ? { slug: finalSlug, bestOf: Number(finalFormat.replace(/\D/g, '')) || 1 }
+      : null;
   return (
     <YourTeam.Provider value={yourTeamId}>
-      <CardBracketInner {...props} />
+      <FinalSeries.Provider value={final}>
+        <CardBracketInner {...props} />
+      </FinalSeries.Provider>
     </YourTeam.Provider>
   );
 }
@@ -304,6 +318,9 @@ function MatchCard({
 }) {
   const { t, i18n } = useTranslation();
   const yourTeamId = useContext(YourTeam);
+  const final = useContext(FinalSeries);
+  // The final can be longer than the rest (settings.finalFormat).
+  const series = final && match.slug === final.slug ? final.bestOf : bestOf;
   const tone = toneOf(match);
   const mine = !!yourTeamId && (match.team1?.id === yourTeamId || match.team2?.id === yourTeamId);
   // The whole card is ringed (the drafts): your team's match orange, a live one green.
@@ -335,8 +352,8 @@ function MatchCard({
           typeof match.team1MapScore === 'number' && typeof match.team2MapScore === 'number'
             ? `${match.team1MapScore}–${match.team2MapScore}`
             : null,
-          bestOf > 1 && typeof match.mapNumber === 'number'
-            ? t('bracketCards.mapOf', { n: match.mapNumber + 1, total: bestOf })
+          series > 1 && typeof match.mapNumber === 'number'
+            ? t('bracketCards.mapOf', { n: match.mapNumber + 1, total: series })
             : null,
         ]
           .filter(Boolean)
@@ -351,7 +368,7 @@ function MatchCard({
               .join(' · ')
           : // Upcoming: its start time when it has one (Manage › Schedule).
             [
-              t('bracketCards.bestOf', { count: bestOf }),
+              t('bracketCards.bestOf', { count: series }),
               match.startsAt ? fmtDayTime(match.startsAt, i18n.language) : null,
             ]
               .filter(Boolean)

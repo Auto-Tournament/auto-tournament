@@ -9,7 +9,7 @@
 import { db } from '../../../config/database';
 import type { DbMatchRow } from '../../../types/database.types';
 import { getVetoOrder, type VetoStep } from './config';
-import { describeMatch } from '../../../utils/matchIntegration';
+import { describeMatch, withMatchFormat } from '../../../utils/matchIntegration';
 import { storedCs2Settings } from '../tournamentSettings';
 
 export type VetoContext = {
@@ -40,15 +40,27 @@ export async function getVetoContext(match: DbMatchRow): Promise<VetoContext | n
     return { format, tournamentMaps: maplist };
   }
 
-  const tournament = await db.queryOneAsync<{ format: string; settings: string | null }>(
-    'SELECT format, settings FROM tournament WHERE id = ?',
-    [match.tournament_id]
-  );
+  const tournament = await db.queryOneAsync<{
+    id: number;
+    type: string;
+    format: string;
+    settings: string | null;
+  }>('SELECT id, type, format, settings FROM tournament WHERE id = ?', [match.tournament_id]);
   if (!tournament) return null;
 
   const tournamentSettings = tournament.settings ? JSON.parse(tournament.settings) : {};
+  // The final (and a groups tournament's playoffs) can have their own series length.
+  const { format } = await withMatchFormat(
+    {
+      id: tournament.id,
+      type: tournament.type,
+      format: tournament.format,
+      settings: tournamentSettings,
+    },
+    match.slug
+  );
   return {
-    format: tournament.format as 'bo1' | 'bo3' | 'bo5',
+    format: format as 'bo1' | 'bo3' | 'bo5',
     tournamentMaps: storedCs2Settings(tournamentSettings)?.maps ?? [],
     customVetoOrder: tournamentSettings.customVetoOrder,
     // `settings.cs2.veto: false`: the tournament draws maps instead.

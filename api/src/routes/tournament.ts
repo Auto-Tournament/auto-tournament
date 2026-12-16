@@ -790,6 +790,11 @@ router.get('/', async (req: Request, res: Response) => {
  *                 properties:
  *                   thirdPlaceMatch:
  *                     type: boolean
+ *                   finalFormat:
+ *                     type: string
+ *                     nullable: true
+ *                     enum: [bo1, bo3, bo5]
+ *                     description: The final's own series length; unset or null plays the tournament's format.
  *                   autoAdvance:
  *                     type: boolean
  *                   checkInRequired:
@@ -882,6 +887,14 @@ function validateEventPageSettings(
   }
 
   const s = settings as Record<string, Untrusted>;
+
+  if (
+    s.finalFormat !== undefined &&
+    s.finalFormat !== null &&
+    !['bo1', 'bo3', 'bo5'].includes(s.finalFormat as string)
+  ) {
+    return { valid: false, error: 'settings.finalFormat must be bo1, bo3, bo5 or null' };
+  }
 
   // Sign-up and check-in (tournament sign-up): a switch, a team cap and three times.
   if (s.registrationOpen !== undefined && typeof s.registrationOpen !== 'boolean') {

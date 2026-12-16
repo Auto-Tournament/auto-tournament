@@ -52,6 +52,8 @@ export interface TournamentSettings {
   checkInRequired: boolean;
   seedingMethod: 'seeded' | 'random';
   grandFinalMode?: 'none' | 'simple' | 'double';
+  /** The final's own series length; unset or null plays it like the rest. */
+  finalFormat?: 'bo1' | 'bo3' | 'bo5' | null;
   // Optional global round/OT hints stored with templates
   maxRounds?: number;
   overtimeMode?: 'enabled' | 'disabled';

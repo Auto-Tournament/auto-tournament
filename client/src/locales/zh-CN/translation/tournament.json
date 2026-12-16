@@ -563,6 +563,9 @@
           "double": "对阵图重置。目前按一场总决赛进行；完整的重置支持正在计划中。",
           "none": "没有总决赛：胜者组决赛决定赛事冠军。"
         },
+        "finalSeries": "决赛长度",
+        "finalSeriesHelp": "决赛打多长。可以比其他比赛更长，例如 Bo3 之后打 Bo5。",
+        "finalSeriesSame": "与其他比赛相同",
         "teams": "战队",
         "teamsHelpPowerOfTwo": "淘汰赛对阵图需要 {{counts}} 支战队。在你选择战队前用于摘要。",
         "teamsHelpRange": "{{min}} 到 {{max}} 支战队。在你选择战队前用于摘要。",
@@ -606,6 +609,7 @@
           "double": "{{format}} · 总决赛，对阵图重置",
           "none": "{{format}} · 无总决赛"
         },
+        "seriesWithFinal": "{{format}} · 决赛 {{final}}",
         "teams": "战队",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "计划 {{count}} 支",

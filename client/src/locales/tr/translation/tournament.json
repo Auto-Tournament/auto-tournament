@@ -563,6 +563,9 @@
           "double": "Ağaç sıfırlama. Şimdilik tek bir büyük final gibi oynanır; tam sıfırlama desteği planlanıyor.",
           "none": "Büyük final yok: turnuvayı üst ağaç finali belirler."
         },
+        "finalSeries": "Finalin uzunluğu",
+        "finalSeriesHelp": "Finalin ne kadar süreceği. Diğerlerinden uzun olabilir, örneğin Bo3'lerden sonra Bo5.",
+        "finalSeriesSame": "Diğerleriyle aynı",
         "teams": "Takımlar",
         "teamsHelpPowerOfTwo": "Eleme ağaçları {{counts}} takım gerektirir. Takımları seçene kadar özet için kullanılır.",
         "teamsHelpRange": "{{min}} ile {{max}} takım arası. Takımları seçene kadar özet için kullanılır.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · büyük final, ağaç sıfırlama",
           "none": "{{format}} · büyük final yok"
         },
+        "seriesWithFinal": "{{format}} · final {{final}}",
         "teams": "Takımlar",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} planlandı",
