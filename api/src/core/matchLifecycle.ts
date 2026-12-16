@@ -952,6 +952,9 @@ export async function checkAndAdvanceShuffleRound(
   tournamentId: number,
   roundNumber: number
 ): Promise<void> {
+  // Manual matches are round 0. The organiser drafts those rounds, so finishing
+  // one never generates a shuffle round or ends the tournament.
+  if (roundNumber < 1) return;
   try {
     const { checkRoundCompletion } = await import('../services/shuffleTournamentService');
     const isComplete = await checkRoundCompletion(tournamentId, roundNumber);

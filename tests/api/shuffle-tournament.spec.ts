@@ -555,6 +555,67 @@ test.describe.serial('Shuffle Tournament API', () => {
   );
 
   test(
+    'finishing a manual match does not generate a round or end the tournament (#1722)',
+    {
+      tag: ['@api', '@shuffle', '@tournament'],
+    },
+    async ({ request }) => {
+      const created = await request.post('/api/tournament/shuffle', {
+        headers: getAuthHeader(),
+        data: {
+          name: 'Manual only',
+          mapSequence: ['de_mirage'],
+          maxRounds: 24,
+          overtimeMode: 'enabled',
+          teamSize: 2,
+        },
+      });
+      expect(created.ok(), await created.text()).toBe(true);
+      const id = ((await created.json()) as { tournament: { id: number } }).tournament.id;
+      const players = await createTestPlayers(request, 4, 'manual-only', 1500);
+      const ids = players!.map((p) => p.id);
+      expect((await registerPlayers(request, ids, id))?.registered).toBe(4);
+
+      // Two rounds the organiser drafts, one after the other. With one map in
+      // the sequence, the second used to end the tournament.
+      for (const [team1, team2] of [
+        [ids.slice(0, 2), ids.slice(2)],
+        [
+          [ids[0], ids[2]],
+          [ids[1], ids[3]],
+        ],
+      ]) {
+        const batch = await request.post(`/api/tournament/${id}/manual-matches`, {
+          headers: getAuthHeader(),
+          data: { map: 'de_mirage', matches: [{ team1PlayerIds: team1, team2PlayerIds: team2 }] },
+        });
+        expect(batch.status(), await batch.text()).toBe(201);
+        const [match] = ((await batch.json()) as { created: Array<{ slug: string }> }).created;
+        await request.post('/api/test/match-state', { data: { slug: match.slug, status: 'live' } });
+        const won = await request.post(`/api/matches/${match.slug}/winner`, {
+          headers: getAuthHeader(),
+          data: { winner: 'team1' },
+        });
+        expect(won.ok(), await won.text()).toBe(true);
+      }
+
+      const matches = await request.get('/api/matches', { headers: getAuthHeader() });
+      const rounds = (
+        (await matches.json()) as { matches?: Array<{ round: number; tournamentId?: number }> }
+      ).matches
+        ?.filter((m) => m.tournamentId === id)
+        .map((m) => m.round);
+      // Only the two manual matches: no generated round.
+      expect(rounds).toEqual([0, 0]);
+      const tournament = await request.get('/api/tournament', {
+        headers: { ...getAuthHeader(), 'x-tournament-id': String(id) },
+      });
+      const body = (await tournament.json()) as { tournament?: { status?: string } };
+      expect(body.tournament?.status).not.toBe('completed');
+    }
+  );
+
+  test(
     "deleting a shuffle tournament removes its teams, except a kept match's",
     {
       tag: ['@api', '@shuffle', '@tournament'],
