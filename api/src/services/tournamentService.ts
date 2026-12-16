@@ -519,6 +519,15 @@ class TournamentService {
     await db.runAsync('DELETE FROM tournament WHERE id = ?', [tournamentId]);
     log.debug('Tournament deleted from database');
 
+    // A shuffle tournament's teams are its own (shuffle-t<id>-…, made per round or per
+    // manual match): they go too, except those a kept match still shows.
+    await db.runAsync(
+      `DELETE FROM teams t WHERE t.id LIKE ?
+          AND NOT EXISTS (SELECT 1 FROM matches m
+                           WHERE t.id IN (m.team1_id, m.team2_id, m.winner_id))`,
+      [shuffleTeamLike(tournamentId)]
+    );
+
     // The next tournament gets this id and so these slugs: the gone matches
     // leave nothing under them. Kept ones keep theirs (and their id stays taken).
     await forgetMatches(slugs.map((r) => r.slug).filter((slug) => !keptSlugs.has(slug)));
