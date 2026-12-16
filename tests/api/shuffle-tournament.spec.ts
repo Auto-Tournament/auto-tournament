@@ -562,7 +562,13 @@ test.describe.serial('Shuffle Tournament API', () => {
     async ({ request }) => {
       const created = await request.post('/api/tournament/shuffle', {
         headers: getAuthHeader(),
-        data: { name: 'Manual only', mapSequence: ['de_mirage'], teamSize: 2 },
+        data: {
+          name: 'Manual only',
+          mapSequence: ['de_mirage'],
+          maxRounds: 24,
+          overtimeMode: 'enabled',
+          teamSize: 2,
+        },
       });
       expect(created.ok(), await created.text()).toBe(true);
       const id = ((await created.json()) as { tournament: { id: number } }).tournament.id;
