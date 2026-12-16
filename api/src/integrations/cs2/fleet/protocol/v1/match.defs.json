@@ -178,6 +178,12 @@
               "type": "integer",
               "minimum": 0
             },
+            "technical_budget_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600,
+              "description": "seconds of technical pause per team per map over all its pauses, 0 = off"
+            },
             "unpause": {
               "enum": ["both_teams", "caller_team"]
             },
@@ -278,6 +284,12 @@
               "minimum": 0,
               "maximum": 3600,
               "description": "technical pause auto-unpause, 0 = never (valve 120)"
+            },
+            "tech_pause_budget_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600,
+              "description": "seconds of technical pause per team per map over all its pauses, 0 = off (valve 0)"
             },
             "allow_knife": {
               "type": "boolean",
