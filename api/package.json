@@ -1,6 +1,6 @@
 {
   "name": "@auto-tournament/api",
-  "version": "3.0.44",
+  "version": "3.0.45",
   "description": "Auto Tournament API (backend)",
   "repository": {
     "type": "git",
