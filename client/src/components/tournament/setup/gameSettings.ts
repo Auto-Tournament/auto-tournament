@@ -19,6 +19,7 @@ const CORE_SETTING_KEYS = new Set([
   'checkInRequired',
   'seedingMethod',
   'grandFinalMode',
+  'finalFormat',
   'maxRounds',
   'overtimeMode',
   'overtimeSegments',

@@ -47,6 +47,7 @@ import {
   shuffleTeamLike,
   tournamentSlugPrefix,
 } from '../utils/matchSlug';
+import { finalFormatOf, finalSlugOf } from '../utils/seriesFormat';
 import type { SqlValue } from '../config/database';
 import type { Untrusted } from '../utils/untrusted';
 
@@ -574,6 +575,16 @@ class TournamentService {
       // slugs have no row yet, exactly as when the generators built them).
       // A tournament after the first carries its id in its slugs (utils/matchSlug.ts).
       const slugPrefix = tournamentSlugPrefix(tournamentId);
+      // The final can be longer (or shorter) than the rest (issue #103).
+      const finalSlug = finalSlugOf(
+        tournament.type,
+        result.matches.map((slot) => slot.slug)
+      );
+      const finalFormat = finalFormatOf(tournament.settings);
+      if (finalSlug && finalFormat) {
+        const final = result.matches.find((slot) => slot.slug === finalSlug);
+        if (final) final.format = finalFormat;
+      }
       const configs = await Promise.all(
         result.matches.map((slot) =>
           buildMatchConfigFor(

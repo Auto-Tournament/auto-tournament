@@ -44,6 +44,12 @@ export interface TournamentSettings extends ModuleTournamentObjects {
    * - 'double' -> Intended bracket‑reset style GF (currently treated as 'simple' at generation time)
    */
   grandFinalMode?: 'none' | 'simple' | 'double';
+  /**
+   * The final's own series length (a Bo5 final after Bo3 playoffs); unset, it
+   * plays the tournament's format. Elimination and groups tournaments
+   * (utils/seriesFormat.ts).
+   */
+  finalFormat?: MatchFormat | null;
   customVetoOrder?: {
     bo1?: VetoStep[];
     bo3?: VetoStep[];

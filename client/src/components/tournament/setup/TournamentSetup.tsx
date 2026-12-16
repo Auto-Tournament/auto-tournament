@@ -45,6 +45,7 @@ import { type GroupsForm } from './GroupsFields';
 import { ScheduleStep, type MatchTimesForm } from './ScheduleStep';
 import { FormField } from '../../common/ui';
 import type { Untrusted } from '../../../utils/untrusted';
+import { HAS_FINAL, type SeriesFormat } from '../../../utils/finalSeries';
 
 export interface SetupFormValues {
   name: string;
@@ -65,6 +66,8 @@ export interface SetupFormValues {
   format: string;
   selectedTeams: string[];
   grandFinalMode: GrandFinalMode;
+  /** The final's own series length; '' plays it like the rest (issue #103). */
+  finalFormat: '' | SeriesFormat;
   shuffleSettings: ShuffleTournamentSettings;
   eloTemplateId: string;
   /** Team count planned on the Format step, used until teams are picked. */
@@ -89,6 +92,7 @@ export interface SetupFormHandlers {
   onFormatChange: (format: string) => void;
   onTeamsChange: (teamIds: string[]) => void;
   onGrandFinalModeChange: (mode: GrandFinalMode) => void;
+  onFinalFormatChange: (format: '' | SeriesFormat) => void;
   onShuffleSettingsChange: (settings: ShuffleTournamentSettings) => void;
   onEloTemplateChange: (templateId: string) => void;
   onPlannedTeamsChange: (count: number) => void;
@@ -293,6 +297,13 @@ export function TournamentSetup(props: TournamentSetupProps) {
     teamSize: form.shuffleSettings.teamSize,
   });
   const seriesLabel = form.format.replace(/^bo/, 'Bo');
+  // A final with its own series length (issue #103): "Bo3 · Bo5 final".
+  const finalLabel =
+    HAS_FINAL.has(form.type) &&
+    form.finalFormat &&
+    form.finalFormat !== (form.type === 'groups' ? form.groups.playoffFormat : form.format)
+      ? form.finalFormat.replace(/^bo/, 'Bo')
+      : null;
   const minutesPerMap = gameSettingsMinutesPerMap(form.gameSettings, settingsCtx);
   const duration =
     estimate.matches !== null && minutesPerMap !== null
@@ -322,11 +333,16 @@ export function TournamentSetup(props: TournamentSetupProps) {
       label: t('tournament.setup.summary.series'),
       value: isShuffle
         ? t('tournament.setup.summary.seriesShuffle')
-        : form.type === 'double_elimination'
-          ? t(`tournament.setup.summary.seriesFinal.${form.grandFinalMode}`, {
+        : finalLabel
+          ? t('tournament.setup.summary.seriesWithFinal', {
               format: seriesLabel,
+              final: finalLabel,
             })
-          : seriesLabel,
+          : form.type === 'double_elimination'
+            ? t(`tournament.setup.summary.seriesFinal.${form.grandFinalMode}`, {
+                format: seriesLabel,
+              })
+            : seriesLabel,
     },
     isShuffle
       ? {

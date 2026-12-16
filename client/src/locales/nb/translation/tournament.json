@@ -564,6 +564,9 @@
           "double": "Omkamp i storfinalen. Foreløpig spilles den som én storfinale. Full støtte kommer.",
           "none": "Ingen storfinale: finalen i vinnersiden avgjør turneringen."
         },
+        "finalSeries": "Lengden på finalen",
+        "finalSeriesHelp": "Hvor lang finalen er. Den kan være lengre enn resten, for eksempel Bo5 etter Bo3.",
+        "finalSeriesSame": "Som resten",
         "teams": "Lag",
         "teamsHelpPowerOfTwo": "Utslagsturneringer trenger {{counts}} lag. Brukes i oppsummeringen til du har valgt lag.",
         "teamsHelpRange": "Mellom {{min}} og {{max}} lag. Brukes i oppsummeringen til du har valgt lag.",
@@ -607,6 +610,7 @@
           "double": "{{format}} · storfinale, omkamp i storfinalen",
           "none": "{{format}} · ingen storfinale"
         },
+        "seriesWithFinal": "{{format}} · {{final}}-finale",
         "teams": "Lag",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} planlagt",

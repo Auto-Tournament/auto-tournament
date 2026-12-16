@@ -563,6 +563,9 @@
           "double": "Bracket reset. For now it is played like one grand final; full reset support is planned.",
           "none": "No grand final: the winners bracket final decides the tournament."
         },
+        "finalSeries": "Length of the final",
+        "finalSeriesHelp": "How long the final is. It can be longer than the rest, like Bo5 after Bo3.",
+        "finalSeriesSame": "Same as the rest",
         "teams": "Teams",
         "teamsHelpPowerOfTwo": "Elimination brackets need {{counts}} teams. Used for the summary until you pick teams.",
         "teamsHelpRange": "Between {{min}} and {{max}} teams. Used for the summary until you pick teams.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · grand final, bracket reset",
           "none": "{{format}} · no grand final"
         },
+        "seriesWithFinal": "{{format}} · {{final}} final",
         "teams": "Teams",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} planned",

@@ -43,6 +43,7 @@ import {
   EMPTY_EVENT_PAGE,
   LEGACY_STEP_STORAGE_KEY,
   STORAGE_KEY,
+  finalFormatSetting,
   formFromTournament,
   formKeyOf,
   grandFinalModeOf,
@@ -70,6 +71,7 @@ import type { ShuffleTournamentSettings } from '../components/tournament/Shuffle
 import type { EloCalculationTemplate } from '../types/elo.types';
 import { resetCurrentTournamentId } from '../hooks/useTournamentList';
 import type { Untrusted } from '../utils/untrusted';
+import { finalFormatOf } from '../utils/finalSeries';
 
 const Tournament: React.FC = () => {
   const navigate = useNavigate();
@@ -262,6 +264,7 @@ const Tournament: React.FC = () => {
             ? template.teamIds!.length
             : nearestTeamCount(template.type, DEFAULT_FORM.plannedTeams),
         grandFinalMode: settings?.grandFinalMode ?? DEFAULT_FORM.grandFinalMode,
+        finalFormat: finalFormatOf(settings) ?? '',
         // A built-in template's rules for players and rulebook link (Valve official).
         ...(template.eventPage
           ? {
@@ -451,6 +454,7 @@ const Tournament: React.FC = () => {
     if (name !== savedForm.name) return true;
     if (type !== savedForm.type) return true;
     if (format !== savedForm.format) return true;
+    if (finalFormatSetting(form) !== finalFormatSetting(savedForm)) return true;
     if (!sameSet(selectedTeams, savedForm.selectedTeams)) return true;
     if (eloTemplateId !== savedForm.eloTemplateId) return true;
     // The game module's settings (CS2: the map pool, in order for shuffle,
@@ -544,6 +548,7 @@ const Tournament: React.FC = () => {
         patchForm({ grandFinalMode: mode });
         setGrandFinalModePicked(true);
       },
+      onFinalFormatChange: (finalFormat) => patchForm({ finalFormat }),
       onShuffleSettingsChange: (settings: ShuffleTournamentSettings) =>
         patchForm({ shuffleSettings: settings }),
       onEloTemplateChange: (templateId) => patchForm({ eloTemplateId: templateId }),
@@ -727,6 +732,8 @@ const Tournament: React.FC = () => {
         ...(type === 'double_elimination' ? { grandFinalMode } : {}),
         // Groups, then playoffs: groups, who goes through, the playoffs.
         ...(type === 'groups' ? form.groups : {}),
+        // The final's own series length (issue #103); null plays it like the rest.
+        finalFormat: finalFormatSetting(form),
         // The days, the start (round 1), auto-start and reminders, and when
         // matches start (Manage › Schedule edits the round times too).
         ...scheduleSettings(form.matchTimes),
@@ -1222,6 +1229,7 @@ const Tournament: React.FC = () => {
           // saved with the template as they are.
           gameSettings: savedGameSettings(),
           grandFinalMode,
+          finalFormat: finalFormatSetting(form),
         }}
       />
 

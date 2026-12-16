@@ -26,6 +26,7 @@ import {
   isLive,
   mapOf,
 } from './LiveParts';
+import { finalFormatOf } from '../../../utils/finalSeries';
 
 const { color } = tokens;
 
@@ -84,6 +85,7 @@ export function OverviewLive({
               matches={matches}
               tournamentType={tournament.type}
               format={tournament.format}
+              finalFormat={finalFormatOf(tournament.settings)}
               yourTeamId={viewerTeamId}
             />
           </Box>

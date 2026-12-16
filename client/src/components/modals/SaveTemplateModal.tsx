@@ -33,6 +33,8 @@ interface SaveTemplateModalProps {
      */
     gameSettings?: Record<string, Untrusted>;
     grandFinalMode?: 'none' | 'simple' | 'double';
+    /** The final's own series length; null plays it like the rest. */
+    finalFormat?: 'bo1' | 'bo3' | 'bo5' | null;
   };
 }
 
@@ -79,6 +81,9 @@ export default function SaveTemplateModal({
 
       if (tournamentData.grandFinalMode) {
         settings.grandFinalMode = tournamentData.grandFinalMode;
+      }
+      if (tournamentData.finalFormat !== undefined) {
+        settings.finalFormat = tournamentData.finalFormat;
       }
 
       await api.post('/api/templates', {

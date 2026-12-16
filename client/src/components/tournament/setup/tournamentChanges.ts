@@ -6,7 +6,8 @@ import { seriesLabel, typeLabel } from '../../../utils/tournamentSummary';
 import { DEFAULT_ELO_TEMPLATE_ID } from './EloTemplateSelect';
 import { gameSettingsChanges } from './gameSettings';
 import type { SetupFormValues } from './TournamentSetup';
-import { grandFinalModeOf } from './tournamentForm';
+import { finalFormatSetting, grandFinalModeOf } from './tournamentForm';
+import { finalFormatOf } from '../../../utils/finalSeries';
 
 interface TournamentChange {
   field: string;
@@ -64,6 +65,16 @@ export function tournamentChanges(
         newValue: t(`tournament.grandFinal.options.${grandFinalMode}`),
       });
     }
+  }
+  const oldFinal = finalFormatOf(tournament.settings);
+  const newFinal = finalFormatSetting(form);
+  if (oldFinal !== newFinal) {
+    detectedChanges.push({
+      field: 'finalFormat',
+      label: t('tournament.setup.format.finalSeries'),
+      oldValue: oldFinal ? seriesLabel(oldFinal) : t('tournament.setup.format.finalSeriesSame'),
+      newValue: newFinal ? seriesLabel(newFinal) : t('tournament.setup.format.finalSeriesSame'),
+    });
   }
   if (format !== tournament.format) {
     detectedChanges.push({

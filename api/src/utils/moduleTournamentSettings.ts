@@ -26,6 +26,7 @@ export const CORE_SETTINGS_KEYS: ReadonlySet<string> = new Set([
   'checkInRequired',
   'seedingMethod',
   'grandFinalMode',
+  'finalFormat',
   'customVetoOrder',
   'maxRounds',
   'overtimeMode',

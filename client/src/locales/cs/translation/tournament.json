@@ -597,6 +597,9 @@
           "double": "Reset pavouka. Zatím se hraje jako jedno velké finále; plný reset se plánuje.",
           "none": "Bez velkého finále: turnaj rozhodne finále horního pavouka."
         },
+        "finalSeries": "Délka finále",
+        "finalSeriesHelp": "Jak dlouhé je finále. Může být delší než ostatní zápasy, třeba Bo5 po Bo3.",
+        "finalSeriesSame": "Stejná jako ostatní",
         "teams": "Týmy",
         "teamsHelpPowerOfTwo": "Vyřazovací pavouky potřebují {{counts}} týmů. Použije se pro přehled, dokud nevybereš týmy.",
         "teamsHelpRange": "Mezi {{min}} a {{max}} týmy. Použije se pro přehled, dokud nevybereš týmy.",
@@ -640,6 +643,7 @@
           "double": "{{format}} · velké finále, reset pavouka",
           "none": "{{format}} · bez velkého finále"
         },
+        "seriesWithFinal": "{{format}} · finále {{final}}",
         "teams": "Týmy",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "Plánováno: {{count}}",

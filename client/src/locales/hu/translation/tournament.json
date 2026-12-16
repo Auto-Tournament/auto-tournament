@@ -563,6 +563,9 @@
           "double": "Ágrajz-visszaállítás. Egyelőre egyetlen nagydöntőként játsszák; a teljes visszaállítás támogatása tervben van.",
           "none": "Nincs nagydöntő: a felső ág döntője dönti el a versenyt."
         },
+        "finalSeries": "A döntő hossza",
+        "finalSeriesHelp": "Milyen hosszú a döntő. Lehet hosszabb a többinél, például Bo5 a Bo3 után.",
+        "finalSeriesSame": "Mint a többi",
         "teams": "Csapatok",
         "teamsHelpPowerOfTwo": "A kieséses ágrajzokhoz {{counts}} csapat kell. Az összesítőhöz használjuk, amíg nem választasz csapatokat.",
         "teamsHelpRange": "{{min}} és {{max}} csapat között. Az összesítőhöz használjuk, amíg nem választasz csapatokat.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · nagydöntő, ágrajz-visszaállítás",
           "none": "{{format}} · nincs nagydöntő"
         },
+        "seriesWithFinal": "{{format}} · döntő: {{final}}",
         "teams": "Csapatok",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} tervezett",

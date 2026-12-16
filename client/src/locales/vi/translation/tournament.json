@@ -563,6 +563,9 @@
           "double": "Đặt lại nhánh. Hiện tại được chơi như một trận chung kết tổng; hỗ trợ đặt lại đầy đủ đang được lên kế hoạch.",
           "none": "Không có chung kết tổng: chung kết nhánh thắng quyết định giải."
         },
+        "finalSeries": "Độ dài trận chung kết",
+        "finalSeriesHelp": "Trận chung kết dài bao nhiêu. Có thể dài hơn các trận khác, ví dụ Bo5 sau Bo3.",
+        "finalSeriesSame": "Giống các trận khác",
         "teams": "Đội",
         "teamsHelpPowerOfTwo": "Nhánh loại trực tiếp cần {{counts}} đội. Dùng cho phần tóm tắt cho đến khi bạn chọn đội.",
         "teamsHelpRange": "Từ {{min}} đến {{max}} đội. Dùng cho phần tóm tắt cho đến khi bạn chọn đội.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · chung kết tổng, đặt lại nhánh",
           "none": "{{format}} · không có chung kết tổng"
         },
+        "seriesWithFinal": "{{format}} · chung kết {{final}}",
         "teams": "Đội",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "Dự kiến {{count}}",

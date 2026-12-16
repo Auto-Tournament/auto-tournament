@@ -563,6 +563,9 @@
           "double": "Bracket-Reset. Vorerst wird es wie ein einzelnes großes Finale gespielt; volle Reset-Unterstützung ist geplant.",
           "none": "Kein großes Finale: Das Finale des Winner Brackets entscheidet das Turnier."
         },
+        "finalSeries": "Länge des Finales",
+        "finalSeriesHelp": "Wie lang das Finale ist. Es kann länger sein als der Rest, etwa Bo5 nach Bo3.",
+        "finalSeriesSame": "Wie der Rest",
         "teams": "Teams",
         "teamsHelpPowerOfTwo": "K.-o.-Bäume brauchen {{counts}} Teams. Wird für die Zusammenfassung genutzt, bis du Teams wählst.",
         "teamsHelpRange": "Zwischen {{min}} und {{max}} Teams. Wird für die Zusammenfassung genutzt, bis du Teams wählst.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · großes Finale, Bracket-Reset",
           "none": "{{format}} · kein großes Finale"
         },
+        "seriesWithFinal": "{{format}} · Finale {{final}}",
         "teams": "Teams",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} geplant",

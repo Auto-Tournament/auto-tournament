@@ -10,6 +10,7 @@
  */
 
 import { db } from '../config/database';
+import { finalSlugOf, HAS_FINAL, seriesFormatFor, type FormatSource } from './seriesFormat';
 import { integrationForMatch } from '../integrations/registry';
 import {
   DEFAULT_GAME,
@@ -66,11 +67,13 @@ export async function buildMatchConfigFor(
 ): Promise<object> {
   const game = target.game || DEFAULT_GAME;
   const standalone = !tournament || target.round === 0;
+  // The final (and a groups tournament's playoffs) can have their own series length.
+  const own = standalone ? null : await withMatchFormat(tournament, target.slug);
   return integrationForMatch({ game }).buildMatchConfig({
     slug: target.slug,
     matchId: target.id ?? 0,
     game,
-    tournament: standalone ? null : toIntegrationTournament(tournament),
+    tournament: own ? toIntegrationTournament(own) : null,
     team1: target.team1Id ? { id: target.team1Id } : null,
     team2: target.team2Id ? { id: target.team2Id } : null,
     round: target.round,
@@ -80,6 +83,33 @@ export async function buildMatchConfigFor(
       ? { defaultsFrom: toIntegrationTournament(options.defaultsFrom) }
       : {}),
   });
+}
+
+/**
+ * The tournament with `format` set to the stored match `slug`'s own series
+ * length, for building its config or veto. A tournament whose matches aren't
+ * stored yet (the bracket is being generated) comes back as it was: the
+ * generator set each slot's format itself.
+ */
+export async function withMatchFormat<T extends FormatSource & { id: number }>(
+  tournament: T,
+  slug: string
+): Promise<T> {
+  if (!HAS_FINAL.has(tournament.type)) return tournament;
+  const rows = await db.queryAsync<{ slug: string }>(
+    'SELECT slug FROM matches WHERE tournament_id = ?',
+    [tournament.id]
+  );
+  if (rows.length === 0) return tournament;
+  const format = seriesFormatFor(
+    tournament,
+    slug,
+    finalSlugOf(
+      tournament.type,
+      rows.map((row) => row.slug)
+    )
+  );
+  return format === tournament.format ? tournament : { ...tournament, format };
 }
 
 /** The value persisted to `matches.config`. */

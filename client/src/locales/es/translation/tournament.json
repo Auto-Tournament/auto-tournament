@@ -580,6 +580,9 @@
           "double": "Reinicio del bracket. Por ahora se juega como una sola gran final; el reinicio completo está previsto.",
           "none": "Sin gran final: la final del winners bracket decide el torneo."
         },
+        "finalSeries": "Duración de la final",
+        "finalSeriesHelp": "Cuánto dura la final. Puede ser más larga que el resto, por ejemplo Bo5 después de Bo3.",
+        "finalSeriesSame": "Igual que el resto",
         "teams": "Equipos",
         "teamsHelpPowerOfTwo": "Los brackets de eliminación necesitan {{counts}} equipos. Se usa para el resumen hasta que elijas los equipos.",
         "teamsHelpRange": "Entre {{min}} y {{max}} equipos. Se usa para el resumen hasta que elijas los equipos.",
@@ -623,6 +626,7 @@
           "double": "{{format}} · gran final con reinicio del bracket",
           "none": "{{format}} · sin gran final"
         },
+        "seriesWithFinal": "{{format}} · final {{final}}",
         "teams": "Equipos",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} previstos",

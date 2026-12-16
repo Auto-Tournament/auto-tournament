@@ -13,6 +13,7 @@ import { CardBracket } from '../components/tournament/page/CardBracket';
 import { GroupTables, type GroupStandingSet } from '../components/tournament/GroupTables';
 import { fontDisplay, tokens } from '../theme/tokens';
 import type { Match, Tournament } from '../types';
+import { finalFormatOf } from '../utils/finalSeries';
 
 /**
  * The tournament page's Bracket tab: the same bracket, Swiss or round robin
@@ -98,6 +99,7 @@ export default function TournamentBracketTab() {
           matches={bracket.matches}
           tournamentType={tournament.type}
           format={tournament.format}
+          finalFormat={finalFormatOf(tournament.settings)}
           yourTeamId={viewerTeam?.id ?? null}
         />
       ) : (
@@ -176,6 +178,7 @@ function GroupsBracket({
                 : 'single_elimination'
             }
             format={settings.playoffFormat ?? tournament.format}
+            finalFormat={finalFormatOf(tournament.settings)}
             yourTeamId={viewerTeamId}
           />
         )}

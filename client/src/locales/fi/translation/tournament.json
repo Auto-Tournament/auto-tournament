@@ -563,6 +563,9 @@
           "double": "Kaavion nollaus. Toistaiseksi se pelataan yhtenä suurfinaalina; täysi nollaus on suunnitteilla.",
           "none": "Ei suurfinaalia: yläkaavion finaali ratkaisee turnauksen."
         },
+        "finalSeries": "Finaalin pituus",
+        "finalSeriesHelp": "Kuinka pitkä finaali on. Se voi olla muita pidempi, esimerkiksi Bo5 Bo3-otteluiden jälkeen.",
+        "finalSeriesSame": "Sama kuin muilla",
         "teams": "Joukkueet",
         "teamsHelpPowerOfTwo": "Pudotuskaaviot vaativat {{counts}} joukkuetta. Käytetään yhteenvedossa, kunnes valitset joukkueet.",
         "teamsHelpRange": "{{min}}–{{max}} joukkuetta. Käytetään yhteenvedossa, kunnes valitset joukkueet.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · suurfinaali, kaavion nollaus",
           "none": "{{format}} · ei suurfinaalia"
         },
+        "seriesWithFinal": "{{format}} · finaali {{final}}",
         "teams": "Joukkueet",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} suunniteltu",

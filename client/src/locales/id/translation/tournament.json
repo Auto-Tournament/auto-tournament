@@ -563,6 +563,9 @@
           "double": "Bracket reset. Untuk saat ini dimainkan seperti satu grand final; dukungan reset penuh direncanakan.",
           "none": "Tanpa grand final: final upper bracket menentukan turnamen."
         },
+        "finalSeries": "Panjang final",
+        "finalSeriesHelp": "Seberapa panjang final. Bisa lebih panjang dari yang lain, misalnya Bo5 setelah Bo3.",
+        "finalSeriesSame": "Sama seperti yang lain",
         "teams": "Tim",
         "teamsHelpPowerOfTwo": "Bracket gugur membutuhkan {{counts}} tim. Dipakai untuk ringkasan sampai Anda memilih tim.",
         "teamsHelpRange": "Antara {{min}} dan {{max}} tim. Dipakai untuk ringkasan sampai Anda memilih tim.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · grand final, bracket reset",
           "none": "{{format}} · tanpa grand final"
         },
+        "seriesWithFinal": "{{format}} · final {{final}}",
         "teams": "Tim",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} direncanakan",

@@ -563,6 +563,9 @@
           "double": "Bracket reset. Voorlopig gespeeld als één grote finale; volledige reset komt nog.",
           "none": "Geen grote finale: de finale van de winnaarsbracket beslist het toernooi."
         },
+        "finalSeries": "Lengte van de finale",
+        "finalSeriesHelp": "Hoe lang de finale is. Die kan langer zijn dan de rest, bijvoorbeeld Bo5 na Bo3.",
+        "finalSeriesSame": "Zoals de rest",
         "teams": "Teams",
         "teamsHelpPowerOfTwo": "Knock-outschema's hebben {{counts}} teams nodig. Gebruikt voor de samenvatting tot je teams kiest.",
         "teamsHelpRange": "Tussen {{min}} en {{max}} teams. Gebruikt voor de samenvatting tot je teams kiest.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · grote finale, bracket reset",
           "none": "{{format}} · geen grote finale"
         },
+        "seriesWithFinal": "{{format}} · finale {{final}}",
         "teams": "Teams",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} gepland",

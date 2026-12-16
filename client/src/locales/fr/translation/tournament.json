@@ -580,6 +580,9 @@
           "double": "Revanche possible. Pour l’instant, elle se joue comme une seule grande finale ; la prise en charge complète est prévue.",
           "none": "Pas de grande finale : la finale du winners bracket décide du tournoi."
         },
+        "finalSeries": "Longueur de la finale",
+        "finalSeriesHelp": "La durée de la finale. Elle peut être plus longue que le reste, par exemple un Bo5 après des Bo3.",
+        "finalSeriesSame": "Comme le reste",
         "teams": "Équipes",
         "teamsHelpPowerOfTwo": "Les tableaux à élimination demandent {{counts}} équipes. Sert au résumé jusqu’au choix des équipes.",
         "teamsHelpRange": "Entre {{min}} et {{max}} équipes. Sert au résumé jusqu’au choix des équipes.",
@@ -623,6 +626,7 @@
           "double": "{{format}} · grande finale, revanche possible",
           "none": "{{format}} · pas de grande finale"
         },
+        "seriesWithFinal": "{{format}} · finale en {{final}}",
         "teams": "Équipes",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} prévues",

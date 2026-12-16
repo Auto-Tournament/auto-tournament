@@ -563,6 +563,9 @@
           "double": "Bracket-reset. Indtil videre spilles den som én stor finale; fuld reset er planlagt.",
           "none": "Ingen stor finale: finalen i den øvre bracket afgør turneringen."
         },
+        "finalSeries": "Finalens længde",
+        "finalSeriesHelp": "Hvor lang finalen er. Den kan være længere end resten, f.eks. Bo5 efter Bo3.",
+        "finalSeriesSame": "Samme som resten",
         "teams": "Hold",
         "teamsHelpPowerOfTwo": "Udslagsbrackets kræver {{counts}} hold. Bruges til oversigten, indtil du vælger hold.",
         "teamsHelpRange": "Mellem {{min}} og {{max}} hold. Bruges til oversigten, indtil du vælger hold.",
@@ -606,6 +609,7 @@
           "double": "{{format}} · stor finale, bracket-reset",
           "none": "{{format}} · ingen stor finale"
         },
+        "seriesWithFinal": "{{format}} · {{final}}-finale",
         "teams": "Hold",
         "teamSize": "{{size}}v{{size}}",
         "teamsPlanned": "{{count}} planlagt",
