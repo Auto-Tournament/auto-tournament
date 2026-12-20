@@ -7,7 +7,8 @@ import (
 
 // AnalyzerVersion goes up when the numbers change meaning; the platform
 // re-queues older analyses. 10: bots' damage, bullets, grenades and blinds on the replay.
-const AnalyzerVersion = 10
+// 11: damage to teammates (TeamDamage).
+const AnalyzerVersion = 11
 
 const (
 	// TradeTicks: the killer dies to the victim's team within five seconds.
@@ -127,6 +128,8 @@ type PlayerStats struct {
 	EnemiesFlashed    int     `json:"enemiesFlashed"`
 	FriendliesFlashed int     `json:"friendliesFlashed"`
 	UtilityDamage     int     `json:"utilityDamage"`
+	// TeamDamage: HP taken off teammates, by any weapon (not counted in Damage).
+	TeamDamage int `json:"teamDamage"`
 	// KastRounds: rounds with a kill, an assist, survival or a traded death.
 	KastRounds int `json:"kastRounds"`
 	// Time to damage: from first seeing an enemy to first hurting them, in

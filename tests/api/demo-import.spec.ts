@@ -72,16 +72,17 @@ test(
     // The worker's analysis of each map, as it would post it.
     const alpha = [sid(1), sid(2)];
     const bravo = [sid(3), sid(4)];
-    const stats = (name: string) => ({
+    const stats = (name: string, teamDamage = 0) => ({
       name,
       roundsPlayed: 3,
       kills: 3,
       deaths: 1,
       assists: 0,
       damage: 300,
+      teamDamage,
     });
     const players = Object.fromEntries([
-      ...alpha.map((id, i) => [id, stats(`Alpha ${i}`)]),
+      ...alpha.map((id, i) => [id, stats(`Alpha ${i}`, i === 0 ? 143 : 0)]),
       ...bravo.map((id, i) => [id, stats(`Bravo ${i}`)]),
     ]);
     const kills = (killers: string[], victims: string[]) =>
@@ -145,6 +146,12 @@ test(
         )
       ).status()
     ).toBe(200);
+
+    // Damage to teammates comes through on the map's analysis (#1724).
+    const res = await request.get(`/api/game/cs2/matches/${slug}/maps/0/analysis`);
+    const lines = (await res.json()).players as Array<{ id: string; teamDamage: number }>;
+    expect(lines.find((p) => p.id === alpha[0])?.teamDamage).toBe(143);
+    expect(lines.find((p) => p.id === alpha[1])?.teamDamage).toBe(0);
 
     const done = (await (await request.get(`/api/game/cs2/imports/${slug}`)).json()).import;
     expect(done.team1).toBe('Alpha Spec');
