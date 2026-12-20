@@ -618,10 +618,11 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		if !live || !inRound || !human(e.Attacker) || e.Player == nil || e.Attacker.SteamID64 == e.Player.SteamID64 {
 			return
 		}
+		s := named(e.Attacker)
 		if e.Attacker.Team == e.Player.Team {
+			s.TeamDamage += e.HealthDamageTaken
 			return
 		}
-		s := named(e.Attacker)
 		s.Damage += e.HealthDamageTaken
 		if e.Weapon != nil && e.Weapon.Class() == common.EqClassGrenade {
 			s.UtilityDamage += e.HealthDamageTaken

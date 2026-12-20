@@ -68,6 +68,7 @@ export interface DemoPlayerStats {
   enemiesFlashed: number;
   friendliesFlashed: number;
   utilityDamage: number;
+  teamDamage?: number;
   kastRounds?: number;
   timeToDamageSum?: number;
   timeToDamageSamples?: number;
@@ -353,6 +354,7 @@ async function completeDemoJobNow(job: DemoJob, analysis: DemoAnalysisPayload): 
       traded_deaths: n(s.tradedDeaths),
       clutches_played: n(s.clutchesPlayed),
       utility_damage: n(s.utilityDamage),
+      team_damage: n(s.teamDamage),
       money_spent: n(s.moneySpent),
       shots: n(s.shots),
       hits: n(s.hits),
@@ -568,6 +570,7 @@ function playerLine(r: PlayerMapRow) {
     clutchesPlayed: num('clutches_played'),
     multiKills: [num('multi_2k'), num('multi_3k'), num('multi_4k'), num('multi_5k')],
     utilityDamage: num('utility_damage'),
+    teamDamage: num('team_damage'),
     enemiesFlashed: num('enemies_flashed'),
     friendliesFlashed: num('friendlies_flashed'),
     moneySpent: num('money_spent'),

@@ -1756,4 +1756,11 @@ export const CS2_MIGRATIONS: ReadonlyArray<ModuleMigration> = [
       );
     `,
   },
+  {
+    // Demo analysis v11 (worker AnalyzerVersion 11): HP a player took off teammates.
+    id: '068-team-damage',
+    up: `
+      ALTER TABLE cs2_player_map_stats ADD COLUMN IF NOT EXISTS team_damage INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];
