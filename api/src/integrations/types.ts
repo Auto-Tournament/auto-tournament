@@ -161,6 +161,11 @@ export type BuildMatchConfigContext<D extends IntegrationData = IntegrationData>
    * limit). Chosen by the caller; absent means no fallback.
    */
   defaultsFrom?: IntegrationTournament | null;
+  /**
+   * Standalone creation only: the tournament a hand-made match belongs to. All
+   * of its match rules apply, as they do to the matches it generates.
+   */
+  rulesFrom?: IntegrationTournament | null;
 };
 
 /** Neutral description of a match config, so the core never parses the blob itself. */
