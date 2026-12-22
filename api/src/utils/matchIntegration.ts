@@ -55,7 +55,8 @@ export function toIntegrationTournament(tournament: TournamentResponse): Integra
  *   tournament's settings and the participants.
  * - `tournament` null (or `round === 0`): a standalone match. Pass `settings`
  *   (the admin's per-match settings) when creating it, plus
- *   `options.defaultsFrom` for the tournament whose rules fill the gaps;
+ *   `options.defaultsFrom` for the tournament whose rules fill the gaps, or
+ *   `options.rulesFrom` for the tournament whose rules it plays by;
  *   without settings, the integration returns the config to hand the game
  *   for the stored match.
  */
@@ -63,7 +64,10 @@ export async function buildMatchConfigFor(
   target: MatchConfigTarget,
   tournament: TournamentResponse | null,
   settings?: object,
-  options: { defaultsFrom?: TournamentResponse | null } = {}
+  options: {
+    defaultsFrom?: TournamentResponse | null;
+    rulesFrom?: TournamentResponse | null;
+  } = {}
 ): Promise<object> {
   const game = target.game || DEFAULT_GAME;
   const standalone = !tournament || target.round === 0;
@@ -82,6 +86,7 @@ export async function buildMatchConfigFor(
     ...(options.defaultsFrom
       ? { defaultsFrom: toIntegrationTournament(options.defaultsFrom) }
       : {}),
+    ...(options.rulesFrom ? { rulesFrom: toIntegrationTournament(options.rulesFrom) } : {}),
   });
 }
 

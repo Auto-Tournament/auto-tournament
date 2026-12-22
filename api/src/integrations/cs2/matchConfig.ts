@@ -533,33 +533,7 @@ async function generateShuffleMatchConfig(
   const maplist = mapForRound ? [mapForRound] : null;
   const map_sides: Array<'team1_ct' | 'team2_ct'> = [Math.random() > 0.5 ? 'team1_ct' : 'team2_ct'];
 
-  // Configure round limit based on shuffle tournament settings.
-  // IMPORTANT: This code is ONLY allowed to set cvars["mp_maxrounds"].
-  // It must not touch any other cvars (mp_overtime_*, mp_match_can_clinch, etc.).
-  const maxRounds = resolveMaxRounds(tournament);
-
-  const fillBots = storedCs2Settings(tournament.settings)?.fillTeamsWithBots === true;
-  const simulation = !fillBots && (await getSimulationFlag());
-  const simulationTimescale = simulation ? await getSimulationTimescale() : undefined;
-
-  // Generate MatchZy Enhanced v1.3.0 cvars based on tournament type (shuffle)
-  const atEnhancedCvars = await pluginConfigService.generateAtEnhancedCvars('shuffle');
-
-  const cvars: Record<string, string | number> = {
-    mp_maxrounds: maxRounds,
-    // Add MatchZy Enhanced cvars
-    ...atEnhancedCvars,
-    // Simulated matches: short SourceTV delay so the demo stops and uploads quickly.
-    ...simulationTvCvars(simulation),
-    // GOTV: the delay, the seats, this match's password, insecure observers (gotv.ts).
-    ...(slug
-      ? await gotvCvars(slug, {
-          simulation,
-          onStage: await onStage(slug),
-          broadcast: storedCs2Settings(tournament.settings)?.broadcast,
-        })
-      : {}),
-  };
+  const rules = await shuffleRules(tournament, slug, resolveMaxRounds(tournament));
 
   // For shuffle we want players_per_team to reflect the configured teamSize
   // (e.g. 2 for 2v2) so the plugin's ready logic is correct. Fall back to the
@@ -577,20 +551,12 @@ async function generateShuffleMatchConfig(
     players_per_team: playersPerTeam,
     // Require a full team to be ready before going live; for example, 2/2 in 2v2.
     min_players_to_ready: playersPerTeam,
-    // A wingman tournament (settings.cs2.mapMode) runs CS2's wingman mode.
-    wingman: storedCs2Settings(tournament.settings)?.mapMode === 'wingman',
 
     // Shuffle: no veto, fixed map, random side
     maplist,
     map_sides,
 
-    // Round limit and overtime configuration
-    cvars,
-
-    // Explicit round-limit metadata for MatchZy Enhanced JSON consumers
-    maxRounds,
-    overtimeMode: tournament.overtimeMode,
-    overtimeSegments: tournament.overtimeSegments,
+    ...rules,
 
     spectators: { players: {} },
 
@@ -617,35 +583,72 @@ async function generateShuffleMatchConfig(
           series_score: 0,
         }
       : { name: 'TBD', tag: 'TBD', players: {}, series_score: 0 },
-    ...(fillBots ? { bot_fill: true } : {}),
-    ...(storedCs2Settings(tournament.settings)?.esportsMode === true ? { esports: true } : {}),
-    ...ruleFields(storedCs2Settings(tournament.settings)),
-    simulation,
-    simulation_timescale: simulation ? (simulationTimescale ?? 1) : undefined,
   };
-
-  // Attach global admin Steam IDs to the config so they always have in‑game
-  // admin rights on every shuffle match.
-  try {
-    const adminRows = await db.queryAsync<{ id: string }>(
-      'SELECT id FROM players WHERE is_admin = 1'
-    );
-    config.admins = Array.isArray(adminRows) ? adminRows.map((row) => row.id) : [];
-  } catch (e) {
-    console.error('Failed to attach admins to shuffle match config', e);
-  }
 
   log.debug('Shuffle match config generated', {
     matchSlug: slug,
     map: mapForRound,
     team1: config.team1.name,
     team2: config.team2.name,
-    maxRounds,
-    cvars,
+    maxRounds: rules.maxRounds,
+    cvars: rules.cvars,
     atProfile: 'shuffle',
   });
 
   return config;
+}
+
+/**
+ * The rules every match of a shuffle tournament plays by, generated or made by
+ * hand (`POST /api/tournament/:id/manual-matches`): the round limit, overtime,
+ * the tournament's own rules, GOTV, simulation and the admins.
+ */
+async function shuffleRules(
+  tournament: TournamentResponse,
+  slug: string | undefined,
+  maxRounds: number
+): Promise<Partial<MatchConfig>> {
+  const cs2 = storedCs2Settings(tournament.settings);
+  const fillBots = cs2?.fillTeamsWithBots === true;
+  const simulation = !fillBots && (await getSimulationFlag());
+
+  // Global admins always have in-game admin rights.
+  let admins: string[] = [];
+  try {
+    const rows = await db.queryAsync<{ id: string }>('SELECT id FROM players WHERE is_admin = 1');
+    admins = Array.isArray(rows) ? rows.map((row) => row.id) : [];
+  } catch (e) {
+    log.warn('Failed to attach admins to shuffle match config', e as Error);
+  }
+
+  return {
+    // A wingman tournament (settings.cs2.mapMode) runs CS2's wingman mode.
+    wingman: cs2?.mapMode === 'wingman',
+    // Overtime goes in the fields below, not as mp_overtime_* cvars.
+    cvars: {
+      mp_maxrounds: maxRounds,
+      ...(await pluginConfigService.generateAtEnhancedCvars('shuffle')),
+      // Simulated matches: short SourceTV delay so the demo stops and uploads quickly.
+      ...simulationTvCvars(simulation),
+      // GOTV: the delay, the seats, this match's password, insecure observers (gotv.ts).
+      ...(slug
+        ? await gotvCvars(slug, {
+            simulation,
+            onStage: await onStage(slug),
+            broadcast: cs2?.broadcast,
+          })
+        : {}),
+    },
+    maxRounds,
+    overtimeMode: tournament.overtimeMode,
+    overtimeSegments: tournament.overtimeSegments,
+    ...(fillBots ? { bot_fill: true } : {}),
+    ...(cs2?.esportsMode === true ? { esports: true } : {}),
+    ...ruleFields(cs2),
+    simulation,
+    simulation_timescale: simulation ? await getSimulationTimescale() : undefined,
+    admins,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -658,12 +661,25 @@ async function generateShuffleMatchConfig(
  * (simulation mode, the primary tournament's round limit, the default MatchZy Enhanced
  * Enhanced cvars and the admin list), so manual matches behave like
  * tournament-generated ones.
+ *
+ * `rulesFrom`: the shuffle tournament a hand-made match belongs to. It plays by
+ * that tournament's rules, with its own `maxRounds` when it has one (#1726).
  */
 export async function buildStandaloneMatchConfig(
   slug: string,
   input: Partial<MatchConfig>,
-  defaults: TournamentResponse | null
+  defaults: TournamentResponse | null,
+  rulesFrom: TournamentResponse | null = null
 ): Promise<MatchConfig> {
+  if (rulesFrom) {
+    const rules = await shuffleRules(
+      rulesFrom,
+      slug,
+      input.maxRounds ?? resolveMaxRounds(rulesFrom)
+    );
+    return { ...input, ...rules } as MatchConfig;
+  }
+
   const config = { ...input } as MatchConfig;
 
   try {
@@ -803,9 +819,14 @@ export async function serveStandaloneMatchConfig(slug: string): Promise<MatchCon
     storedConfig = {};
   }
 
+  // Put on stage after it was made: every GOTV seat.
+  const cvars = storedConfig.cvars;
+  const stageSeats = cvars?.tv_maxclients !== undefined && (await onStage(slug));
+
   // Ensure required fields for MatchZy Enhanced are present.
   return {
     ...storedConfig,
+    ...(stageSeats ? { cvars: { ...cvars, tv_maxclients: 128 } } : {}),
     matchid: match.id,
     players_per_team:
       typeof storedConfig.players_per_team === 'number' && storedConfig.players_per_team > 0

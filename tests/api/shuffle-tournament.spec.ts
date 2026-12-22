@@ -555,6 +555,78 @@ test.describe.serial('Shuffle Tournament API', () => {
   );
 
   test(
+    "manual matches play by the tournament's rules (#1726)",
+    {
+      tag: ['@api', '@shuffle', '@tournament'],
+    },
+    async ({ request }) => {
+      const headers = getAuthHeader();
+      const created = await request.post('/api/tournament/shuffle', {
+        headers,
+        data: {
+          name: 'Manual rules',
+          mapSequence: ['de_mirage'],
+          maxRounds: 16,
+          overtimeMode: 'disabled',
+          teamSize: 2,
+        },
+      });
+      expect(created.ok(), await created.text()).toBe(true);
+      const id = ((await created.json()) as { tournament: { id: number } }).tournament.id;
+      const edited = await request.put('/api/tournament', {
+        headers: { ...headers, 'x-tournament-id': String(id) },
+        data: {
+          settings: {
+            cs2: {
+              esportsMode: true,
+              teamReady: true,
+              tacticalTimeouts: 2,
+              broadcast: { delay: 90 },
+            },
+          },
+        },
+      });
+      expect(edited.ok(), await edited.text()).toBe(true);
+
+      const players = await createTestPlayers(request, 4, 'manual-rules', 1500);
+      const ids = players!.map((p) => p.id);
+      expect((await registerPlayers(request, ids, id))?.registered).toBe(4);
+      const batch = await request.post(`/api/tournament/${id}/manual-matches`, {
+        headers,
+        data: {
+          map: 'de_mirage',
+          matches: [
+            { team1PlayerIds: [ids[0]], team2PlayerIds: [ids[1]] },
+            { team1PlayerIds: [ids[2]], team2PlayerIds: [ids[3]], maxRounds: 8 },
+          ],
+        },
+      });
+      expect(batch.status(), await batch.text()).toBe(201);
+      const slugs = ((await batch.json()) as { created: Array<{ slug: string }> }).created;
+
+      // What Ready Up gets for each: the tournament's 16 rounds, and the match's own 8.
+      for (const [index, maxRounds] of [16, 8].entries()) {
+        const res = await request.get(`/api/test/fleet/assign-config/${slugs[index].slug}`, {
+          headers,
+        });
+        expect(res.ok(), await res.text()).toBe(true);
+        const { config } = (await res.json()) as {
+          config: { rules: object; cvars?: Record<string, unknown> };
+        };
+        expect(config.rules).toMatchObject({
+          max_rounds: maxRounds,
+          overtime: { enabled: false },
+          ruleset: 'valve',
+          ready: { team_ready: true },
+          overrides: { tac_timeouts: 2 },
+          broadcast: { delay_seconds: 90 },
+        });
+        expect(config.cvars?.mp_maxrounds ?? maxRounds).toBe(maxRounds);
+      }
+    }
+  );
+
+  test(
     'finishing a manual match does not generate a round or end the tournament (#1722)',
     {
       tag: ['@api', '@shuffle', '@tournament'],

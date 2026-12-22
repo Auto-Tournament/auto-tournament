@@ -32,6 +32,7 @@ import {
 import { eloTemplateService } from '../services/eloTemplateService';
 import { settingsService } from '../services/settingsService';
 import { checkTournamentCompletion } from '../utils/matchProgression';
+import { buildMatchConfigFor, serializeMatchConfig } from '../utils/matchIntegration';
 import { resolveTournamentId } from '../utils/tournamentRow';
 import { applyMatchTimes, matchTimesError } from '../services/matchTimes';
 import { validateTeamCount } from '../utils/tournamentHelpers';
@@ -2545,10 +2546,6 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
       // lineup size so MatchZy Enhanced’s ready logic matches reality (3v3, 4v4, etc.).
       const playersPerTeam = Math.max(team1Players.length, team2Players.length, 1);
 
-      const cvars: Record<string, string | number> = {
-        mp_maxrounds: resolvedMaxRounds,
-      };
-
       const matchNumber = numberBefore + index + 1;
       const team1Id = shuffleTeamId(tournamentId, 0, matchNumber, 1);
       const team2Id = shuffleTeamId(tournamentId, 0, matchNumber, 2);
@@ -2616,12 +2613,8 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
 
       const slug = (matchDef.slug || '').trim() || generateSlug(matchNumber);
 
-      // TODO: this builds a MatchZy Enhanced config in core; route it through the CS2
-      // integration's standalone buildMatchConfig in a follow-up.
-      // Construct a minimal manual‑match config. The MatchZy Enhanced config endpoint for
-      // manual matches will normalize this further (matchid, spectators, etc.).
-      const config: MatchConfig = {
-        matchid: 0,
+      // The lineup, map and round limit; the integration adds the tournament's rules.
+      const settings: Partial<MatchConfig> = {
         players_per_team: playersPerTeam,
         num_maps: 1,
         maplist: [resolvedMap],
@@ -2630,11 +2623,7 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
         expected_players_total: playersPerTeam * 2,
         expected_players_team1: playersPerTeam,
         expected_players_team2: playersPerTeam,
-        // Manual matches already set mp_maxrounds / mp_overtime_* via cvars.
-        // We optionally mirror the effective regulation length here so the
-        // plugin can read a consistent JSON field if desired.
-        maxRounds: effectiveMaxRounds,
-        cvars,
+        maxRounds: resolvedMaxRounds,
         team1: {
           id: team1Id,
           name: defaultTeam1Name,
@@ -2648,6 +2637,12 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
           players: team2ConfigPlayers,
         },
       };
+      const config = await buildMatchConfigFor(
+        { slug, round: 0, team1Id, team2Id },
+        null,
+        settings,
+        { rulesFrom: tournament }
+      );
 
       await db.insertAsync('matches', {
         slug,
@@ -2658,7 +2653,7 @@ router.post('/:id/manual-matches', async (req: Request, res: Response) => {
         team2_id: team2Id,
         winner_id: null,
         server_id: null,
-        config: JSON.stringify(config),
+        config: serializeMatchConfig(config),
         status: 'ready',
         next_match_id: null,
         current_map: resolvedMap,

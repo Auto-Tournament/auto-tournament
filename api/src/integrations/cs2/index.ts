@@ -202,7 +202,8 @@ export const cs2Integration: GameIntegration<Cs2Data> = {
         return buildStandaloneMatchConfig(
           ctx.slug,
           ctx.settings ?? {},
-          ctx.defaultsFrom?.full ?? null
+          ctx.defaultsFrom?.full ?? null,
+          ctx.rulesFrom?.full ?? null
         );
       }
       const served = await serveStandaloneMatchConfig(ctx.slug);
