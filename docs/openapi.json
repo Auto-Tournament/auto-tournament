@@ -13123,7 +13123,7 @@
           "Matchmaking"
         ],
         "summary": "Start searching",
-        "description": "Same-site JSON. Party leader only (a solo player gets a party of one). Refused while a party member is on cooldown.",
+        "description": "Same-site JSON. Party leader only (a solo player gets a party of one). Refused while a party member is on cooldown or in a match (found, in its veto or being played).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13151,7 +13151,7 @@
             "description": "Not the party leader"
           },
           "409": {
-            "description": "Cooldown, or the party is too big for the mode"
+            "description": "Cooldown, a party member is already in a match (`code: in_match`), or the party is too big for the mode"
           }
         }
       },

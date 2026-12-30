@@ -580,6 +580,21 @@ export class MatchmakingService {
     return rows;
   }
 
+  /** Who of `ids` is in a match that is found, in its veto or being played (`except`: not this lobby). */
+  private async inMatch(ids: string[], except = ''): Promise<string[]> {
+    if (ids.length === 0) return [];
+    const rows = await db.queryAsync<{ player_id: string }>(
+      `SELECT DISTINCT lp.player_id FROM mm_lobby_players lp
+         JOIN mm_lobbies l ON l.id = lp.lobby_id
+         LEFT JOIN matches m ON m.slug = l.match_slug
+        WHERE lp.player_id = ANY(?::text[]) AND l.id <> ?
+          AND (l.status = 'accepting'
+               OR (l.status = 'ready' AND (m.status IS NULL OR m.status NOT IN ('completed', 'cancelled'))))`,
+      [ids, except]
+    );
+    return rows.map((r) => r.player_id);
+  }
+
   private async notReady(ids: string[], game: string): Promise<MatchmakingMe['notReady']> {
     const missing = await missingForGame(ids, game);
     if (missing.size === 0) return [];
@@ -732,6 +747,18 @@ export class MatchmakingService {
             : `In an active tournament, so the party can't queue right now: ${busy.map((b) => b.name).join(', ')}`
         );
       }
+      // One match at a time: also while its map is being vetoed.
+      const playing = await this.inMatch(members);
+      if (playing.length > 0) {
+        const names = (await this.people(playing)).map((p) => p.name).join(', ');
+        throw new MatchmakingError(
+          409,
+          'in_match',
+          playing.length === 1 && playing[0] === playerId
+            ? 'You are already in a match. Finish it before you search again'
+            : `Already in a match, so the party can't search right now: ${names}`
+        );
+      }
       // Everyone must be set up for the game: it on their profile, and its account linked.
       const game = await this.partyGame(party.id);
       let missing = await missingForGame(members, game);
@@ -840,6 +867,8 @@ export class MatchmakingService {
     const window = parseSearchWindow(await db.getAppSettingAsync(MM_SEARCH_WINDOW));
     for (const e of entries) {
       const players = await this.members(e.party_id);
+      // Never put anyone in a second match, however they got into the first.
+      if ((await this.inMatch(players)).length > 0) continue;
       const ratings = await this.ratingsFor(players, mode);
       const mus = players.map((p) => ratings.get(p)!.mu);
       const queuedAt = Number(e.queued_at);
@@ -1192,16 +1221,7 @@ export class MatchmakingService {
     if (outcome === 'voting') return { status: 'voting' };
 
     // Both teams said yes. Nobody may be in another game or lobby by now.
-    const busy = await db.queryOneAsync<{ n: number | string }>(
-      `SELECT COUNT(*) AS n FROM mm_lobby_players lp
-         JOIN mm_lobbies l ON l.id = lp.lobby_id
-         LEFT JOIN matches m ON m.slug = l.match_slug
-        WHERE lp.player_id IN (${all.map(() => '?').join(', ')}) AND l.id <> ?
-          AND (l.status = 'accepting'
-               OR (l.status = 'ready' AND (m.status IS NULL OR m.status NOT IN ('completed', 'cancelled'))))`,
-      [...all, lobbyId]
-    );
-    if (Number(busy?.n ?? 0) > 0) {
+    if ((await this.inMatch(all, lobbyId)).length > 0) {
       await decline();
       throw new MatchmakingError(409, 'rematch_busy', 'Someone is already in another match');
     }
