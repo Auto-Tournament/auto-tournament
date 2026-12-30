@@ -589,7 +589,10 @@ export class MatchmakingService {
     return rows;
   }
 
-  /** Who of `ids` is in a match that is found, in its veto or being played (`except`: not this lobby). */
+  /**
+   * Who of `ids` is in a match that is found, in its veto or being played (`except`: not this
+   * lobby). A lobby whose match was deleted holds nobody.
+   */
   private async inMatch(ids: string[], except = ''): Promise<string[]> {
     if (ids.length === 0) return [];
     const rows = await db.queryAsync<{ player_id: string }>(
@@ -598,7 +601,7 @@ export class MatchmakingService {
          LEFT JOIN matches m ON m.slug = l.match_slug
         WHERE lp.player_id = ANY(?::text[]) AND l.id <> ?
           AND (l.status = 'accepting'
-               OR (l.status = 'ready' AND (m.status IS NULL OR m.status NOT IN ('completed', 'cancelled'))))`,
+               OR (l.status = 'ready' AND m.status NOT IN ('completed', 'cancelled')))`,
       [ids, except]
     );
     return rows.map((r) => r.player_id);

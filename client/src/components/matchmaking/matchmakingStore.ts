@@ -75,6 +75,8 @@ export interface MatchmakingMe {
   rating: { elo: number; games: number; wins: number } | null;
   /** The modes players can search on this site (5v5; 1v1 when an admin turned it on). */
   modes?: string[];
+  /** Seconds to accept a found match (an admin setting). Older APIs: missing. */
+  acceptSeconds?: number;
   /** A rematch someone asked for after the player's last match (`room`); null when none (older APIs: missing). */
   rematch?: (RematchView & { room: string }) | null;
 }

@@ -23,7 +23,6 @@ import { matchmakingAction, secondsUntil, useMatchmaking, playersFor } from './m
 import { playLobbyPath } from '../../paths';
 import { RematchOffer } from './RematchOffer';
 
-const ACCEPT_SECONDS = 20;
 /** The countdown ring's circumference (r = 52). */
 const RING = 2 * Math.PI * 52;
 
@@ -55,6 +54,7 @@ export function MatchmakingOverlay() {
   const searching = me?.queue?.status === 'searching';
   const lobby = me?.lobby ?? null;
   const accepting = lobby?.status === 'accepting';
+  const acceptSeconds = me?.acceptSeconds ?? 20;
   useTick(searching || accepting);
 
   // A found match: a sound and the tab title, so a background tab notices.
@@ -67,9 +67,9 @@ export function MatchmakingOverlay() {
     document.title = t('matchmaking.found.title');
     const restore = setTimeout(() => {
       document.title = before;
-    }, ACCEPT_SECONDS * 1000);
+    }, acceptSeconds * 1000);
     return () => clearTimeout(restore);
-  }, [accepting, lobby, t]);
+  }, [accepting, acceptSeconds, lobby, t]);
 
   // Everyone accepted: off to the match room (once).
   const opened = useRef<string | null>(null);
@@ -235,7 +235,7 @@ export function MatchmakingOverlay() {
                 strokeWidth="8"
                 strokeLinecap="round"
                 strokeDasharray={RING}
-                strokeDashoffset={RING * (1 - Math.max(0, Math.min(1, left / ACCEPT_SECONDS)))}
+                strokeDashoffset={RING * (1 - Math.max(0, Math.min(1, left / acceptSeconds)))}
                 transform="rotate(-90 60 60)"
                 style={{ transition: 'stroke-dashoffset 250ms linear' }}
               />
@@ -261,7 +261,7 @@ export function MatchmakingOverlay() {
           <Typography id="mm-found-desc" sx={{ color: tokens.color.ink2 }}>
             {t('matchmaking.found.subtitle', {
               mode: t(`matchmaking.play.modeTitle.${foundMode}`, { defaultValue: foundMode }),
-              seconds: ACCEPT_SECONDS,
+              seconds: acceptSeconds,
             })}
           </Typography>
           <Box
