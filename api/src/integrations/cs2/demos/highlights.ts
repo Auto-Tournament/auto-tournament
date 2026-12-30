@@ -14,7 +14,8 @@ import { standInsFor } from './standIns';
  * of each.
  *
  * A moment is one player's kills in one round, however far apart (the
- * recorder cuts out the wait between them). It scores by kill count (an ace far above a double), a
+ * recorder cuts out the wait between them), up to the round's end: kills made
+ * before the next one starts are left out. It scores by kill count (an ace far above a double), a
  * clutch (the last of their side alive against two or more, and the round
  * won), and flair
  * (wallbangs, through smoke, one-taps, flicks, snap shots, collaterals,
@@ -112,14 +113,22 @@ export interface Moment {
   clutch?: boolean;
 }
 
-/** Per round, the last tick a clip of it may reach: the next round's start, else its end plus a tail. */
+/**
+ * Per round, the last tick a clip of it may reach: the next round's start, else its end plus a
+ * tail. The analyzer's `startTick` is the previous round's end, so the start is `officialEndTick`.
+ */
 export function roundStops(
-  rounds: ReadonlyArray<{ number: number; endTick: number; startTick?: number }>
+  rounds: ReadonlyArray<{
+    number: number;
+    endTick: number;
+    startTick?: number;
+    officialEndTick?: number;
+  }>
 ): Map<number, number> {
   const byNumber = new Map(rounds.map((r) => [r.number, r]));
   return new Map(
     rounds.map((r) => {
-      const next = byNumber.get(r.number + 1)?.startTick;
+      const next = r.officialEndTick ?? byNumber.get(r.number + 1)?.startTick;
       const stop = typeof next === 'number' && next > r.endTick ? next : r.endTick + 5 * TICKRATE;
       return [r.number, stop];
     })
@@ -137,7 +146,15 @@ export function pickMoments(
 ): Moment[] {
   const kills = analysis.kills
     // No clips of kills on bots: a bot-filled match has nothing worth a clip.
-    .filter((k) => k.attacker && k.attackerSide && k.attackerSide !== k.victimSide && !k.victimBot)
+    // Nor of kills after the round was decided: they are no part of its play.
+    .filter(
+      (k) =>
+        k.attacker &&
+        k.attackerSide &&
+        k.attackerSide !== k.victimSide &&
+        !k.victimBot &&
+        !k.afterRound
+    )
     .sort((a, b) => a.tick - b.tick);
   const all = analysis.kills.slice().sort((a, b) => a.tick - b.tick);
   // How far a clip of a round may run: into the time after the round ends
@@ -182,7 +199,8 @@ export function pickMoments(
       if (k.opening) score += 5;
     }
     // Clutch: before the run, everyone else on their side in this round died,
-    // and two or more enemies were still up.
+    // and two or more enemies were still up. (Kills after the round come last
+    // and only tell who else played it.)
     const inRound = all.filter((k) => k.round === run[0]!.round);
     const before = inRound.filter((k) => k.tick < first);
     const sideDead = new Set(before.filter((k) => k.victimSide === side).map((k) => k.victim));

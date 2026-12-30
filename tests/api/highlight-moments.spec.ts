@@ -183,6 +183,66 @@ test.describe('Highlight moments', () => {
     }
   );
 
+  test(
+    'a kill after the round was decided joins no multi-kill, of its round or the next',
+    { tag: ['@api'] },
+    () => {
+      // As the analyzer sends it: startTick is the previous round's end; the bomb ended round 1.
+      const late = [
+        {
+          number: 1,
+          startTick: 30000,
+          endTick: 35316,
+          officialEndTick: 35764,
+          winner: 'CT',
+          reason: 'bomb_exploded',
+        },
+        { number: 2, startTick: 35316, endTick: 40500, winner: 'CT', reason: 't_killed' },
+      ];
+      const kills = [
+        kill(34000, A2, B4),
+        kill(35000, A, B2),
+        kill(35682, A, B1, { afterRound: true }),
+        kill(38151, A, B1, { round: 2 }),
+        kill(39975, A, B2, { round: 2 }),
+      ];
+      const moments = pickMoments({ kills, rounds: late } as never);
+      expect(moments.map((m) => [m.round, m.killTicks])).toEqual([[2, [38151, 39975]]]);
+    }
+  );
+
+  test(
+    'a funny kill after the round keeps its tail: the clip may run to the next round',
+    { tag: ['@api'] },
+    () => {
+      const late = [
+        {
+          number: 1,
+          startTick: 0,
+          endTick: 2000,
+          officialEndTick: 2448,
+          winner: 'T',
+          reason: 'bomb_exploded',
+        },
+        { number: 2, startTick: 2000, endTick: 9000, winner: 'CT', reason: 't_killed' },
+      ];
+      expect(roundStops(late).get(1)).toBe(2448);
+      // 5.3 s after the round's end: past the 5 s that a round without a known start gets.
+      const kills = [
+        kill(500, A2, B2),
+        kill(2340, A, B1, { afterRound: true, weapon: 'Knife' }),
+        kill(5000, A2, B2, { round: 2 }),
+      ];
+      const [funny] = pickMoments({ kills, rounds: late } as never);
+      expect(funny).toMatchObject({
+        kind: 'funny',
+        round: 1,
+        slowmoTick: 2340,
+        endTick: 2340 + 96,
+      });
+    }
+  );
+
   test('the last of a side alive winning against two scores as a clutch', { tag: ['@api'] }, () => {
     const kills = [kill(500, B1, A2), kill(2000, A, B1), kill(2400, A, B2)];
     const moments = pickMoments({ kills, rounds } as never);

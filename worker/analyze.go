@@ -344,6 +344,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		liveTick  int
 		live      bool
 		inRound   bool
+		over      bool // the last round has ended, the next has not started
 		rounds    []Round
 		kills     []Kill
 		players   = map[string]*PlayerStats{}
@@ -403,6 +404,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	}
 	reset := func() {
 		liveTick = gs.IngameTick()
+		over = false
 		rounds, kills = nil, nil
 		players = map[string]*PlayerStats{}
 		sides = map[int]map[string]string{}
@@ -425,7 +427,16 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	// recorded from the server's TV often starts when the match already has
 	// (no match start in it): then from its first round outside warmup.
 	p.RegisterEventHandler(func(events.MatchStart) { reset(); live = true })
+	// The server restarts the round some seconds after it ended; until then
+	// the old one is still played.
+	p.RegisterEventHandler(func(events.RoundStart) {
+		if over {
+			rounds[len(rounds)-1].OfficialEndTick = gs.IngameTick()
+			over = false
+		}
+	})
 	p.RegisterEventHandler(func(events.RoundFreezetimeEnd) {
+		over = false // a demo without the round's start in it
 		if !live && !gs.IsWarmupPeriod() {
 			reset()
 			live = true
@@ -453,7 +464,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		if !live || gs.IsWarmupPeriod() {
 			return
 		}
-		inRound = false
+		inRound, over = false, true
 		start := liveTick
 		if len(rounds) > 0 {
 			start = rounds[len(rounds)-1].EndTick
@@ -489,8 +500,6 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		clans[rd.Number] = map[string]string{"CT": gs.TeamCounterTerrorists().ClanName(), "T": gs.TeamTerrorists().ClanName()}
 	})
 
-	roundNow := func() int { return len(rounds) + 1 }
-
 	p.RegisterEventHandler(func(e events.Kill) {
 		if !live || gs.IsWarmupPeriod() || e.Victim == nil {
 			return
@@ -511,9 +520,11 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 			named(e.Victim)
 			victim = id(e.Victim)
 		}
+		round, after := roundOf(rounds, over, gs.IngameTick())
 		k := Kill{
 			Tick:         gs.IngameTick(),
-			Round:        roundNow(),
+			Round:        round,
+			AfterRound:   after,
 			Victim:       victim,
 			VictimBot:    victimBot,
 			Headshot:     e.IsHeadshot,
@@ -880,7 +891,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	var counted []Kill
 	var countedFlags []ReplayKill
 	for i, k := range kills {
-		if k.Round <= len(rounds) {
+		if k.Round < len(rounds) || (k.Round == len(rounds) && !k.AfterRound) {
 			counted = append(counted, k)
 			if i < len(killFlags) {
 				countedFlags = append(countedFlags, killFlags[i])

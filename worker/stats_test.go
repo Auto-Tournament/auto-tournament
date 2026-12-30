@@ -64,6 +64,80 @@ func TestOpeningsTradesClutches(t *testing.T) {
 	}
 }
 
+// The bomb goes off with b1 and a2 up; b1 then kills a2 before the server
+// starts round 2, where b1 kills a2 again.
+func TestKillsAfterTheRoundEnded(t *testing.T) {
+	rounds := []Round{{Number: 1, EndTick: 2000, Winner: str("T")}}
+	for _, c := range []struct {
+		over  bool
+		tick  int
+		round int
+		after bool
+	}{
+		{true, 2000, 1, false}, // the kill that ended it
+		{true, 2365, 1, true},
+		{false, 2500, 2, false},
+	} {
+		if n, after := roundOf(rounds, c.over, c.tick); n != c.round || after != c.after {
+			t.Errorf("tick %d: round %d, after %v; want %d, %v", c.tick, n, after, c.round, c.after)
+		}
+	}
+	if n, after := roundOf(nil, false, 100); n != 1 || after {
+		t.Errorf("the first round: %d, %v", n, after)
+	}
+
+	late := kill(2200, b1, a2, "T", "CT")
+	late.AfterRound = true
+	next := kill(4000, b1, a2, "T", "CT")
+	next.Round = 2
+	kills := []Kill{kill(1990, a2, b2, "CT", "T"), late, next}
+	MarkOpeningsAndTrades(kills)
+	if !kills[0].Opening || kills[1].Opening || !kills[2].Opening {
+		t.Errorf("openings: %v %v %v", kills[0].Opening, kills[1].Opening, kills[2].Opening)
+	}
+	if kills[0].Traded || kills[1].Trade {
+		t.Error("a kill after the round avenges nobody")
+	}
+	players := map[string]*PlayerStats{}
+	stats := func(id string) *PlayerStats {
+		if players[id] == nil {
+			players[id] = &PlayerStats{}
+		}
+		return players[id]
+	}
+	CountKills(kills, stats)
+	if players[b1].Kills != 2 || players[a2].Deaths != 2 {
+		t.Errorf("it still is a kill and a death: %+v %+v", players[b1], players[a2])
+	}
+	if players[b1].MultiKills != [5]int{1, 0, 0, 0, 0} {
+		t.Errorf("multi-kills: %v", players[b1].MultiKills)
+	}
+	roster := map[string]string{a1: "CT", a2: "CT", b1: "T", b2: "T"}
+	CountClutches(rounds[0], roster, []Kill{late}, stats)
+	if players[a1] != nil && players[a1].ClutchesPlayed != 0 {
+		t.Error("a1 was not alone while the round was on")
+	}
+	CountKast(rounds[0], roster, []Kill{late}, stats)
+	if players[a2].KastRounds != 1 {
+		t.Error("a2 survived the round")
+	}
+}
+
+// Each round of a real demo knows when the next one started.
+func TestAnalyzeSaysWhenTheNextRoundStarted(t *testing.T) {
+	a, _ := analyzeBenchDemo(t)
+	for i, r := range a.Rounds {
+		if i == len(a.Rounds)-1 {
+			if r.OfficialEndTick != 0 {
+				t.Errorf("the last round: %d", r.OfficialEndTick)
+			}
+		} else if r.OfficialEndTick <= r.EndTick || r.OfficialEndTick >= a.Rounds[i+1].FreezeEndTick {
+			t.Errorf("round %d ended at %d, the next started at %d, its freeze time ended at %d",
+				r.Number, r.EndTick, r.OfficialEndTick, a.Rounds[i+1].FreezeEndTick)
+		}
+	}
+}
+
 func TestShotsHitsSprays(t *testing.T) {
 	s := &PlayerStats{}
 	// A four-bullet spray; the first and the fourth hit; then a lone shot.

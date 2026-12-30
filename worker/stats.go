@@ -8,7 +8,8 @@ import (
 // AnalyzerVersion goes up when the numbers change meaning; the platform
 // re-queues older analyses. 10: bots' damage, bullets, grenades and blinds on the replay.
 // 11: damage to teammates (TeamDamage).
-const AnalyzerVersion = 11
+// 12: kills after a round's end are the ended round's (AfterRound), not the next one's.
+const AnalyzerVersion = 12
 
 const (
 	// TradeTicks: the killer dies to the victim's team within five seconds.
@@ -35,14 +36,31 @@ type Round struct {
 	TEquipment  int `json:"tEquipment"`
 	// When the freeze time ended and the round clock started. 0 if the demo doesn't show it.
 	FreezeEndTick int `json:"freezeEndTick,omitempty"`
+	// When the server started the next round: the players play on from EndTick
+	// to here. 0 for the last round, or if the demo doesn't show it.
+	OfficialEndTick int `json:"officialEndTick,omitempty"`
+}
+
+// roundOf is the round a death at tick belongs to, and whether it came after
+// that round was decided. over: the last of rounds has ended and the next one
+// has not started.
+func roundOf(rounds []Round, over bool, tick int) (number int, after bool) {
+	if n := len(rounds); over && n > 0 {
+		return n, tick > rounds[n-1].EndTick
+	}
+	return len(rounds) + 1, false
 }
 
 // Kill is one death, with who traded it.
 type Kill struct {
-	Tick     int     `json:"tick"`
-	Round    int     `json:"round"`
-	Attacker *string `json:"attacker"`
-	Victim   string  `json:"victim"`
+	Tick  int `json:"tick"`
+	Round int `json:"round"`
+	// AfterRound: made after Round was decided, before the next one started. It
+	// counts as a kill and a death, as on CS2's scoreboard, but not towards
+	// what happened in the round: openings, trades, multi-kills, clutches, KAST.
+	AfterRound bool    `json:"afterRound,omitempty"`
+	Attacker   *string `json:"attacker"`
+	Victim     string  `json:"victim"`
 	// VictimBot: a bot died (bot-filled matches). Victim is then "bot:<name>"
 	// and the kill counts for the human who made it, never as a death.
 	VictimBot    bool    `json:"victimBot,omitempty"`
@@ -277,19 +295,19 @@ func AimError(eye [3]float64, pitch, yaw float64, target [3]float64) float64 {
 func MarkOpeningsAndTrades(kills []Kill) {
 	seen := map[int]bool{}
 	for i := range kills {
-		if !seen[kills[i].Round] {
+		if !seen[kills[i].Round] && !kills[i].AfterRound {
 			kills[i].Opening = true
 			seen[kills[i].Round] = true
 		}
 	}
 	for i := range kills {
 		k := &kills[i]
-		if k.Attacker == nil || sameSide(k.AttackerSide, k.VictimSide) {
+		if k.Attacker == nil || k.AfterRound || sameSide(k.AttackerSide, k.VictimSide) {
 			continue
 		}
 		for j := i + 1; j < len(kills); j++ {
 			a := &kills[j]
-			if a.Round != k.Round || a.Tick-k.Tick > TradeTicks {
+			if a.Round != k.Round || a.AfterRound || a.Tick-k.Tick > TradeTicks {
 				break
 			}
 			if a.Victim == *k.Attacker && a.Attacker != nil && sameSide(a.AttackerSide, k.VictimSide) {
@@ -334,6 +352,9 @@ func CountKills(kills []Kill, stats func(id string) *PlayerStats) {
 		if k.Trade {
 			a.TradeKills++
 		}
+		if k.AfterRound {
+			continue
+		}
 		if perRound[k.Round] == nil {
 			perRound[k.Round] = map[string]int{}
 		}
@@ -360,7 +381,7 @@ func CountClutches(round Round, roster map[string]string, kills []Kill, stats fu
 	}
 	clutcher := map[string]string{}
 	for _, k := range kills {
-		if k.Round != round.Number {
+		if k.Round != round.Number || k.AfterRound {
 			continue
 		}
 		delete(alive["CT"], k.Victim)
@@ -427,7 +448,7 @@ func CountKast(round Round, roster map[string]string, kills []Kill, stats func(i
 	good := map[string]bool{}
 	died := map[string]bool{}
 	for _, k := range kills {
-		if k.Round != round.Number {
+		if k.Round != round.Number || k.AfterRound {
 			continue
 		}
 		died[k.Victim] = true

@@ -129,6 +129,9 @@ test.describe('Highlights for integrators: the parse rules', () => {
       ...[1, 2, 3, 4].map((n) => k(1000 + n, n < 3 ? B(1) : B(2), A(n))),
     ];
     expect(clutch('CT', twoLeft)).toEqual([]);
+    // Won on time with A4 still up, who died only after the round: A5 was not alone in it.
+    const late = teamDown.map((x, i) => (i < 3 ? x : { ...x, tick: 10100, afterRound: true }));
+    expect(clutch('CT', [k(900, A(5), B(5)), k(910, A(5), B(4)), ...late])).toEqual([]);
   });
 
   test('noscope_kill: a sniper kill without scoping in', { tag: ['@api'] }, () => {
