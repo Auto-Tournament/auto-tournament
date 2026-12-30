@@ -63,16 +63,38 @@ test.describe.serial('Manage console', () => {
 
       await queue.getByRole('button', { name: /decide/i }).click();
 
-      // Decide opens the admin match page; setting the winner asks first and needs the match name typed.
+      // Decide opens the admin match page; setting the winner asks first, with a button and nothing to type.
       await expect(page.getByTestId('manage-match-page')).toBeVisible({ timeout: 10000 });
       const winnerButton = page.getByRole('button', { name: `${team1.name} wins` }).first();
       await expect(winnerButton).toBeVisible({ timeout: 10000 });
       await winnerButton.click();
 
-      await page.getByTestId('manage-confirm-type').fill(`${team1.name} vs ${team2.name}`);
+      const dialog = page.getByTestId('manage-confirm');
+      await expect(dialog.getByRole('textbox')).toHaveCount(0);
       await page.getByTestId('manage-confirm-action').click();
 
       await expect(page.getByText('Winner set')).toBeVisible({ timeout: 10000 });
+    }
+  );
+
+  test(
+    'cancelling a match asks once, with two buttons and nothing to type',
+    { tag: ['@ui', '@manage'] },
+    async ({ page, request }) => {
+      const state = await request.post('/api/test/match-state', {
+        data: { slug: matchSlug, status: 'needs_decision' },
+      });
+      expect(state.ok()).toBe(true);
+      await page.goto(`/manage/match/${matchSlug}`);
+      await expect(page.getByTestId('manage-match-page')).toBeVisible({ timeout: 15000 });
+
+      await page.getByRole('button', { name: 'Cancel match' }).click();
+      const dialog = page.getByTestId('manage-confirm');
+      await expect(dialog.getByText('Cancel this match?')).toBeVisible();
+      await expect(dialog.getByRole('textbox')).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: 'Keep the match' })).toBeVisible();
+      await dialog.getByRole('button', { name: 'Cancel the match' }).click();
+      await expect(page.getByText('Match cancelled')).toBeVisible({ timeout: 10000 });
     }
   );
 });

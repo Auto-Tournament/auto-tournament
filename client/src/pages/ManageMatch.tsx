@@ -1283,7 +1283,6 @@ export default function ManageMatch() {
                       action: `End series, ${w === 'team1' ? t1 : t2} wins`,
                       cancel: 'Keep the match going',
                       danger: true,
-                      typeToConfirm: matchName,
                       run: () => send('end', { winner: w, reason: 'admin' }, 'Series ended'),
                     })
                   }
@@ -1409,7 +1408,6 @@ export default function ManageMatch() {
                       effects: ['The series is recorded for them and the bracket moves on'],
                       action: `${w === 'team1' ? t1 : t2} wins`,
                       cancel: 'Decide later',
-                      typeToConfirm: matchName,
                       run: () =>
                         post(
                           `/api/matches/${encodeURIComponent(slug)}/winner`,
@@ -1440,7 +1438,6 @@ export default function ManageMatch() {
                   action: 'Cancel the match',
                   cancel: 'Keep the match',
                   danger: true,
-                  typeToConfirm: matchName,
                   run: () =>
                     post(
                       `/api/matches/${encodeURIComponent(slug)}/force-cancel`,
