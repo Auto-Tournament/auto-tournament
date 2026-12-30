@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { rating } from 'openskill';
 import {
   computeTeamRatingUpdate,
+  eloToOpenSkill,
   openSkillToDisplayElo,
   ratingRollbacks,
   type PlayerSkill,
@@ -49,6 +50,20 @@ test.describe('Rating result component', () => {
       }
     });
   }
+
+  test('a CS2 Premier rating is kept, and moves like any other', () => {
+    const change = (elo: number) => {
+      const five = () => Array.from({ length: 5 }, () => eloToOpenSkill(elo, 0));
+      const [winners, losers] = computeTeamRatingUpdate(five(), five(), true);
+      return [winners[0], losers[0]].map((r) => openSkillToDisplayElo(r) - elo);
+    };
+    for (const elo of [3500, 4999, 5001, 15000, 28000, 35000]) {
+      expect(openSkillToDisplayElo(eloToOpenSkill(elo, 0))).toBe(elo);
+      // Same steps as at 1500, where every player was before the limit went up.
+      expect(change(elo)).toEqual(change(1500));
+    }
+    expect(openSkillToDisplayElo(eloToOpenSkill(90000, 0))).toBe(50000);
+  });
 
   test('an underdog losing to a much stronger team still does not gain', () => {
     const strong = team(32, 7.5);

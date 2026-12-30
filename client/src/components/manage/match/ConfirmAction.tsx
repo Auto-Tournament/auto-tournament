@@ -34,8 +34,6 @@ export interface ConfirmActionSpec {
   /** What the other button keeps ("Keep playing"). */
   cancel: string;
   danger?: boolean;
-  /** Destructive actions: the admin types this to enable the button. */
-  typeToConfirm?: string;
   /** A choice the action needs (e.g. where a restarted match picks up); `run` gets the value. */
   choices?: { value: string; label: string }[];
   choiceLabel?: string;
@@ -45,8 +43,7 @@ export interface ConfirmActionSpec {
 /**
  * Every admin action on the match page asks first: the title is the question,
  * the list says what changes and for whom, and the main button repeats the
- * exact action. Ending a series or cancelling a match also needs the match's
- * name typed.
+ * exact action.
  */
 export function ConfirmAction({
   spec,
@@ -55,14 +52,11 @@ export function ConfirmAction({
   spec: ConfirmActionSpec | null;
   onClose: () => void;
 }) {
-  const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [choice, setChoice] = useState<string | null>(null);
   if (!spec) return null;
   const picked = choice ?? spec.choices?.[0]?.value;
-  const blocked = Boolean(spec.typeToConfirm) && typed.trim() !== spec.typeToConfirm;
   const close = () => {
-    setTyped('');
     setChoice(null);
     onClose();
   };
@@ -130,15 +124,6 @@ export function ConfirmAction({
             ))}
           </TextField>
         )}
-        {spec.typeToConfirm && (
-          <TextField
-            label={`Type “${spec.typeToConfirm}” to confirm`}
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            autoFocus
-            inputProps={{ 'data-testid': 'manage-confirm-type' }}
-          />
-        )}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5, gap: 1, flexWrap: 'wrap' }}>
         <Button onClick={close} variant="outlined">
@@ -147,7 +132,7 @@ export function ConfirmAction({
         <Button
           onClick={() => void run()}
           variant="contained"
-          disabled={busy || blocked}
+          disabled={busy}
           color={spec.danger ? 'error' : 'primary'}
           data-testid="manage-confirm-action"
         >

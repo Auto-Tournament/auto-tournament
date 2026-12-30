@@ -21,6 +21,17 @@ test(
     expect(res.status(), await res.text()).toBe(200);
     expect((await res.json()).created).toBe(1);
 
+    // A starting rating can be a CS2 Premier rating.
+    const rated = (rating: number) =>
+      request.post('/api/players/import', {
+        headers: auth,
+        data: { players: [{ steamId, name: 'Imported Via Site', rating }] },
+      });
+    const premier = await rated(28000);
+    expect(premier.status(), await premier.text()).toBe(200);
+    expect((await premier.json()).ratingsSet).toBe(1);
+    for (const bad of [99, 50001]) expect((await rated(bad)).status()).toBe(400);
+
     // Other player routes refuse the integrator token.
     expect((await request.get('/api/players', { headers: auth })).status()).toBe(403);
     expect(

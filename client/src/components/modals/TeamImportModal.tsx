@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { NoDiscordChip } from '../player/NoDiscordChip';
 import { isValidDiscordId, normalizeDiscordId } from '../../utils/discordId';
 import { ExternalLink } from '../common/ExternalLink';
+import { MAX_SKILL_RATING } from '../../constants/rating';
 import type { Untrusted } from '../../utils/untrusted';
 
 interface Player {
@@ -98,9 +99,9 @@ export const TeamImportModal: React.FC<TeamImportModalProps> = ({ open, onClose,
       // Validate ELO if provided
       if (
         player.elo !== undefined &&
-        (typeof player.elo !== 'number' || player.elo < 0 || player.elo > 10000)
+        (typeof player.elo !== 'number' || player.elo < 0 || player.elo > MAX_SKILL_RATING)
       ) {
-        return `Team "${team.name}", Player "${player.name}": ELO must be a number between 0 and 10000`;
+        return `Team "${team.name}", Player "${player.name}": ELO must be a number between 0 and ${MAX_SKILL_RATING}`;
       }
     }
 
