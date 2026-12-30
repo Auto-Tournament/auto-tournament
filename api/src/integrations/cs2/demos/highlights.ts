@@ -344,7 +344,8 @@ export interface MomentSource {
  * also replaces the clips an older demo gave for the rounds it plays again:
  * those are marked `superseded` (kept on disk, out of every list and reel)
  * and the map's and the series' reels are made again with the new clips.
- * Clips from the same demo, a retried analysis, are kept.
+ * Clips from the same demo, a retried analysis, are kept. So is a clip an
+ * admin dropped: its row stops the same moment from being recorded again.
  */
 export async function saveMoments(
   matchSlug: string,
@@ -354,7 +355,8 @@ export async function saveMoments(
 ): Promise<void> {
   try {
     await db.runAsync(
-      "DELETE FROM cs2_highlights WHERE match_slug = ? AND map_number = ? AND status IN ('pending', 'failed', 'skipped')",
+      `DELETE FROM cs2_highlights WHERE match_slug = ? AND map_number = ? AND status IN ('pending', 'failed', 'skipped')
+          AND review IS DISTINCT FROM 'dropped'`,
       [matchSlug, mapNumber]
     );
     if (source) {

@@ -148,7 +148,7 @@ router.post('/fleet/assign', requireAuth, async (req: Request, res: Response): P
  * POST /api/test/highlights/repick { matchSlug, mapNumber, clips, source }
  *
  * Seeds a map's clips (`clips`: { playerId, round, startTick, status,
- * demoPath }) and runs `saveMoments` with no new moments from `source`
+ * demoPath, review? }) and runs `saveMoments` with no new moments from `source`
  * (the newer demo), as a finished analysis does. Answers each seeded clip's
  * status afterwards, by start tick.
  */
@@ -166,6 +166,7 @@ router.post(
         startTick: number;
         status: string;
         demoPath: string | null;
+        review?: string;
       }>;
       source?: { demoPath: string; firstRound: number };
     };
@@ -178,8 +179,8 @@ router.post(
     for (const c of clips) {
       await db.runAsync(
         `INSERT INTO cs2_highlights (match_slug, map_number, player_id, kind, score, round, start_tick, end_tick,
-                                   slowmo_tick, kill_ticks, title, status, demo_path)
-       VALUES (?, ?, ?, '3k', 300, ?, ?, ?, ?, '[]', 'spec clip', ?, ?)`,
+                                   slowmo_tick, kill_ticks, title, status, demo_path, review)
+       VALUES (?, ?, ?, '3k', 300, ?, ?, ?, ?, '[]', 'spec clip', ?, ?, ?)`,
         [
           matchSlug,
           mapNumber,
@@ -190,6 +191,7 @@ router.post(
           c.startTick + 320,
           c.status,
           c.demoPath,
+          c.review ?? null,
         ]
       );
     }
