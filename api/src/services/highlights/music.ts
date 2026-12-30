@@ -371,6 +371,18 @@ export function musicFilter(
 
 const mixing = new Map<string, Promise<string>>();
 
+/** Runs ffmpeg into `tmp`, then moves it to `out`; a failed run leaves no `tmp` behind. */
+export async function mixInto(tmp: string, out: string, args: string[]): Promise<string> {
+  try {
+    await run('ffmpeg', [...args, tmp]);
+    fs.renameSync(tmp, out);
+  } catch (error) {
+    fs.rmSync(tmp, { force: true });
+    throw error;
+  }
+  return out;
+}
+
 /**
  * `video` with what was asked mixed under its own sound: its crowd track
  * (`crowd`, a file) and/or a music `track`. Made once and kept; the picture
@@ -430,7 +442,7 @@ export function withSound(
         ? `${mix.join('')}amix=inputs=${mix.length}:duration=first:normalize=0[a]`
         : `${mix[0] ?? 'anullsrc'}anull[a]`
     );
-    await run('ffmpeg', [
+    return mixInto(tmp, out, [
       ...args,
       '-filter_complex',
       filters.join(';'),
@@ -448,13 +460,39 @@ export function withSound(
       info.seconds.toFixed(3),
       '-movflags',
       '+faststart',
-      tmp,
     ]);
-    fs.renameSync(tmp, out);
-    return out;
   })().finally(() => mixing.delete(out));
   mixing.set(out, job);
   return job;
+}
+
+/**
+ * ffmpeg's arguments for reelMusic's mix, up to the output file. Only the
+ * track's sound: a picture inside it (cover art is a video stream) can't go
+ * in an .m4a and failed the whole mix.
+ */
+export function reelMusicArgs(file: string, seconds: number, gainDb: number): string[] {
+  return [
+    '-y',
+    '-v',
+    'error',
+    '-stream_loop',
+    '-1',
+    '-i',
+    file,
+    '-map',
+    '0:a:0',
+    '-af',
+    musicFilter(seconds, 0, gainDb, 1),
+    '-t',
+    seconds.toFixed(3),
+    '-c:a',
+    'aac',
+    '-b:a',
+    '160k',
+    '-movflags',
+    '+faststart',
+  ];
 }
 
 /**
@@ -484,28 +522,7 @@ export function reelMusic(
     const info = await probe(video);
     fs.mkdirSync(MIX_DIR, { recursive: true });
     const tmp = `${out}.part.m4a`;
-    await run('ffmpeg', [
-      '-y',
-      '-v',
-      'error',
-      '-stream_loop',
-      '-1',
-      '-i',
-      trackFile(track),
-      '-af',
-      musicFilter(info.seconds, 0, track.gainDb, 1),
-      '-t',
-      info.seconds.toFixed(3),
-      '-c:a',
-      'aac',
-      '-b:a',
-      '160k',
-      '-movflags',
-      '+faststart',
-      tmp,
-    ]);
-    fs.renameSync(tmp, out);
-    return out;
+    return mixInto(tmp, out, reelMusicArgs(trackFile(track), info.seconds, track.gainDb));
   })().finally(() => mixing.delete(out));
   mixing.set(out, job);
   return job;
