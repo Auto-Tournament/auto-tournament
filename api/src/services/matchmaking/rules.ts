@@ -135,8 +135,8 @@ export const REMATCH_ANSWER_SECONDS = 30;
  * One team's answer to a rematch, from its players' votes (true = yes, false = no, null = not
  * answered; a party's vote is already on every member). Before the time is up a team has decided
  * once a majority of its players said yes, or once a yes majority can no longer be reached (a tie
- * is a no). When time is up the votes cast decide: more yes than no, or no (no votes = no). A team
- * with no players (the bots' side of a bot-filled game) always says yes.
+ * is a no). When time is up not answering counts as no: a yes still needs a majority of the whole
+ * team. A team with no players (the bots' side of a bot-filled game) always says yes.
  */
 export function teamRematchAnswer(
   votes: Array<boolean | null>,
@@ -147,9 +147,7 @@ export function teamRematchAnswer(
   const yes = votes.filter((v) => v === true).length;
   const no = votes.filter((v) => v === false).length;
   if (yes * 2 > n) return 'yes';
-  if ((n - no) * 2 <= n) return 'no';
-  if (!expired) return 'open';
-  return yes > no ? 'yes' : 'no';
+  return expired || (n - no) * 2 <= n ? 'no' : 'open';
 }
 
 /** The rematch from both teams' answers: both yes = ready, either no = declined. */

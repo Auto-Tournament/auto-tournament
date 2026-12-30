@@ -373,15 +373,18 @@ test.describe('matchmaking rules (pure)', () => {
     expect(rematchOutcome([...v(1, true, false), ...v(2, true, true)], false)).toBe('declined');
   });
 
-  test('rematch: when the 30 s run out the votes cast decide; none is a no', TAGS, () => {
-    expect(teamRematchAnswer([true, true, false, null, null], true)).toBe('yes');
-    expect(teamRematchAnswer([true, false, null, null, null], true)).toBe('no');
-    expect(teamRematchAnswer([true, null], true)).toBe('yes');
+  test('rematch: when the 30 s run out, not answering is a no', TAGS, () => {
+    // 2 yes, 1 no and 2 silent of 5 is not most of the team.
+    expect(teamRematchAnswer([true, true, false, null, null], true)).toBe('no');
+    expect(teamRematchAnswer([true, null, null, null, null], true)).toBe('no');
+    expect(teamRematchAnswer([true, true, true, false, null], true)).toBe('yes');
+    expect(teamRematchAnswer([true, null], true)).toBe('no');
     expect(teamRematchAnswer([null, null], true)).toBe('no');
     const v = (team: number, ...votes: Array<boolean | null>) =>
       votes.map((vote) => ({ team, vote }));
     expect(rematchOutcome([...v(1, true), ...v(2, null)], true)).toBe('declined');
-    expect(rematchOutcome([...v(1, true, true), ...v(2, true, null)], true)).toBe('ready');
+    expect(rematchOutcome([...v(1, true, true), ...v(2, true, null)], true)).toBe('declined');
+    expect(rematchOutcome([...v(1, true, true), ...v(2, true, true)], true)).toBe('ready');
   });
 
   test('servers kept free for matchmaking: only while players wait', TAGS, () => {
@@ -415,6 +418,7 @@ interface Me {
   queue: { mode: string; queuedAt: number; status: string } | null;
   lobby: {
     id: string;
+    mode: string;
     status: string;
     accepted: number;
     total: number;
@@ -1214,7 +1218,7 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     ((await me(ctx)) as Me & { rematch: RematchMe | null }).rematch;
 
   test(
-    '5v5 rematch: one yes asks the other team, majorities agree, the new match vetoes its map',
+    '5v5 rematch: majorities agree, who did not say yes accepts first, the new match vetoes its map',
     TAGS,
     async () => {
       await admin.put('/api/matchmaking/admin/settings', {
@@ -1237,10 +1241,21 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
       await vote(team2[0], lobbyId, true);
       await vote(team2[1], lobbyId, false);
       expect(await vote(team2[2], lobbyId, true)).toEqual({ status: 'voting' });
-      // A third yes on team 2: both teams agree, the rematch starts at once.
+      // A third yes on team 2: both teams agree. Only a yes counts as accepted.
       const ready = await vote(team2[3], lobbyId, true);
       expect(ready.status).toBe('ready');
       expect(ready.lobbyId).toBeTruthy();
+      const waiting = { id: ready.lobbyId, mode: '5v5', status: 'accepting', accepted: 6 };
+      expect((await me(team1[0])).lobby).toMatchObject({ ...waiting, youAccepted: true });
+      for (const ctx of [team1[3], team1[4], team2[1], team2[4]])
+        expect((await me(ctx)).lobby).toMatchObject({ ...waiting, youAccepted: false });
+      // The outvoted and the silent accept like any found match; then it starts.
+      for (const ctx of [team1[3], team1[4], team2[1], team2[4]]) {
+        const res = await ctx.post(`/api/matchmaking/lobbies/${ready.lobbyId}/accept`, {
+          data: {},
+        });
+        expect(res.ok(), await res.text()).toBe(true);
+      }
       expect((await me(team2[4])).lobby).toMatchObject({ id: ready.lobbyId, status: 'ready' });
 
       // Same teams, and 5v5 goes through the Bo1 veto vote instead of a random map.
@@ -1272,29 +1287,45 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     expect((await me(team1[0])).lobby).toBeNull();
   });
 
-  test('2v2 rematch: when the 30 s run out the votes cast decide', TAGS, async () => {
+  test('2v2 rematch: 1 of 2 is not a majority when the 30 s run out', TAGS, async () => {
     test.setTimeout(120_000);
     await admin.put('/api/matchmaking/admin/settings', { data: { modes: ['5v5', '2v2', '1v1'] } });
     const { lobbyId, team1, team2 } = await finishedMatch('2v2');
     await vote(team1[0], lobbyId, true);
     await vote(team1[1], lobbyId, true);
-    // Team 2: one yes, the other never answers. 1 of 2 is no majority yet ...
+    // Team 2: one yes, the other never answers.
     expect(await vote(team2[0], lobbyId, true)).toEqual({ status: 'voting' });
-    // ... but when the time is up the votes cast decide: 1 yes, 0 no.
     await expect
-      .poll(async () => (await me(team2[1])).lobby?.status ?? 'none', {
+      .poll(async () => (await rematchOf(team2[1]))?.declined ?? null, {
         timeout: 45_000,
         intervals: [2_000],
       })
-      .toBe('ready');
-    const next = (await me(team2[1])).lobby as NonNullable<Me['lobby']> & { matchSlug: string };
-    expect(await rematchOf(team1[0])).toMatchObject({ lobbyId: next.id });
-    await admin.post('/api/test/series-result', {
-      data: {
-        slug: next.matchSlug,
-        result: { winner: 'team1', team1Score: 1, team2Score: 0, games: [] },
-      },
+      .toBe(true);
+    expect((await me(team2[1])).lobby).toBeNull();
+  });
+
+  test('5v5 rematch: an outvoted player can still say no, without a cooldown', TAGS, async () => {
+    await admin.put('/api/matchmaking/admin/settings', { data: { modes: ['5v5', '2v2', '1v1'] } });
+    const { lobbyId, team1, team2 } = await finishedMatch('5v5');
+    // Team 1's last player searches again and never answers the rematch.
+    expect((await team1[4].post('/api/matchmaking/queue', { data: { mode: '5v5' } })).ok()).toBe(
+      true
+    );
+    await vote(team2[4], lobbyId, false);
+    for (const ctx of [...team1.slice(0, 3), ...team2.slice(0, 2)]) await vote(ctx, lobbyId, true);
+    const ready = await vote(team2[2], lobbyId, true);
+    expect(ready.status).toBe('ready');
+    expect(await me(team1[4])).toMatchObject({ queue: { status: 'found' } });
+
+    const res = await team2[4].post(`/api/matchmaking/lobbies/${ready.lobbyId}/decline`, {
+      data: {},
     });
+    expect(res.ok(), await res.text()).toBe(true);
+    expect(await me(team2[4])).toMatchObject({ lobby: null, cooldownUntil: null });
+    // The rematch is off for everyone; who was searching goes on searching.
+    expect(await rematchOf(team1[0])).toMatchObject({ declined: true, lobbyId: null });
+    expect(await me(team1[4])).toMatchObject({ lobby: null, queue: { status: 'searching' } });
+    await team1[4].delete('/api/matchmaking/queue', { data: {} });
   });
 
   test('1v1 rematch: nobody answers in time, so no rematch', TAGS, async () => {

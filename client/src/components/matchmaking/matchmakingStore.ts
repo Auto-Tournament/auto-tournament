@@ -59,6 +59,8 @@ export interface MatchmakingMe {
   };
   lobby: {
     id: string;
+    /** Older APIs: missing. */
+    mode?: string;
     status: string;
     acceptDeadline: number;
     matchSlug: string | null;

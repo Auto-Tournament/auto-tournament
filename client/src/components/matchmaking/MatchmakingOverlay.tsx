@@ -114,6 +114,8 @@ export function MatchmakingOverlay() {
   // "7 of 10" on the bar too (draft 6b): the players searching in this mode, of a full match.
   const queueMode = me.queue?.mode ?? '5v5';
   const seatsInMode = playersFor(queueMode);
+  // A rematch has no queue entry.
+  const foundMode = lobby?.mode ?? queueMode;
   const queuedInMode = me.queueCounts?.[queueMode];
 
   return (
@@ -258,9 +260,7 @@ export function MatchmakingOverlay() {
           </Typography>
           <Typography id="mm-found-desc" sx={{ color: tokens.color.ink2 }}>
             {t('matchmaking.found.subtitle', {
-              mode: t(`matchmaking.play.modeTitle.${me.queue?.mode ?? '5v5'}`, {
-                defaultValue: me.queue?.mode ?? '5v5',
-              }),
+              mode: t(`matchmaking.play.modeTitle.${foundMode}`, { defaultValue: foundMode }),
               seconds: ACCEPT_SECONDS,
             })}
           </Typography>

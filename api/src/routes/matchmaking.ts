@@ -537,9 +537,11 @@ router.post(
  *     description: |
  *       Same-site JSON `{ accept: boolean }`; counts for the caller's whole party. The first yes
  *       (within 2 minutes of the match's end) asks the other team, who have 30 s to answer. Each
- *       team decides by majority (a tie is a no; when time runs out the votes cast decide). Both
- *       teams yes: the same teams get a new match at once (`status: ready`, `lobbyId` of the new
- *       room; 5v5 vetoes its map). Either team no: `declined`.
+ *       team decides by majority of all its players (a tie is a no; so is not answering in time).
+ *       Both teams yes: the same teams get a new match (`status: ready`, `lobbyId` of the new
+ *       room; 5v5 vetoes its map). Players who did not say yes have to accept it first, like a
+ *       found match but without a cooldown; if one does not, the rematch is off. Either team no:
+ *       `declined`.
  *     parameters:
  *       - in: path
  *         name: id
