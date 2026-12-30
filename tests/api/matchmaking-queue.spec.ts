@@ -17,11 +17,14 @@ import {
   fewSearching,
   inviteCode,
   freeForTournament,
+  parseAcceptSeconds,
+  parseDeclineCooldown,
   parseReservedServers,
   partyRating,
   pickCaptain,
   parseSearchWindow,
   searchWindow,
+  validateDeclineCooldown,
   validateSearchWindow,
   splitTeams,
   trustScore,
@@ -59,7 +62,24 @@ function party(id: string, size: number, queuedAt: number): QueuedParty {
 
 test.describe('matchmaking rules (pure)', () => {
   test('cooldown ladder: 2 min, 10 min, 1 h, then 24 h', TAGS, () => {
-    expect([0, 1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([120, 600, 3600, 86400, 86400, 86400]);
+    expect([0, 1, 2, 3, 4, 9].map((n) => cooldownSeconds(n))).toEqual([
+      120, 600, 3600, 86400, 86400, 86400,
+    ]);
+  });
+
+  test('decline cooldown and accept time: the stored setting, else the default', TAGS, () => {
+    const own = { enabled: true, steps: [30, 60] };
+    expect([0, 1, 5].map((n) => cooldownSeconds(n, own))).toEqual([30, 60, 60]);
+    expect(cooldownSeconds(3, { ...own, enabled: false })).toBe(0);
+    expect(parseDeclineCooldown(JSON.stringify(own))).toEqual(own);
+    for (const bad of [null, 'not json', '{"enabled":true}', '{"enabled":true,"steps":[]}'])
+      expect(parseDeclineCooldown(bad)).toEqual({ enabled: true, steps: [120, 600, 3600, 86400] });
+    for (const steps of [[0], [1.5], ['60'], [604801], Array(11).fill(60)])
+      expect(validateDeclineCooldown({ enabled: true, steps })).toBeNull();
+    expect(validateDeclineCooldown({ enabled: 'yes', steps: [60] })).toBeNull();
+    expect([null, '', '45', '4', '301', '20.5'].map(parseAcceptSeconds)).toEqual([
+      20, 20, 45, 20, 20, 20,
+    ]);
   });
 
   test('a group fills exactly 10, oldest first, never splitting a party', TAGS, () => {
@@ -914,6 +934,58 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
 
     for (const p of players) await p.ctx.delete('/api/matchmaking/queue', { data: {} });
   });
+
+  test('admins set the accept time and the cooldown for a declined match', TAGS, async () => {
+    const save = (data: unknown) => admin.put('/api/matchmaking/admin/settings', { data });
+    const defaults = {
+      acceptSeconds: 20,
+      declineCooldown: { enabled: true, steps: [120, 600, 3600, 86400] },
+    };
+    expect(await (await admin.get('/api/matchmaking/status')).json()).toMatchObject(defaults);
+    for (const bad of [
+      { acceptSeconds: 4 },
+      { acceptSeconds: '30' },
+      { declineCooldown: false },
+      { declineCooldown: { enabled: true, steps: [] } },
+    ])
+      expect((await save(bad)).status()).toBe(400);
+    expect(await (await admin.get('/api/matchmaking/status')).json()).toMatchObject(defaults);
+
+    /** Two players are matched and the first declines: the lobby and the decliner's state after. */
+    const declined = async () => {
+      const [a, b] = await Promise.all([player(), player()]);
+      contexts.push(a.ctx, b.ctx);
+      for (const p of [a, b])
+        expect((await p.ctx.post('/api/matchmaking/queue', { data: { mode: '1v1' } })).ok()).toBe(
+          true
+        );
+      const lobby = (await lobbyOf(a.ctx)) as NonNullable<Me['lobby']> & { acceptDeadline: number };
+      const left = lobby.acceptDeadline - Date.now() / 1000;
+      expect(
+        (await a.ctx.post(`/api/matchmaking/lobbies/${lobby.id}/decline`, { data: {} })).ok()
+      ).toBe(true);
+      await b.ctx.delete('/api/matchmaking/queue', { data: {} });
+      return { left, me: await me(a.ctx) };
+    };
+    try {
+      const own = { acceptSeconds: 60, declineCooldown: { enabled: true, steps: [30] } };
+      const saved = await save({ ...own, modes: ['5v5', '2v2', '1v1'] });
+      expect(saved.ok(), await saved.text()).toBe(true);
+      expect(await saved.json()).toMatchObject(own);
+      const short = await declined();
+      expect(short.left).toBeGreaterThan(50);
+      expect(short.me).toMatchObject({ acceptSeconds: 60 });
+      const wait = short.me.cooldownUntil! - Date.now() / 1000;
+      expect(wait).toBeGreaterThan(20);
+      expect(wait).toBeLessThanOrEqual(31);
+
+      expect((await save({ declineCooldown: { enabled: false, steps: [30] } })).ok()).toBe(true);
+      expect((await declined()).me.cooldownUntil).toBeNull();
+    } finally {
+      expect((await save(defaults)).ok()).toBe(true);
+    }
+  });
+
   test("live: a player's socket hears mm:changed for their own changes only", TAGS, async () => {
     const a = await player();
     const b = await player();

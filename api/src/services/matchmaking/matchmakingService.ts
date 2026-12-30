@@ -36,12 +36,13 @@ import {
   abandonCooldownSeconds,
   isAbandon,
   everyoneGone,
-  ACCEPT_SECONDS,
   cooldownSeconds,
   findGroup,
   inviteCode,
   isMode,
   MODES,
+  parseAcceptSeconds,
+  parseDeclineCooldown,
   parseEnabledModes,
   parseModePools,
   OFFENCE_WINDOW_SECONDS,
@@ -183,6 +184,8 @@ export interface MatchmakingMe {
   rating: { elo: number; games: number; wins: number } | null;
   /** The modes players can search on this site. */
   modes: string[];
+  /** Seconds players have to accept a found match. */
+  acceptSeconds: number;
   /**
    * A rematch someone asked for after the caller's last match (`room` = that match's room),
    * while it is answered and 15 s after; null when there is none.
@@ -244,6 +247,12 @@ export const MM_MODE_POOLS = 'mm_mode_pools';
 
 /** Setting: servers tournament matches leave free while matchmaking has players waiting. */
 export const MM_RESERVED_SERVERS = 'mm_reserved_servers';
+
+/** Setting: seconds to accept a found match (`rules.parseAcceptSeconds`). */
+export const MM_ACCEPT_SECONDS = 'mm_accept_seconds';
+
+/** Setting: the cooldown for a decline or no-show (JSON, `rules.parseDeclineCooldown`). */
+export const MM_DECLINE_COOLDOWN = 'mm_decline_cooldown';
 
 /** A first matchmaking game starts this uncertain at least, so it settles fast. */
 const SEED_SIGMA = 6.5;
@@ -830,6 +839,11 @@ export class MatchmakingService {
     return parseEnabledModes(await db.getAppSettingAsync(MM_MODES));
   }
 
+  /** Seconds players have to accept a found match. */
+  async acceptSeconds(): Promise<number> {
+    return parseAcceptSeconds(await db.getAppSettingAsync(MM_ACCEPT_SECONDS));
+  }
+
   // --- the loop --------------------------------------------------------
 
   /** One pass: end lobbies whose accept time ran out, then form new ones. */
@@ -906,7 +920,7 @@ export class MatchmakingService {
     const now = this.clock();
     await db.runAsync(
       "INSERT INTO mm_lobbies (id, mode, status, accept_deadline, created_at, bot_fill) VALUES (?, ?, 'accepting', ?, ?, ?)",
-      [lobbyId, mode, now + ACCEPT_SECONDS, now, botFill]
+      [lobbyId, mode, now + (await this.acceptSeconds()), now, botFill]
     );
     for (const [index, team] of teams.entries()) {
       for (const party of team) {
@@ -1226,7 +1240,7 @@ export class MatchmakingService {
       throw new MatchmakingError(409, 'rematch_busy', 'Someone is already in another match');
     }
     const next = randomUUID();
-    const deadline = now + ACCEPT_SECONDS;
+    const deadline = now + (await this.acceptSeconds());
     await db.runAsync(
       "INSERT INTO mm_lobbies (id, mode, status, accept_deadline, created_at, bot_fill) VALUES (?, ?, 'accepting', ?, ?, ?)",
       [next, lobby.mode, deadline, now, lobby.bot_fill === true]
@@ -1644,7 +1658,8 @@ export class MatchmakingService {
       'SELECT COUNT(*) AS n FROM mm_penalties WHERE player_id = ? AND created_at > ? AND cleared_by IS NULL',
       [playerId, now - OFFENCE_WINDOW_SECONDS]
     );
-    const until = now + cooldownSeconds(Number(row?.n ?? 0));
+    const cooldown = parseDeclineCooldown(await db.getAppSettingAsync(MM_DECLINE_COOLDOWN));
+    const until = now + cooldownSeconds(Number(row?.n ?? 0), cooldown);
     await db.runAsync(
       'INSERT INTO mm_penalties (player_id, kind, lobby_id, created_at, cooldown_until) VALUES (?, ?, ?, ?, ?)',
       [playerId, kind, lobbyId, now, until]
@@ -1738,6 +1753,7 @@ export class MatchmakingService {
       cooldownUntil: await this.cooldownUntil(playerId),
       rating: await this.ratingSummary(playerId, entry?.mode ?? party?.mode ?? '5v5'),
       modes: await this.enabledModes(),
+      acceptSeconds: await this.acceptSeconds(),
       rematch: await this.rematchFor(playerId),
       online: onlinePlayerCount(),
       waitSeconds: await this.waitEstimates(),

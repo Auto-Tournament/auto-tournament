@@ -55,11 +55,50 @@ export function isMode(value: Untrusted): value is MatchmakingMode {
   return typeof value === 'string' && (MODES as string[]).includes(value);
 }
 
-/** Seconds to accept a found match. */
-export const ACCEPT_SECONDS = 20;
+/** Seconds to accept a found match, unless an admin chose (`mm_accept_seconds`). */
+export const DEFAULT_ACCEPT_SECONDS = 20;
 
-/** The cooldown ladder for a decline or no-show: 2 min, 10 min, 1 h, 24 h. */
-export const COOLDOWN_LADDER_SECONDS = [2 * 60, 10 * 60, 60 * 60, 24 * 60 * 60] as const;
+export const isAcceptSeconds = (v: Untrusted): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 5 && v <= 300;
+
+/** The admin's accept time as stored; anything invalid is the default. */
+export function parseAcceptSeconds(raw: Untrusted): number {
+  const n = typeof raw === 'string' ? Number(raw) : raw;
+  return isAcceptSeconds(n) ? n : DEFAULT_ACCEPT_SECONDS;
+}
+
+export interface DeclineCooldown {
+  /** Off: declines and no-shows are still recorded, but nobody has to wait. */
+  enabled: boolean;
+  /** Seconds for the 1st, 2nd, … offence in 24 hours; the last one repeats. */
+  steps: number[];
+}
+
+/** The cooldown for a decline or no-show: 2 min, 10 min, 1 h, 24 h. */
+export const DEFAULT_DECLINE_COOLDOWN: DeclineCooldown = {
+  enabled: true,
+  steps: [2 * 60, 10 * 60, 60 * 60, 24 * 60 * 60],
+};
+
+/** Validate an admin's new decline cooldown; null when it is not valid. */
+export function validateDeclineCooldown(input: Untrusted): DeclineCooldown | null {
+  const v = (input ?? {}) as Record<string, Untrusted>;
+  const steps = v.steps;
+  if (typeof v.enabled !== 'boolean' || !Array.isArray(steps)) return null;
+  if (steps.length < 1 || steps.length > 10) return null;
+  if (!steps.every((s) => Number.isInteger(s) && s >= 1 && s <= 7 * 24 * 60 * 60)) return null;
+  return { enabled: v.enabled, steps: steps as number[] };
+}
+
+/** The admin's decline cooldown (`mm_decline_cooldown`, JSON); anything invalid is the default. */
+export function parseDeclineCooldown(raw: Untrusted): DeclineCooldown {
+  try {
+    const v = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return validateDeclineCooldown(v) ?? DEFAULT_DECLINE_COOLDOWN;
+  } catch {
+    return DEFAULT_DECLINE_COOLDOWN;
+  }
+}
 
 /** Offences count toward the ladder for this long; a clean day resets it. */
 export const OFFENCE_WINDOW_SECONDS = 24 * 60 * 60;
@@ -68,9 +107,13 @@ export const OFFENCE_WINDOW_SECONDS = 24 * 60 * 60;
  * The cooldown for a new offence, given how many the player already had in
  * the last 24 hours (not counting this one).
  */
-export function cooldownSeconds(previousOffencesIn24h: number): number {
+export function cooldownSeconds(
+  previousOffencesIn24h: number,
+  { enabled, steps }: DeclineCooldown = DEFAULT_DECLINE_COOLDOWN
+): number {
+  if (!enabled) return 0;
   const step = Math.max(0, Math.floor(previousOffencesIn24h));
-  return COOLDOWN_LADDER_SECONDS[Math.min(step, COOLDOWN_LADDER_SECONDS.length - 1)];
+  return steps[Math.min(step, steps.length - 1)];
 }
 
 /** Abandons (left or never joined): 1 h, doubling for each one in the last 7 days, at most 7 days. */
