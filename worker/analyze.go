@@ -104,6 +104,8 @@ type Replay struct {
 	// Takeovers: kills a player made while controlling a bot (they had died
 	// and took it over). The recorder's camera follows the bot for them.
 	Takeovers []Takeover `json:"-"`
+	// Each player's controller name and since when, for the recorder's camera (NameAt).
+	names map[string][]nameFrom
 }
 
 // Takeover is a kill made through a bot: the killer's SteamID64 and the bot's name in the demo.
@@ -371,6 +373,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		lastGear  = map[string][9]any{}
 		sees      []rawSees
 		seeing    = map[[2]string]int{} // viewer, enemy -> since when
+		names     = map[string][]nameFrom{}
 		botNames  = map[string]string{} // replay ids of bots (bot:<name>) -> name
 		takeovers []Takeover
 		lastFrame = -FrameStep
@@ -820,6 +823,9 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 			f := map[string][6]float64{}
 			inFrame := map[string]*common.Player{}
 			for _, pl := range playing {
+				if human(pl) {
+					names[id(pl)] = withName(names[id(pl)], tick, controllerName(pl))
+				}
 				if pl == nil || !pl.IsAlive() {
 					continue
 				}
@@ -903,7 +909,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	}
 	sort.Strings(botIDs)
 	ids = append(ids, botIDs...)
-	replay := &Replay{Map: mapName, Tickrate: p.TickRate(), Step: FrameStep, Rounds: rounds, Takeovers: takeovers}
+	replay := &Replay{Map: mapName, Tickrate: p.TickRate(), Step: FrameStep, Rounds: rounds, Takeovers: takeovers, names: names}
 	for _, sid := range ids {
 		var name string
 		if bot, ok := botNames[sid]; ok {

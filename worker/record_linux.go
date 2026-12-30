@@ -296,8 +296,17 @@ func (c *client) claimRecording(ctx context.Context, loaded map[string]any) (*ma
 	return &mapJob{Kind: "map", MatchSlug: j.MatchSlug, MapNumber: j.MapNumber, Players: []recordJob{j}}, nil, nil, nil
 }
 
-// demoName is the player's name in the demo (what spec_player takes).
-func demoName(path, steamID string) (string, error) {
+// followName is the player's name at tick as spec_player takes it, from the
+// replay when it has them, else from the demo.
+func followName(rp *Replay, demoPath, steamID string, tick int) (string, error) {
+	if name := rp.NameAt(steamID, tick); name != "" {
+		return name, nil
+	}
+	return demoName(demoPath, steamID, tick)
+}
+
+// demoName reads the demo up to tick for the player's controller name then.
+func demoName(path, steamID string, tick int) (string, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return "", err
@@ -309,18 +318,24 @@ func demoName(path, steamID string) (string, error) {
 	}
 	p := dem.NewParser(f)
 	defer p.Close()
-	for i := 0; i < 200000; i++ {
+	name := ""
+	for {
 		more, err := p.ParseNextFrame()
 		for _, pl := range p.GameState().Participants().All() {
-			if pl != nil && pl.SteamID64 == want && pl.Name != "" {
-				return pl.Name, nil
+			if pl != nil && pl.SteamID64 == want {
+				if n := controllerName(pl); n != "" {
+					name = n
+				}
 			}
 		}
-		if err != nil || !more {
+		if err != nil || !more || (name != "" && p.GameState().IngameTick() >= tick) {
 			break
 		}
 	}
-	return "", fmt.Errorf("%s is not in the demo", steamID)
+	if name == "" {
+		return "", fmt.Errorf("%s is not in the demo", steamID)
+	}
+	return name, nil
 }
 
 // clipResult is one recorded moment, edited.
@@ -336,7 +351,8 @@ type clipResult struct {
 type shot struct {
 	m      moment
 	player int
-	name   string // the player's name in the demo (spec_player)
+	id     string // the player's SteamID64, when a platform's job names them
+	name   string // the player's name at the moment (spec_player)
 	look   clipLook
 }
 
@@ -561,6 +577,8 @@ func (r *recorder) recordMoments(ctx context.Context, demoPath string, shots []s
 	}
 	for idx, sh := range shots {
 		m, name, look := sh.m, sh.name, sh.look
+		// Each shot anew: two players can have the same name.
+		rememberAccount(name, sh.id)
 		r.report("recording", look.name+" · "+m.Title, idx, len(shots))
 		if ctx.Err() != nil {
 			drain()
@@ -1227,36 +1245,31 @@ func (r *recorder) recordMap(ctx context.Context, mj *mapJob) (kept, rejected, f
 	}
 	var shots []shot
 	var failed []momentFailure
-	var rp *Replay // the demo's kills, read once for every player's kill feed
+	var rp *Replay // the demo read once: every player's name and kill feed
 	for i := range mj.Players {
 		p := &mj.Players[i]
-		// A simulated match: the bot that played them, under their roster name.
-		name, err := mj.StandIns[p.PlayerID], error(nil)
-		if name == "" {
-			name, err = demoName(demoPath, p.PlayerID)
+		if rp == nil && r.live != nil && r.live.key == keep {
+			rp = r.live.replay
 		}
-		if err == nil {
-			rememberAccount(name, p.PlayerID)
-		}
-		if err != nil {
-			// Not in this demo: their moments fail, the others go on.
-			for _, m := range p.Moments {
-				failed = append(failed, momentFailure{moment: m, err: err})
-			}
-			continue
+		if rp == nil {
+			rp = replayOf(demoPath, p.MapName, mj.StandIns)
 		}
 		look := r.lookFor(ctx, p)
 		if r.icons != nil {
-			if rp == nil && r.live != nil && r.live.key == keep {
-				rp = r.live.replay
-			}
-			if rp == nil {
-				rp = replayOf(demoPath, p.MapName, mj.StandIns)
-			}
 			look.replay, look.playerID = rp, p.PlayerID
 		}
 		for _, m := range p.Moments {
-			shots = append(shots, shot{m: m, player: i, name: name, look: look})
+			// A simulated match: the bot that played them, under their roster name.
+			name, err := mj.StandIns[p.PlayerID], error(nil)
+			if name == "" {
+				name, err = followName(rp, demoPath, p.PlayerID, m.StartTick)
+			}
+			if err != nil {
+				// Not in this demo: their moments fail, the others go on.
+				failed = append(failed, momentFailure{moment: m, err: err})
+				continue
+			}
+			shots = append(shots, shot{m: m, player: i, id: p.PlayerID, name: name, look: look})
 		}
 	}
 	recorded, more, err := r.recordMoments(ctx, demoPath, shots, dir, keep)
@@ -1882,14 +1895,14 @@ func recordDemo(args []string) error {
 	}
 	var shots []shot
 	for player, p := range byPlayer {
-		name, err := demoName(args[0], player)
-		if err != nil {
-			return err
-		}
-		look := clipLook{name: name, teams: env("AT_TEAMS", ""), team: p.Team, opponent: p.Opponent,
-			mapName: mapDisplayName(env("AT_MAP", "")), tag: env("AT_TAG", ""),
-			replay: replay, playerID: player}
 		for _, m := range p.Moments {
+			name, err := followName(replay, args[0], player, m.StartTick)
+			if err != nil {
+				return err
+			}
+			look := clipLook{name: name, teams: env("AT_TEAMS", ""), team: p.Team, opponent: p.Opponent,
+				mapName: mapDisplayName(env("AT_MAP", "")), tag: env("AT_TAG", ""),
+				replay: replay, playerID: player}
 			shots = append(shots, shot{m: m, name: name, look: look})
 		}
 	}
@@ -1922,12 +1935,6 @@ func recordFile(args []string) error {
 	if err != nil {
 		return err
 	}
-	name := strings.TrimPrefix(args[1], "name:")
-	if !strings.HasPrefix(args[1], "name:") {
-		if name, err = demoName(args[0], args[1]); err != nil {
-			return err
-		}
-	}
 	b, err := os.ReadFile(args[2])
 	if err != nil {
 		return err
@@ -1938,6 +1945,12 @@ func recordFile(args []string) error {
 	}
 	if err := os.MkdirAll(args[3], 0o755); err != nil {
 		return err
+	}
+	name, named := strings.CutPrefix(args[1], "name:")
+	if !named && len(moments) > 0 {
+		if name, err = demoName(args[0], args[1], moments[0].StartTick); err != nil {
+			return err
+		}
 	}
 	look := clipLook{name: name, teams: env("AT_TEAMS", ""), team: env("AT_TEAM", ""), opponent: env("AT_OPPONENT", ""),
 		mapName: mapDisplayName(env("AT_MAP", "")), tag: env("AT_TAG", "")}
@@ -1963,7 +1976,13 @@ func recordFile(args []string) error {
 	}
 	shots := make([]shot, len(moments))
 	for i, m := range moments {
-		shots[i] = shot{m: m, name: name, look: look}
+		at := name
+		if !named {
+			if at, err = followName(look.replay, args[0], args[1], m.StartTick); err != nil {
+				return err
+			}
+		}
+		shots[i] = shot{m: m, name: at, look: look}
 	}
 	clips, failed, err := r.recordMoments(context.Background(), args[0], shots, args[3], "")
 	if err != nil {
