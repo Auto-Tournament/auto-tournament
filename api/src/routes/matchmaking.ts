@@ -15,16 +15,21 @@ import { log } from '../utils/logger';
 import {
   matchmakingService,
   MatchmakingError,
+  MM_ACCEPT_SECONDS,
+  MM_DECLINE_COOLDOWN,
   MM_MODE_POOLS,
   MM_MODES,
   MM_RESERVED_SERVERS,
   MM_SEARCH_WINDOW,
 } from '../services/matchmaking/matchmakingService';
 import {
+  isAcceptSeconds,
   MODES,
+  parseDeclineCooldown,
   parseModePools,
   parseReservedServers,
   parseSearchWindow,
+  validateDeclineCooldown,
   validateSearchWindow,
 } from '../services/matchmaking/rules';
 import { hasIntegration, getIntegration } from '../integrations/registry';
@@ -138,6 +143,8 @@ router.get(
       leaderboardPublic: board,
       searchWindow: searchWindowView(await db.getAppSettingAsync(MM_SEARCH_WINDOW)),
       reservedServers: parseReservedServers(await db.getAppSettingAsync(MM_RESERVED_SERVERS)),
+      acceptSeconds: await matchmakingService.acceptSeconds(),
+      declineCooldown: parseDeclineCooldown(await db.getAppSettingAsync(MM_DECLINE_COOLDOWN)),
     });
   })
 );
@@ -418,7 +425,7 @@ router.post(
  *   post:
  *     tags: [Matchmaking]
  *     summary: Start searching
- *     description: Same-site JSON. Party leader only (a solo player gets a party of one). Refused while a party member is on cooldown.
+ *     description: Same-site JSON. Party leader only (a solo player gets a party of one). Refused while a party member is on cooldown or in a match (found, in its veto or being played).
  *     requestBody:
  *       content:
  *         application/json:
@@ -433,7 +440,7 @@ router.post(
  *       403:
  *         description: Not the party leader
  *       409:
- *         description: Cooldown, or the party is too big for the mode
+ *         description: "Cooldown, a party member is already in a match (`code: in_match`), or the party is too big for the mode"
  *   delete:
  *     tags: [Matchmaking]
  *     summary: Stop searching
@@ -537,9 +544,11 @@ router.post(
  *     description: |
  *       Same-site JSON `{ accept: boolean }`; counts for the caller's whole party. The first yes
  *       (within 2 minutes of the match's end) asks the other team, who have 30 s to answer. Each
- *       team decides by majority (a tie is a no; when time runs out the votes cast decide). Both
- *       teams yes: the same teams get a new match at once (`status: ready`, `lobbyId` of the new
- *       room; 5v5 vetoes its map). Either team no: `declined`.
+ *       team decides by majority of all its players (a tie is a no; so is not answering in time).
+ *       Both teams yes: the same teams get a new match (`status: ready`, `lobbyId` of the new
+ *       room; 5v5 vetoes its map). Players who did not say yes have to accept it first, like a
+ *       found match but without a cooldown; if one does not, the rematch is off. Either team no:
+ *       `declined`.
  *     parameters:
  *       - in: path
  *         name: id
@@ -809,7 +818,12 @@ router.post(
  *   put:
  *     tags: [Matchmaking]
  *     summary: Matchmaking settings
- *     description: Admin. `openToPlayers` lets every signed-in player use matchmaking.
+ *     description: |
+ *       Admin. Send only what changes. `openToPlayers` lets every signed-in player use
+ *       matchmaking. `acceptSeconds` is how long players have to accept a found match.
+ *       `declineCooldown` is the wait after a declined or missed accept: `steps` are seconds for
+ *       the 1st, 2nd, … time in 24 hours (the last one repeats); with `enabled: false` nobody
+ *       waits. It does not change the cooldown for leaving a match.
  *     requestBody:
  *       content:
  *         application/json:
@@ -817,11 +831,23 @@ router.post(
  *             type: object
  *             properties:
  *               openToPlayers: { type: boolean }
+ *               acceptSeconds: { type: integer, minimum: 5, maximum: 300, default: 20 }
+ *               declineCooldown:
+ *                 type: object
+ *                 required: [enabled, steps]
+ *                 properties:
+ *                   enabled: { type: boolean, default: true }
+ *                   steps:
+ *                     type: array
+ *                     minItems: 1
+ *                     maxItems: 10
+ *                     items: { type: integer, minimum: 1, maximum: 604800 }
+ *                     default: [120, 600, 3600, 86400]
  *     responses:
  *       200:
  *         description: Saved
  *       400:
- *         description: openToPlayers is not a boolean
+ *         description: A value is not valid
  */
 router.put(
   '/admin/settings',
@@ -842,6 +868,22 @@ router.put(
       return res
         .status(400)
         .json({ success: false, error: `modes must be a non-empty list of ${MODES.join(', ')}` });
+    }
+    const acceptInput = req.body?.acceptSeconds;
+    if (acceptInput !== undefined && !isAcceptSeconds(acceptInput)) {
+      return res
+        .status(400)
+        .json({ success: false, error: 'acceptSeconds must be a whole number from 5 to 300' });
+    }
+    const cooldownInput = req.body?.declineCooldown;
+    const cooldown =
+      cooldownInput === undefined ? undefined : validateDeclineCooldown(cooldownInput);
+    if (cooldown === null) {
+      return res.status(400).json({
+        success: false,
+        error:
+          'declineCooldown needs enabled (boolean) and steps: 1 to 10 whole numbers of seconds, each 1-604800',
+      });
     }
     const poolsInput = req.body?.modePools;
     if (poolsInput !== undefined) {
@@ -903,12 +945,15 @@ router.put(
       board === undefined &&
       window === undefined &&
       reservedInput === undefined &&
+      acceptInput === undefined &&
+      cooldown === undefined &&
       modesInput === undefined &&
       poolsInput === undefined
     ) {
       return res.status(400).json({
         success: false,
-        error: 'Send openToPlayers, leaderboardPublic, searchWindow and/or reservedServers',
+        error:
+          'Send openToPlayers, leaderboardPublic, modes, modePools, searchWindow, reservedServers, acceptSeconds and/or declineCooldown',
       });
     }
     if (reservedInput !== undefined)
@@ -916,12 +961,18 @@ router.put(
         MM_RESERVED_SERVERS,
         reservedInput ? String(reservedInput) : null
       );
+    if (acceptInput !== undefined)
+      await db.setAppSettingAsync(MM_ACCEPT_SECONDS, String(acceptInput));
+    if (cooldown !== undefined)
+      await db.setAppSettingAsync(MM_DECLINE_COOLDOWN, JSON.stringify(cooldown));
     if (window !== undefined) await db.setAppSettingAsync(MM_SEARCH_WINDOW, JSON.stringify(window));
     if (open !== undefined) await db.setAppSettingAsync(MM_OPEN_TO_PLAYERS, open ? null : '0');
     if (board !== undefined) await db.setAppSettingAsync(MM_LEADERBOARD_PUBLIC, board ? '1' : null);
     log.info(`[AUDIT] Matchmaking settings changed by ${requestActorId(req) ?? 'unknown'}`, {
       openToPlayers: open,
       leaderboardPublic: board,
+      acceptSeconds: acceptInput,
+      declineCooldown: cooldown,
     });
     return res.json({
       success: true,
@@ -929,6 +980,8 @@ router.put(
       leaderboardPublic: (await db.getAppSettingAsync(MM_LEADERBOARD_PUBLIC)) === '1',
       searchWindow: searchWindowView(await db.getAppSettingAsync(MM_SEARCH_WINDOW)),
       reservedServers: parseReservedServers(await db.getAppSettingAsync(MM_RESERVED_SERVERS)),
+      acceptSeconds: await matchmakingService.acceptSeconds(),
+      declineCooldown: parseDeclineCooldown(await db.getAppSettingAsync(MM_DECLINE_COOLDOWN)),
       modes: await matchmakingService.enabledModes(),
       modePools: parseModePools(await db.getAppSettingAsync(MM_MODE_POOLS)),
     });

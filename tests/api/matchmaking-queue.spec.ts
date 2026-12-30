@@ -17,11 +17,14 @@ import {
   fewSearching,
   inviteCode,
   freeForTournament,
+  parseAcceptSeconds,
+  parseDeclineCooldown,
   parseReservedServers,
   partyRating,
   pickCaptain,
   parseSearchWindow,
   searchWindow,
+  validateDeclineCooldown,
   validateSearchWindow,
   splitTeams,
   trustScore,
@@ -59,7 +62,24 @@ function party(id: string, size: number, queuedAt: number): QueuedParty {
 
 test.describe('matchmaking rules (pure)', () => {
   test('cooldown ladder: 2 min, 10 min, 1 h, then 24 h', TAGS, () => {
-    expect([0, 1, 2, 3, 4, 9].map(cooldownSeconds)).toEqual([120, 600, 3600, 86400, 86400, 86400]);
+    expect([0, 1, 2, 3, 4, 9].map((n) => cooldownSeconds(n))).toEqual([
+      120, 600, 3600, 86400, 86400, 86400,
+    ]);
+  });
+
+  test('decline cooldown and accept time: the stored setting, else the default', TAGS, () => {
+    const own = { enabled: true, steps: [30, 60] };
+    expect([0, 1, 5].map((n) => cooldownSeconds(n, own))).toEqual([30, 60, 60]);
+    expect(cooldownSeconds(3, { ...own, enabled: false })).toBe(0);
+    expect(parseDeclineCooldown(JSON.stringify(own))).toEqual(own);
+    for (const bad of [null, 'not json', '{"enabled":true}', '{"enabled":true,"steps":[]}'])
+      expect(parseDeclineCooldown(bad)).toEqual({ enabled: true, steps: [120, 600, 3600, 86400] });
+    for (const steps of [[0], [1.5], ['60'], [604801], Array(11).fill(60)])
+      expect(validateDeclineCooldown({ enabled: true, steps })).toBeNull();
+    expect(validateDeclineCooldown({ enabled: 'yes', steps: [60] })).toBeNull();
+    expect([null, '', '45', '4', '301', '20.5'].map(parseAcceptSeconds)).toEqual([
+      20, 20, 45, 20, 20, 20,
+    ]);
   });
 
   test('a group fills exactly 10, oldest first, never splitting a party', TAGS, () => {
@@ -373,15 +393,18 @@ test.describe('matchmaking rules (pure)', () => {
     expect(rematchOutcome([...v(1, true, false), ...v(2, true, true)], false)).toBe('declined');
   });
 
-  test('rematch: when the 30 s run out the votes cast decide; none is a no', TAGS, () => {
-    expect(teamRematchAnswer([true, true, false, null, null], true)).toBe('yes');
-    expect(teamRematchAnswer([true, false, null, null, null], true)).toBe('no');
-    expect(teamRematchAnswer([true, null], true)).toBe('yes');
+  test('rematch: when the 30 s run out, not answering is a no', TAGS, () => {
+    // 2 yes, 1 no and 2 silent of 5 is not most of the team.
+    expect(teamRematchAnswer([true, true, false, null, null], true)).toBe('no');
+    expect(teamRematchAnswer([true, null, null, null, null], true)).toBe('no');
+    expect(teamRematchAnswer([true, true, true, false, null], true)).toBe('yes');
+    expect(teamRematchAnswer([true, null], true)).toBe('no');
     expect(teamRematchAnswer([null, null], true)).toBe('no');
     const v = (team: number, ...votes: Array<boolean | null>) =>
       votes.map((vote) => ({ team, vote }));
     expect(rematchOutcome([...v(1, true), ...v(2, null)], true)).toBe('declined');
-    expect(rematchOutcome([...v(1, true, true), ...v(2, true, null)], true)).toBe('ready');
+    expect(rematchOutcome([...v(1, true, true), ...v(2, true, null)], true)).toBe('declined');
+    expect(rematchOutcome([...v(1, true, true), ...v(2, true, true)], true)).toBe('ready');
   });
 
   test('servers kept free for matchmaking: only while players wait', TAGS, () => {
@@ -415,6 +438,7 @@ interface Me {
   queue: { mode: string; queuedAt: number; status: string } | null;
   lobby: {
     id: string;
+    mode: string;
     status: string;
     accepted: number;
     total: number;
@@ -910,6 +934,58 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
 
     for (const p of players) await p.ctx.delete('/api/matchmaking/queue', { data: {} });
   });
+
+  test('admins set the accept time and the cooldown for a declined match', TAGS, async () => {
+    const save = (data: unknown) => admin.put('/api/matchmaking/admin/settings', { data });
+    const defaults = {
+      acceptSeconds: 20,
+      declineCooldown: { enabled: true, steps: [120, 600, 3600, 86400] },
+    };
+    expect(await (await admin.get('/api/matchmaking/status')).json()).toMatchObject(defaults);
+    for (const bad of [
+      { acceptSeconds: 4 },
+      { acceptSeconds: '30' },
+      { declineCooldown: false },
+      { declineCooldown: { enabled: true, steps: [] } },
+    ])
+      expect((await save(bad)).status()).toBe(400);
+    expect(await (await admin.get('/api/matchmaking/status')).json()).toMatchObject(defaults);
+
+    /** Two players are matched and the first declines: the lobby and the decliner's state after. */
+    const declined = async () => {
+      const [a, b] = await Promise.all([player(), player()]);
+      contexts.push(a.ctx, b.ctx);
+      for (const p of [a, b])
+        expect((await p.ctx.post('/api/matchmaking/queue', { data: { mode: '1v1' } })).ok()).toBe(
+          true
+        );
+      const lobby = (await lobbyOf(a.ctx)) as NonNullable<Me['lobby']> & { acceptDeadline: number };
+      const left = lobby.acceptDeadline - Date.now() / 1000;
+      expect(
+        (await a.ctx.post(`/api/matchmaking/lobbies/${lobby.id}/decline`, { data: {} })).ok()
+      ).toBe(true);
+      await b.ctx.delete('/api/matchmaking/queue', { data: {} });
+      return { left, me: await me(a.ctx) };
+    };
+    try {
+      const own = { acceptSeconds: 60, declineCooldown: { enabled: true, steps: [30] } };
+      const saved = await save({ ...own, modes: ['5v5', '2v2', '1v1'] });
+      expect(saved.ok(), await saved.text()).toBe(true);
+      expect(await saved.json()).toMatchObject(own);
+      const short = await declined();
+      expect(short.left).toBeGreaterThan(50);
+      expect(short.me).toMatchObject({ acceptSeconds: 60 });
+      const wait = short.me.cooldownUntil! - Date.now() / 1000;
+      expect(wait).toBeGreaterThan(20);
+      expect(wait).toBeLessThanOrEqual(31);
+
+      expect((await save({ declineCooldown: { enabled: false, steps: [30] } })).ok()).toBe(true);
+      expect((await declined()).me.cooldownUntil).toBeNull();
+    } finally {
+      expect((await save(defaults)).ok()).toBe(true);
+    }
+  });
+
   test("live: a player's socket hears mm:changed for their own changes only", TAGS, async () => {
     const a = await player();
     const b = await player();
@@ -1214,7 +1290,7 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     ((await me(ctx)) as Me & { rematch: RematchMe | null }).rematch;
 
   test(
-    '5v5 rematch: one yes asks the other team, majorities agree, the new match vetoes its map',
+    '5v5 rematch: majorities agree, who did not say yes accepts first, the new match vetoes its map',
     TAGS,
     async () => {
       await admin.put('/api/matchmaking/admin/settings', {
@@ -1237,10 +1313,21 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
       await vote(team2[0], lobbyId, true);
       await vote(team2[1], lobbyId, false);
       expect(await vote(team2[2], lobbyId, true)).toEqual({ status: 'voting' });
-      // A third yes on team 2: both teams agree, the rematch starts at once.
+      // A third yes on team 2: both teams agree. Only a yes counts as accepted.
       const ready = await vote(team2[3], lobbyId, true);
       expect(ready.status).toBe('ready');
       expect(ready.lobbyId).toBeTruthy();
+      const waiting = { id: ready.lobbyId, mode: '5v5', status: 'accepting', accepted: 6 };
+      expect((await me(team1[0])).lobby).toMatchObject({ ...waiting, youAccepted: true });
+      for (const ctx of [team1[3], team1[4], team2[1], team2[4]])
+        expect((await me(ctx)).lobby).toMatchObject({ ...waiting, youAccepted: false });
+      // The outvoted and the silent accept like any found match; then it starts.
+      for (const ctx of [team1[3], team1[4], team2[1], team2[4]]) {
+        const res = await ctx.post(`/api/matchmaking/lobbies/${ready.lobbyId}/accept`, {
+          data: {},
+        });
+        expect(res.ok(), await res.text()).toBe(true);
+      }
       expect((await me(team2[4])).lobby).toMatchObject({ id: ready.lobbyId, status: 'ready' });
 
       // Same teams, and 5v5 goes through the Bo1 veto vote instead of a random map.
@@ -1272,29 +1359,45 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     expect((await me(team1[0])).lobby).toBeNull();
   });
 
-  test('2v2 rematch: when the 30 s run out the votes cast decide', TAGS, async () => {
+  test('2v2 rematch: 1 of 2 is not a majority when the 30 s run out', TAGS, async () => {
     test.setTimeout(120_000);
     await admin.put('/api/matchmaking/admin/settings', { data: { modes: ['5v5', '2v2', '1v1'] } });
     const { lobbyId, team1, team2 } = await finishedMatch('2v2');
     await vote(team1[0], lobbyId, true);
     await vote(team1[1], lobbyId, true);
-    // Team 2: one yes, the other never answers. 1 of 2 is no majority yet ...
+    // Team 2: one yes, the other never answers.
     expect(await vote(team2[0], lobbyId, true)).toEqual({ status: 'voting' });
-    // ... but when the time is up the votes cast decide: 1 yes, 0 no.
     await expect
-      .poll(async () => (await me(team2[1])).lobby?.status ?? 'none', {
+      .poll(async () => (await rematchOf(team2[1]))?.declined ?? null, {
         timeout: 45_000,
         intervals: [2_000],
       })
-      .toBe('ready');
-    const next = (await me(team2[1])).lobby as NonNullable<Me['lobby']> & { matchSlug: string };
-    expect(await rematchOf(team1[0])).toMatchObject({ lobbyId: next.id });
-    await admin.post('/api/test/series-result', {
-      data: {
-        slug: next.matchSlug,
-        result: { winner: 'team1', team1Score: 1, team2Score: 0, games: [] },
-      },
+      .toBe(true);
+    expect((await me(team2[1])).lobby).toBeNull();
+  });
+
+  test('5v5 rematch: an outvoted player can still say no, without a cooldown', TAGS, async () => {
+    await admin.put('/api/matchmaking/admin/settings', { data: { modes: ['5v5', '2v2', '1v1'] } });
+    const { lobbyId, team1, team2 } = await finishedMatch('5v5');
+    // Team 1's last player searches again and never answers the rematch.
+    expect((await team1[4].post('/api/matchmaking/queue', { data: { mode: '5v5' } })).ok()).toBe(
+      true
+    );
+    await vote(team2[4], lobbyId, false);
+    for (const ctx of [...team1.slice(0, 3), ...team2.slice(0, 2)]) await vote(ctx, lobbyId, true);
+    const ready = await vote(team2[2], lobbyId, true);
+    expect(ready.status).toBe('ready');
+    expect(await me(team1[4])).toMatchObject({ queue: { status: 'found' } });
+
+    const res = await team2[4].post(`/api/matchmaking/lobbies/${ready.lobbyId}/decline`, {
+      data: {},
     });
+    expect(res.ok(), await res.text()).toBe(true);
+    expect(await me(team2[4])).toMatchObject({ lobby: null, cooldownUntil: null });
+    // The rematch is off for everyone; who was searching goes on searching.
+    expect(await rematchOf(team1[0])).toMatchObject({ declined: true, lobbyId: null });
+    expect(await me(team1[4])).toMatchObject({ lobby: null, queue: { status: 'searching' } });
+    await team1[4].delete('/api/matchmaking/queue', { data: {} });
   });
 
   test('1v1 rematch: nobody answers in time, so no rematch', TAGS, async () => {
@@ -1311,6 +1414,72 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     expect((await me(team2[0])).lobby).toBeNull();
     // Too late to answer now.
     expect(await vote(team2[0], lobbyId, true)).toEqual({ status: 'declined' });
+  });
+
+  test('nobody searches while in a match, alone or in a party', TAGS, async () => {
+    await admin.put('/api/matchmaking/admin/settings', { data: { modes: ['5v5', '2v2', '1v1'] } });
+    const [a, b, friend] = await Promise.all([player(), player(), player()]);
+    contexts.push(a.ctx, b.ctx, friend.ctx);
+    const search = (ctx: APIRequestContext, mode: string) =>
+      ctx.post('/api/matchmaking/queue', { data: { mode } });
+    for (const p of [a, b]) expect((await search(p.ctx, '1v1')).ok()).toBe(true);
+    const { id } = await lobbyOf(a.ctx);
+    for (const p of [a, b])
+      expect((await p.ctx.post(`/api/matchmaking/lobbies/${id}/accept`, { data: {} })).ok()).toBe(
+        true
+      );
+
+    const alone = await search(a.ctx, '1v1');
+    expect(alone.status()).toBe(409);
+    expect(await alone.json()).toMatchObject({ code: 'in_match' });
+    const created = await friend.ctx.post('/api/matchmaking/party', { data: { mode: '2v2' } });
+    const code = ((await created.json()) as Me).party!.inviteCode;
+    expect((await a.ctx.post('/api/matchmaking/party/join', { data: { code } })).ok()).toBe(true);
+    const party = await search(friend.ctx, '2v2');
+    expect(party.status()).toBe(409);
+    expect(await party.json()).toMatchObject({
+      code: 'in_match',
+      error: expect.stringContaining(`mm-${a.id.slice(-4)}`),
+    });
+
+    // The match over, they can search again.
+    const room = (await (await a.ctx.get(`/api/matchmaking/lobbies/${id}`)).json()).lobby as {
+      matchSlug: string;
+    };
+    await admin.post('/api/test/series-result', {
+      data: {
+        slug: room.matchSlug,
+        result: { winner: 'team1', team1Score: 1, team2Score: 0, games: [] },
+      },
+    });
+    const again = await search(friend.ctx, '2v2');
+    expect(again.ok(), await again.text()).toBe(true);
+    await friend.ctx.delete('/api/matchmaking/queue', { data: {} });
+  });
+
+  test('a player in a rematch is not matched again by a party still searching', TAGS, async () => {
+    await admin.put('/api/matchmaking/admin/settings', { data: { modes: ['5v5', '2v2', '1v1'] } });
+    const { lobbyId, team1, team2 } = await finishedMatch('1v1');
+    const [friend, c, d] = await Promise.all([player(), player(), player()]);
+    contexts.push(friend.ctx, c.ctx, d.ctx);
+    // Team 1 joins a friend's party, which searches; then the rematch starts.
+    const created = await friend.ctx.post('/api/matchmaking/party', { data: { mode: '2v2' } });
+    const code = ((await created.json()) as Me).party!.inviteCode;
+    expect((await team1[0].post('/api/matchmaking/party/join', { data: { code } })).ok()).toBe(
+      true
+    );
+    const search = (ctx: APIRequestContext) =>
+      ctx.post('/api/matchmaking/queue', { data: { mode: '2v2' } });
+    expect((await search(friend.ctx)).ok()).toBe(true);
+    await vote(team1[0], lobbyId, true);
+    const ready = await vote(team2[0], lobbyId, true);
+    expect(ready.status).toBe('ready');
+    // Two more would fill the 2v2, but not with someone who is playing.
+    for (const p of [c, d]) expect((await search(p.ctx)).ok()).toBe(true);
+    await new Promise((r) => setTimeout(r, 5_000));
+    expect(await me(friend.ctx)).toMatchObject({ lobby: null, queue: { status: 'searching' } });
+    expect((await me(team1[0])).lobby).toMatchObject({ id: ready.lobbyId, status: 'ready' });
+    for (const p of [friend, c, d]) await p.ctx.delete('/api/matchmaking/queue', { data: {} });
   });
 
   test('a deleted match closes its room, so nobody is sent back to it', TAGS, async () => {

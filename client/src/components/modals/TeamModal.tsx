@@ -36,6 +36,7 @@ import { isInvalidDiscordIdInput, normalizeDiscordId } from '../../utils/discord
 import type { Team, Player } from '../../types';
 import { useTranslation } from 'react-i18next';
 import { useGameAccounts } from '../../hooks/useGameAccounts';
+import { MAX_SKILL_RATING } from '../../constants/rating';
 
 interface TeamModalProps {
   open: boolean;
@@ -877,7 +878,11 @@ export default function TeamModal({ open, team, onClose, onSave }: TeamModalProp
                   helperText={t('teamModal.eloHelper')}
                   sx={{ flex: 1, maxWidth: 150 }}
                   slotProps={{
-                    htmlInput: { min: 0, max: 10000, 'data-testid': 'team-player-elo-input' },
+                    htmlInput: {
+                      min: 0,
+                      max: MAX_SKILL_RATING,
+                      'data-testid': 'team-player-elo-input',
+                    },
                   }}
                 />
                 <TextField

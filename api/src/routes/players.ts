@@ -18,6 +18,7 @@ import {
 } from '../services/playerService';
 import { abbreviateId, isValidDiscordId, parseDiscordIdEdit } from '../utils/discordId';
 import { getRatingHistory } from '../services/ratingService';
+import { MAX_DISPLAY_ELO } from '../utils/ratingMath';
 import { steamService } from '../services/steamService';
 import { requireAuth, requireIntegratorAuth, requestActorId } from '../middleware/auth';
 import { bulkRemovesEveryAdmin, removesLastAdmin } from '../utils/adminRules';
@@ -2222,8 +2223,8 @@ router.post('/', async (req: Request, res: Response) => {
  *       login on its side: it is then linked like a Discord sign-in here),
  *       `oidcSubject` (the `sub` of
  *       their login on the site's OpenID Connect server) and `rating` (a
- *       starting rating on this site's scale, 100–5000; new players start at
- *       1500). Shuffle teams are balanced on it. A rating only applies while
+ *       starting rating on this site's scale, 100–50000: a CS2 Premier
+ *       rating fits; new players start at 1500). Shuffle teams are balanced on it. A rating only applies while
  *       the player has no rated matches here; after that their results rule
  *       (`ratingsKept` lists them).
  *
@@ -2522,10 +2523,10 @@ async function importPlayers(req: Request, res: Response) {
     }
     if (p.rating !== undefined) {
       const rating = Number(p.rating);
-      if (!Number.isFinite(rating) || rating < 100 || rating > 5000) {
+      if (!Number.isFinite(rating) || rating < 100 || rating > MAX_DISPLAY_ELO) {
         return res.status(400).json({
           success: false,
-          error: 'rating must be a number from 100 to 5000 (this site starts players at 1500)',
+          error: `rating must be a number from 100 to ${MAX_DISPLAY_ELO} (this site starts players at 1500)`,
         });
       }
       seeds.push({ id: steamId, rating: Math.round(rating) });

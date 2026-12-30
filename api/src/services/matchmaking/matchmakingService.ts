@@ -36,12 +36,13 @@ import {
   abandonCooldownSeconds,
   isAbandon,
   everyoneGone,
-  ACCEPT_SECONDS,
   cooldownSeconds,
   findGroup,
   inviteCode,
   isMode,
   MODES,
+  parseAcceptSeconds,
+  parseDeclineCooldown,
   parseEnabledModes,
   parseModePools,
   OFFENCE_WINDOW_SECONDS,
@@ -167,6 +168,7 @@ export interface MatchmakingMe {
   matchCounts: Record<string, number>;
   lobby: {
     id: string;
+    mode: string;
     status: string;
     acceptDeadline: number;
     /** Set once the lobby's match exists. */
@@ -182,6 +184,8 @@ export interface MatchmakingMe {
   rating: { elo: number; games: number; wins: number } | null;
   /** The modes players can search on this site. */
   modes: string[];
+  /** Seconds players have to accept a found match. */
+  acceptSeconds: number;
   /**
    * A rematch someone asked for after the caller's last match (`room` = that match's room),
    * while it is answered and 15 s after; null when there is none.
@@ -243,6 +247,12 @@ export const MM_MODE_POOLS = 'mm_mode_pools';
 
 /** Setting: servers tournament matches leave free while matchmaking has players waiting. */
 export const MM_RESERVED_SERVERS = 'mm_reserved_servers';
+
+/** Setting: seconds to accept a found match (`rules.parseAcceptSeconds`). */
+export const MM_ACCEPT_SECONDS = 'mm_accept_seconds';
+
+/** Setting: the cooldown for a decline or no-show (JSON, `rules.parseDeclineCooldown`). */
+export const MM_DECLINE_COOLDOWN = 'mm_decline_cooldown';
 
 /** A first matchmaking game starts this uncertain at least, so it settles fast. */
 const SEED_SIGMA = 6.5;
@@ -579,6 +589,24 @@ export class MatchmakingService {
     return rows;
   }
 
+  /**
+   * Who of `ids` is in a match that is found, in its veto or being played (`except`: not this
+   * lobby). A lobby whose match was deleted holds nobody.
+   */
+  private async inMatch(ids: string[], except = ''): Promise<string[]> {
+    if (ids.length === 0) return [];
+    const rows = await db.queryAsync<{ player_id: string }>(
+      `SELECT DISTINCT lp.player_id FROM mm_lobby_players lp
+         JOIN mm_lobbies l ON l.id = lp.lobby_id
+         LEFT JOIN matches m ON m.slug = l.match_slug
+        WHERE lp.player_id = ANY(?::text[]) AND l.id <> ?
+          AND (l.status = 'accepting'
+               OR (l.status = 'ready' AND m.status NOT IN ('completed', 'cancelled')))`,
+      [ids, except]
+    );
+    return rows.map((r) => r.player_id);
+  }
+
   private async notReady(ids: string[], game: string): Promise<MatchmakingMe['notReady']> {
     const missing = await missingForGame(ids, game);
     if (missing.size === 0) return [];
@@ -731,6 +759,18 @@ export class MatchmakingService {
             : `In an active tournament, so the party can't queue right now: ${busy.map((b) => b.name).join(', ')}`
         );
       }
+      // One match at a time: also while its map is being vetoed.
+      const playing = await this.inMatch(members);
+      if (playing.length > 0) {
+        const names = (await this.people(playing)).map((p) => p.name).join(', ');
+        throw new MatchmakingError(
+          409,
+          'in_match',
+          playing.length === 1 && playing[0] === playerId
+            ? 'You are already in a match. Finish it before you search again'
+            : `Already in a match, so the party can't search right now: ${names}`
+        );
+      }
       // Everyone must be set up for the game: it on their profile, and its account linked.
       const game = await this.partyGame(party.id);
       let missing = await missingForGame(members, game);
@@ -802,6 +842,11 @@ export class MatchmakingService {
     return parseEnabledModes(await db.getAppSettingAsync(MM_MODES));
   }
 
+  /** Seconds players have to accept a found match. */
+  async acceptSeconds(): Promise<number> {
+    return parseAcceptSeconds(await db.getAppSettingAsync(MM_ACCEPT_SECONDS));
+  }
+
   // --- the loop --------------------------------------------------------
 
   /** One pass: end lobbies whose accept time ran out, then form new ones. */
@@ -839,6 +884,8 @@ export class MatchmakingService {
     const window = parseSearchWindow(await db.getAppSettingAsync(MM_SEARCH_WINDOW));
     for (const e of entries) {
       const players = await this.members(e.party_id);
+      // Never put anyone in a second match, however they got into the first.
+      if ((await this.inMatch(players)).length > 0) continue;
       const ratings = await this.ratingsFor(players, mode);
       const mus = players.map((p) => ratings.get(p)!.mu);
       const queuedAt = Number(e.queued_at);
@@ -876,7 +923,7 @@ export class MatchmakingService {
     const now = this.clock();
     await db.runAsync(
       "INSERT INTO mm_lobbies (id, mode, status, accept_deadline, created_at, bot_fill) VALUES (?, ?, 'accepting', ?, ?, ?)",
-      [lobbyId, mode, now + ACCEPT_SECONDS, now, botFill]
+      [lobbyId, mode, now + (await this.acceptSeconds()), now, botFill]
     );
     for (const [index, team] of teams.entries()) {
       for (const party of team) {
@@ -969,6 +1016,7 @@ export class MatchmakingService {
         'UPDATE mm_lobby_players SET declined_at = ? WHERE lobby_id = ? AND player_id = ?',
         [now, lobbyId, playerId]
       );
+      if (await this.endRematch(lobbyId, 'declined')) return;
       const party = players.find((p) => p.player_id === playerId)!.party_id;
       await this.penalize(playerId, 'decline', lobbyId);
       // The decliner's party leaves the queue; every other party goes back
@@ -1100,7 +1148,8 @@ export class MatchmakingService {
    * their whole party (one click for a 5-stack) and cannot be changed. The first yes (within
    * REMATCH_SECONDS of the end) asks the other team, who get REMATCH_ANSWER_SECONDS to answer.
    * Each team decides by majority (rules.teamRematchAnswer); both yes = the same teams get a new
-   * match straight away (5v5 vetoes its map, 2v2 and 1v1 draw one). Either no = declined.
+   * match (5v5 vetoes its map, 2v2 and 1v1 draw one), at once or, when some did not say yes, as
+   * soon as they accept it. Either no = declined.
    */
   voteRematch(
     playerId: string,
@@ -1115,7 +1164,7 @@ export class MatchmakingService {
       const now = this.clock();
       const offerAt = row.rematch_offer_at == null ? null : Number(row.rematch_offer_at);
       if (offerAt !== null && now >= offerAt + REMATCH_ANSWER_SECONDS) {
-        // Time is up (the loop settles it within 2 s): the votes cast decide.
+        // Time is up (the loop settles it within 2 s).
         return this.settleRematch(lobbyId);
       }
       if (offerAt === null) {
@@ -1148,8 +1197,10 @@ export class MatchmakingService {
   }
 
   /**
-   * Decide a lobby's rematch from the votes so far: start the new match when both teams said
-   * yes, end it when either said no (or time ran out without both yes). Inside `locked`.
+   * Decide a lobby's rematch from the votes so far: open the new lobby when both teams said
+   * yes, end it when either said no (or time ran out without both yes). Only a yes counts as
+   * accepted: whoever was outvoted or did not answer gets the accept step like any found match,
+   * and the match is made once they all accept. Inside `locked`.
    */
   private async settleRematch(
     lobbyId: string
@@ -1187,41 +1238,39 @@ export class MatchmakingService {
     if (outcome === 'voting') return { status: 'voting' };
 
     // Both teams said yes. Nobody may be in another game or lobby by now.
-    const busy = await db.queryOneAsync<{ n: number | string }>(
-      `SELECT COUNT(*) AS n FROM mm_lobby_players lp
-         JOIN mm_lobbies l ON l.id = lp.lobby_id
-         LEFT JOIN matches m ON m.slug = l.match_slug
-        WHERE lp.player_id IN (${all.map(() => '?').join(', ')}) AND l.id <> ?
-          AND (l.status = 'accepting'
-               OR (l.status = 'ready' AND (m.status IS NULL OR m.status NOT IN ('completed', 'cancelled'))))`,
-      [...all, lobbyId]
-    );
-    if (Number(busy?.n ?? 0) > 0) {
+    if ((await this.inMatch(all, lobbyId)).length > 0) {
       await decline();
       throw new MatchmakingError(409, 'rematch_busy', 'Someone is already in another match');
     }
-    // A party that started searching again stops: they are playing the rematch.
-    const parties = [...new Set(players.map((p) => p.party_id))];
-    await db.runAsync(
-      `DELETE FROM mm_queue_entries WHERE party_id IN (${parties.map(() => '?').join(', ')})`,
-      parties
-    );
     const next = randomUUID();
+    const deadline = now + (await this.acceptSeconds());
     await db.runAsync(
       "INSERT INTO mm_lobbies (id, mode, status, accept_deadline, created_at, bot_fill) VALUES (?, ?, 'accepting', ?, ?, ?)",
-      [next, lobby.mode, now, now, lobby.bot_fill === true]
+      [next, lobby.mode, deadline, now, lobby.bot_fill === true]
     );
     for (const p of players) {
       await db.runAsync(
         'INSERT INTO mm_lobby_players (lobby_id, player_id, party_id, team, accepted_at) VALUES (?, ?, ?, ?, ?)',
-        [next, p.player_id, p.party_id, p.team, now]
+        [next, p.player_id, p.party_id, p.team, p.rematch_at ? now : null]
       );
+    }
+    // A party that started searching again stops while the rematch is on.
+    const parties = [...new Set(players.map((p) => p.party_id))];
+    await db.runAsync(
+      `UPDATE mm_queue_entries SET status = 'found', lobby_id = ? WHERE party_id IN (${parties.map(() => '?').join(', ')})`,
+      [next, ...parties]
+    );
+    if (players.some((p) => !p.rematch_at)) {
+      await db.runAsync('UPDATE mm_lobbies SET rematch_lobby_id = ? WHERE id = ?', [next, lobbyId]);
+      this.touch(...all);
+      log.info(`[MATCHMAKING] lobby ${lobbyId}: rematch agreed, lobby ${next} waits for accepts`);
+      return { status: 'ready', lobbyId: next };
     }
     const nextLobby: LobbyRow = {
       id: next,
       mode: lobby.mode,
       status: 'accepting',
-      accept_deadline: now,
+      accept_deadline: deadline,
       cancel_reason: null,
       bot_fill: lobby.bot_fill === true,
     };
@@ -1232,21 +1281,34 @@ export class MatchmakingService {
       );
     } catch (error) {
       log.error(`[MATCHMAKING] rematch of ${lobbyId}: could not create the match`, error as Error);
-      await db.runAsync(
-        "UPDATE mm_lobbies SET status = 'cancelled', cancel_reason = 'match_failed' WHERE id = ?",
-        [next]
-      );
+      await this.cancel(next, 'match_failed');
       await decline();
       throw new MatchmakingError(409, 'rematch_failed', 'The rematch could not be created');
     }
     await db.runAsync("UPDATE mm_lobbies SET status = 'ready' WHERE id = ?", [next]);
+    await db.runAsync('DELETE FROM mm_queue_entries WHERE lobby_id = ?', [next]);
     await db.runAsync('UPDATE mm_lobbies SET rematch_lobby_id = ? WHERE id = ?', [next, lobbyId]);
     this.touch(...all);
     log.info(`[MATCHMAKING] lobby ${lobbyId}: rematch agreed, lobby ${next}`);
     return { status: 'ready', lobbyId: next };
   }
 
-  /** Rematch offers whose answer time ran out: the votes cast decide. Inside `locked`. */
+  /**
+   * A rematch not everyone accepted is off: no cooldowns, they never asked for this match, and a
+   * party that was searching goes on searching. False when the lobby is not a rematch.
+   */
+  private async endRematch(lobbyId: string, reason: string): Promise<boolean> {
+    const from = await db.queryAsync<{ id: string }>(
+      `UPDATE mm_lobbies SET rematch_lobby_id = NULL, rematch_outcome = 'declined'
+        WHERE rematch_lobby_id = ? RETURNING id`,
+      [lobbyId]
+    );
+    if (from.length === 0) return false;
+    await this.cancel(lobbyId, reason);
+    return true;
+  }
+
+  /** Rematch offers whose answer time ran out: no answer counts as no. Inside `locked`. */
   private async settleExpiredRematches(): Promise<void> {
     const rows = await db.queryAsync<{ id: string }>(
       `SELECT id FROM mm_lobbies WHERE rematch_offer_at IS NOT NULL AND rematch_offer_at <= ?
@@ -1545,6 +1607,7 @@ export class MatchmakingService {
 
   /** Time ran out: who did not answer gets a no-show; parties that all accepted go back to the front. */
   private async resolveTimeout(lobby: LobbyRow): Promise<void> {
+    if (await this.endRematch(lobby.id, 'timeout')) return;
     const players = await db.queryAsync<LobbyPlayerRow>(
       'SELECT * FROM mm_lobby_players WHERE lobby_id = ?',
       [lobby.id]
@@ -1598,7 +1661,8 @@ export class MatchmakingService {
       'SELECT COUNT(*) AS n FROM mm_penalties WHERE player_id = ? AND created_at > ? AND cleared_by IS NULL',
       [playerId, now - OFFENCE_WINDOW_SECONDS]
     );
-    const until = now + cooldownSeconds(Number(row?.n ?? 0));
+    const cooldown = parseDeclineCooldown(await db.getAppSettingAsync(MM_DECLINE_COOLDOWN));
+    const until = now + cooldownSeconds(Number(row?.n ?? 0), cooldown);
     await db.runAsync(
       'INSERT INTO mm_penalties (player_id, kind, lobby_id, created_at, cooldown_until) VALUES (?, ?, ?, ?, ?)',
       [playerId, kind, lobbyId, now, until]
@@ -1640,6 +1704,7 @@ export class MatchmakingService {
       );
       lobby = {
         id: lobbyRow.id,
+        mode: lobbyRow.mode,
         status: lobbyRow.status,
         acceptDeadline: Number(lobbyRow.accept_deadline),
         matchSlug: (lobbyRow as LobbyRow & { match_slug?: string | null }).match_slug ?? null,
@@ -1691,6 +1756,7 @@ export class MatchmakingService {
       cooldownUntil: await this.cooldownUntil(playerId),
       rating: await this.ratingSummary(playerId, entry?.mode ?? party?.mode ?? '5v5'),
       modes: await this.enabledModes(),
+      acceptSeconds: await this.acceptSeconds(),
       rematch: await this.rematchFor(playerId),
       online: onlinePlayerCount(),
       waitSeconds: await this.waitEstimates(),

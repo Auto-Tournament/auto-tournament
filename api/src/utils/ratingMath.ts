@@ -15,7 +15,9 @@ export const DEFAULT_SIGMA = 8.333;
 // These only affect the stored/displayed "Skill Rating", not the underlying
 // OpenSkill mu/sigma values.
 export const MIN_DISPLAY_ELO = 0;
-export const MAX_DISPLAY_ELO = 5000;
+// Room above the highest CS2 Premier ratings (30,000 and up), so players can
+// start with theirs.
+export const MAX_DISPLAY_ELO = 50000;
 
 /**
  * Convert admin's "Skill Rating" input to OpenSkill rating
