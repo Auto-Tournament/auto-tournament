@@ -417,7 +417,43 @@
       "short": "Luôn bật. Người chơi tìm trận, xếp hàng và chấp nhận, rồi thi đấu trên máy chủ trống.",
       "saved": "Đã lưu",
       "saveFailed": "Không lưu được cài đặt đấu xếp trận",
-      "loadFailed": "Không tải được cài đặt đấu xếp trận"
+      "loadFailed": "Không tải được cài đặt đấu xếp trận",
+      "rulesHint": "Cho mọi trận đấu xếp trận, tính từ trận tiếp theo bắt đầu.",
+      "accept": {
+        "title": "Chấp nhận trận",
+        "hint": "Những gì diễn ra từ lúc tìm thấy trận đến lúc veto bản đồ.",
+        "time": "Thời gian để chấp nhận",
+        "timeHelp": "Người chơi có bao lâu để nhấn Chấp nhận, từ {{min}} đến {{max}} giây.",
+        "cooldown": "Thời gian chờ phạt khi bỏ lỡ hoặc từ chối trận",
+        "cooldownHelp": "Người chơi phải chờ trước khi tìm lại. Hãy tắt khi mọi người ngồi cùng một phòng.",
+        "step_ordinal_one": "Lần {{count}}",
+        "step_ordinal_two": "Lần {{count}}",
+        "step_ordinal_few": "Lần {{count}}",
+        "step_ordinal_other": "Lần {{count}}",
+        "stepLast_ordinal_one": "Lần {{count}} trở đi",
+        "stepLast_ordinal_two": "Lần {{count}} trở đi",
+        "stepLast_ordinal_few": "Lần {{count}} trở đi",
+        "stepLast_ordinal_other": "Lần {{count}} trở đi",
+        "stepWait": "{{step}}, thời gian chờ",
+        "stepUnit": "{{step}}, đơn vị",
+        "stepRemove": "Xóa {{step}}",
+        "stepAdd": "Thêm bậc",
+        "stepsHelp": "Tính trong 24 giờ. Rời trận đã bắt đầu có thời gian chờ phạt riêng.",
+        "minutes": "phút",
+        "hours": "giờ"
+      },
+      "rating": {
+        "title": "Điểm và bảng xếp hạng",
+        "hint": "Đấu xếp trận có điểm riêng, tách khỏi giải đấu.",
+        "scale": "Thang điểm",
+        "scaleHelp": "CS2 Premier: người chơi bắt đầu với điểm Premier của mình, phạm vi tìm kiếm và số điểm mỗi trận tính theo thang đó.",
+        "standard": "Tiêu chuẩn, tối đa 5.000",
+        "premier": "CS2 Premier",
+        "minGames": "Số trận để có hạng trên bảng xếp hạng",
+        "minGamesHelp": "Người chơi ít trận hơn được liệt kê bên dưới những người khác và không có hạng.",
+        "matches_one": "trận",
+        "matches_other": "trận"
+      }
     },
     "groups": {
       "platform": "Nền tảng"
@@ -1022,5 +1058,18 @@
       "offline": "Ngoại tuyến",
       "unknown": "Không rõ trạng thái"
     }
+  },
+  "matchRuleFields": {
+    "title": "Luật trận",
+    "halftime": "Nghỉ giữa trận",
+    "halftimeHelp": "Số giây nghỉ giữa hai hiệp. Mặc định là {{count}} nếu bạn không đổi.",
+    "seconds": "giây",
+    "teamDamage": "Lửa, dao và Zeus gây sát thương cho đồng đội",
+    "teamDamageHelp": "Tắt nếu bạn không đổi. Khi bật sẽ dùng thiết lập gốc của CS2, 40% sát thương.",
+    "more": "Thêm cài đặt máy chủ",
+    "moreHelp": "Mỗi dòng một cài đặt, gồm tên và giá trị. Dành cho những gì các tùy chọn trên chưa có.",
+    "blocked": "Không thể đổi {{name}} ở đây.",
+    "format": "Dòng {{line}} cần có tên và giá trị.",
+    "othersFine": "Các dòng khác đều ổn."
   }
 }

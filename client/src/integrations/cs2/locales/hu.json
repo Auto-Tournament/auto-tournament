@@ -2401,6 +2401,14 @@
       "auto": "Mindkettő (játékosonként ajánlott)",
       "lan": "Csak LAN",
       "public": "Csak internet"
+    },
+    "ownRules": {
+      "title": "Meccsszabályok",
+      "help": "A verseny minden meccsére, amely még nem indult el.",
+      "use": "Használat",
+      "same": "Ugyanaz, mint a matchmakingnél",
+      "own": "Saját szabályok ehhez a versenyhez",
+      "invalid": "Ellenőrizd a meccsszabályokat: egy félidő vagy egy szerverbeállítás érvénytelen."
     }
   },
   "library": {

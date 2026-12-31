@@ -743,7 +743,6 @@
       "leaveQueue": "Kilépés a sorból",
       "level": "A szinted",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Értékelés",
       "recent": "Legutóbbiak",
       "noRecent": "Még nincsenek meccsek.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Matchmaking-ranglista →",
       "title": "Ranglista",
-      "subtitle_one": "Játékosok legalább {{count}} meccsel az elmúlt 30 napban.",
-      "subtitle_other": "Játékosok legalább {{count}} meccsel az elmúlt 30 napban.",
       "empty_one": "Még senki. Játssz {{count}} meccset 30 nap alatt, hogy itt megjelenj.",
       "empty_other": "Még senki. Játssz {{count}} meccset 30 nap alatt, hogy itt megjelenj.",
-      "level": "Szint",
       "games": "Meccsek",
-      "winRate": "Győzelmek"
+      "winRate": "Győzelmek",
+      "heading": "Matchmaking-ranglista",
+      "window": "{{mode}}, az elmúlt 30 nap",
+      "place": "Helyezés",
+      "unplaced": "Még nincs helyezés",
+      "unplacedHint_one": "Játssz {{count}} meccset, hogy helyezést kapj.",
+      "unplacedHint_other": "Játssz {{count}} meccset, hogy helyezést kapj.",
+      "ofNeeded": "{{count}} / {{needed}}"
     },
     "admin": {
       "title": "Sor (adminok)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "A pálya kiválasztása…",
       "picked": "Pálya: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Zajlik a pályaveto",
+        "server": "Indul a szervered",
+        "join": "Kész a szervered",
+        "live": "A meccsed élőben megy"
+      },
+      "turn": {
+        "ban": {
+          "own": "Most a csapatod bannol",
+          "other": "Most a másik csapat bannol"
+        },
+        "pick": {
+          "own": "Most a csapatod pickel",
+          "other": "Most a másik csapat pickel"
+        },
+        "side_pick": {
+          "own": "Most a csapatod választ oldalt",
+          "other": "Most a másik csapat választ oldalt"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "A pálya: {{map}}",
+      "score": "{{own}}:{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Új meccset akkor kereshetsz, ha ez véget ért.",
+      "goToVote": "Ugrás a vetóhoz"
+    },
+    "rating": {
+      "title": "Matchmaking-értékelés",
+      "playHint": "Minden itt talált meccsel változik.",
+      "profileHint": "A Játék oldalon talált meccsekkel változik",
+      "noMatches": "Még nincsenek meccsek",
+      "record": "{{won}} győzelem, {{lost}} vereség",
+      "none": "Még nincs értékelés",
+      "noneHint": "Játssz egy {{mode}} meccset, és kapsz egyet"
     }
   },
   "chat": {

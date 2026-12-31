@@ -5,6 +5,7 @@
  */
 import { randomInt } from 'crypto';
 import type { Untrusted } from '../../utils/untrusted';
+import { pointsPerMu, type RatingScale } from './ratingScale';
 
 export type MatchmakingMode = '5v5' | '2v2' | '1v1';
 
@@ -308,10 +309,10 @@ export function splitBotFill(
 // --- ratings (phase 2) -------------------------------------------------
 //
 // Matching uses OpenSkill mu (the design's "for finding fair games, it uses
-// mu"). One display Elo point is 1/200 mu (utils/ratingMath ELO_SCALE).
+// mu"). The settings are in the points players see: 200 per mu on the standard
+// scale, more on the CS2 Premier one (ratingScale.ts).
 
-/** Display Elo to mu. */
-export const ELO_PER_MU = 200;
+const STANDARD_POINTS = pointsPerMu('standard');
 
 export interface SearchWindowSettings {
   /** Display Elo at the start of the search. */
@@ -323,6 +324,8 @@ export interface SearchWindowSettings {
   cap: number;
   /** After this long in the queue, any rating is accepted. */
   uncappedAfterSeconds: number;
+  /** Points per mu of the scale these numbers are on. */
+  pointsPerMu: number;
 }
 
 export const DEFAULT_SEARCH_WINDOW: SearchWindowSettings = {
@@ -331,14 +334,54 @@ export const DEFAULT_SEARCH_WINDOW: SearchWindowSettings = {
   everySeconds: 30,
   cap: 400,
   uncappedAfterSeconds: 5 * 60,
+  pointsPerMu: STANDARD_POINTS,
 };
+
+/** How much wider a scale's numbers are than the standard one's. */
+export function windowFactor(scale: RatingScale): number {
+  return pointsPerMu(scale) / STANDARD_POINTS;
+}
+
+/** A stored search window's numbers on another scale, the same width in skill. */
+export function rescaleSearchWindow(
+  raw: string | null,
+  from: RatingScale,
+  to: RatingScale
+): string | null {
+  if (!raw || from === to) return raw;
+  const w = parseSearchWindow(raw, from);
+  const by = windowFactor(to) / windowFactor(from);
+  return JSON.stringify({
+    start: Math.round(w.start * by),
+    step: Math.round(w.step * by),
+    cap: Math.round(w.cap * by),
+    uncappedAfterMinutes: Number.isFinite(w.uncappedAfterSeconds)
+      ? w.uncappedAfterSeconds / 60
+      : null,
+  });
+}
+
+/** Matches in 30 days that give a place on the leaderboard (10 unless an admin changed it). */
+export function parseLeaderboardMinGames(raw: Untrusted): number {
+  const n = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : Number.NaN;
+  return isLeaderboardMinGames(n) ? n : 10;
+}
+
+export function isLeaderboardMinGames(value: Untrusted): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 100;
+}
 
 /**
  * The admin's search window (Settings -> Matchmaking), as stored in
  * `mm_search_window`: display Elo, and minutes until any rating is accepted
  * (null = never). Anything missing or out of range falls back to the default.
+ * Defaults and limits follow the rating scale.
  */
-export function parseSearchWindow(raw: Untrusted): SearchWindowSettings {
+export function parseSearchWindow(
+  raw: Untrusted,
+  scale: RatingScale = 'standard'
+): SearchWindowSettings {
+  const by = windowFactor(scale);
   let v: Record<string, Untrusted> = {};
   try {
     v = (typeof raw === 'string' ? JSON.parse(raw) : raw) as Record<string, Untrusted>;
@@ -349,9 +392,9 @@ export function parseSearchWindow(raw: Untrusted): SearchWindowSettings {
   const num = (x: Untrusted, min: number, max: number, fallback: number) =>
     typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max ? Math.round(x) : fallback;
   const d = DEFAULT_SEARCH_WINDOW;
-  const start = num(v.start, 0, 2000, d.start);
-  const step = num(v.step, 0, 1000, d.step);
-  const cap = Math.max(start, num(v.cap, 0, 5000, d.cap));
+  const start = num(v.start, 0, 2000 * by, d.start * by);
+  const step = num(v.step, 0, 1000 * by, d.step * by);
+  const cap = Math.max(start, num(v.cap, 0, 5000 * by, d.cap * by));
   const minutes =
     v.uncappedAfterMinutes === null
       ? null
@@ -362,17 +405,21 @@ export function parseSearchWindow(raw: Untrusted): SearchWindowSettings {
     everySeconds: d.everySeconds,
     cap,
     uncappedAfterSeconds: minutes === null ? Number.POSITIVE_INFINITY : minutes * 60,
+    pointsPerMu: pointsPerMu(scale),
   };
 }
 
 /** Validate an admin's new search window; null when it is not valid. */
 export function validateSearchWindow(
-  input: Untrusted
+  input: Untrusted,
+  scale: RatingScale = 'standard'
 ): { start: number; step: number; cap: number; uncappedAfterMinutes: number | null } | null {
   const v = (input ?? {}) as Record<string, Untrusted>;
   const int = (x: Untrusted, min: number, max: number) =>
     typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max;
-  if (!int(v.start, 0, 2000) || !int(v.step, 0, 1000) || !int(v.cap, 0, 5000)) return null;
+  const by = windowFactor(scale);
+  if (!int(v.start, 0, 2000 * by) || !int(v.step, 0, 1000 * by) || !int(v.cap, 0, 5000 * by))
+    return null;
   if ((v.cap as number) < (v.start as number)) return null;
   if (v.uncappedAfterMinutes !== null && !int(v.uncappedAfterMinutes, 1, 120)) return null;
   return {
@@ -391,10 +438,10 @@ export function searchWindow(
   const waited = Math.max(0, waitedSeconds);
   if (waited >= s.uncappedAfterSeconds) return Number.POSITIVE_INFINITY;
   const elo = Math.min(s.cap, s.start + Math.floor(waited / s.everySeconds) * s.step);
-  return elo / ELO_PER_MU;
+  return elo / s.pointsPerMu;
 }
 
-/** Display Elo a party pays per extra member (decided 2026-09-29: "a small premium"). */
+/** Points (standard scale) a party pays per extra member (decided 2026-09-29: "a small premium"). */
 export const PARTY_PREMIUM_ELO = 20;
 
 /**
@@ -406,7 +453,7 @@ export function partyRating(mus: number[]): number {
   if (mus.length === 0) return 0;
   const avg = mus.reduce((a, b) => a + b, 0) / mus.length;
   const max = Math.max(...mus);
-  return 0.7 * avg + 0.3 * max + ((mus.length - 1) * PARTY_PREMIUM_ELO) / ELO_PER_MU;
+  return 0.7 * avg + 0.3 * max + ((mus.length - 1) * PARTY_PREMIUM_ELO) / STANDARD_POINTS;
 }
 
 /** Two parties may meet when each is inside the other's window. */

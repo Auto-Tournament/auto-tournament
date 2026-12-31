@@ -743,7 +743,6 @@
       "leaveQueue": "キューを抜ける",
       "level": "あなたのレベル",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "レーティング",
       "recent": "最近",
       "noRecent": "まだ試合はありません。",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "マッチメイキングのランキング →",
       "title": "ランキング",
-      "subtitle_one": "直近30日間で {{count}} 試合以上プレイしたプレイヤー。",
-      "subtitle_other": "直近30日間で {{count}} 試合以上プレイしたプレイヤー。",
       "empty_one": "まだ誰もいません。30日間で {{count}} 試合プレイするとここに表示されます。",
       "empty_other": "まだ誰もいません。30日間で {{count}} 試合プレイするとここに表示されます。",
-      "level": "レベル",
       "games": "試合",
-      "winRate": "勝率"
+      "winRate": "勝率",
+      "heading": "マッチメイキングのランキング",
+      "window": "{{mode}}、過去30日間",
+      "place": "順位",
+      "unplaced": "まだ順位なし",
+      "unplacedHint_one": "{{count}} 試合プレイすると順位が付きます。",
+      "unplacedHint_other": "{{count}} 試合プレイすると順位が付きます。",
+      "ofNeeded": "{{count}}/{{needed}}"
     },
     "admin": {
       "title": "キュー(管理者)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "マップを選んでいます…",
       "picked": "マップ:{{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "マップの BAN/ピック中です",
+        "server": "サーバーを起動しています",
+        "join": "サーバーの準備ができました",
+        "live": "あなたの試合はライブ中です"
+      },
+      "turn": {
+        "ban": {
+          "own": "次はあなたのチームの BAN です",
+          "other": "次は相手チームの BAN です"
+        },
+        "pick": {
+          "own": "次はあなたのチームのピックです",
+          "other": "次は相手チームのピックです"
+        },
+        "side_pick": {
+          "own": "次はあなたのチームのサイド選択です",
+          "other": "次は相手チームのサイド選択です"
+        }
+      },
+      "modeLine": "{{title}}、{{mode}}",
+      "mapIs": "マップは {{map}} です",
+      "score": "{{own}} 対 {{other}}",
+      "mapScore": "{{map}}、{{score}}",
+      "sentence": "{{text}}。",
+      "searchAfter": "この試合が終わると、新しい試合を検索できます。",
+      "goToVote": "BAN/ピックへ"
+    },
+    "rating": {
+      "title": "マッチメイキングのレーティング",
+      "playHint": "ここで見つけた試合ごとに変わります。",
+      "profileHint": "「プレイ」で見つけた試合で変わります",
+      "noMatches": "まだ試合はありません",
+      "record": "{{won}} 勝 {{lost}} 敗",
+      "none": "レーティングはまだありません",
+      "noneHint": "{{mode}} をプレイすると付きます"
     }
   },
   "chat": {

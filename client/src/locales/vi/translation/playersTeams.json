@@ -69,7 +69,6 @@
       "lastN": "{{count}} gần nhất"
     },
     "stats": {
-      "rating": "ĐIỂM",
       "matches": "TRẬN",
       "winRate": "TỈ LỆ THẮNG",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Điểm",
       "noHistory": "Chưa đủ trận để vẽ xu hướng",
-      "ariaLabel": "Xu hướng điểm, từ {{from}} đến {{to}}",
-      "window": "{{count}} trận gần nhất"
+      "ariaLabel": "Xu hướng điểm, từ {{from}} đến {{to}}"
     },
     "recentMatches": {
       "title": "Trận gần đây",
@@ -154,6 +152,15 @@
       "loss": "Thua",
       "range": "{{from}}–{{to}} trên {{total}}",
       "pages": "Trang trận đấu"
+    },
+    "tournamentRating": {
+      "title": "Điểm giải đấu",
+      "hint": "Chỉ thay đổi theo các trận giải đấu",
+      "inLast_one": "trong trận gần nhất",
+      "inLast_other": "trong {{count}} trận gần nhất",
+      "adminChange": "Đường nét đứt là thay đổi do quản trị viên thực hiện vào {{date}}.",
+      "adminChanges": "Các đường nét đứt là thay đổi do quản trị viên thực hiện.",
+      "notCounted": "Không tính vào {{change}}."
     }
   },
   "teamPage": {

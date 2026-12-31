@@ -320,10 +320,7 @@
     "resolving": "Feloldás...",
     "playerNameLabel": "Játékosnév",
     "playerNamePlaceholder": "Játékos",
-    "eloLabelNew": "Kezdő ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Hagyd üresen az alapértelmezetthez (1500-as értékelés).",
-    "eloHelperEdit": "Az ELO módosítása visszaállítja a játékos értékelését és statisztikáit. Ez a művelet nem vonható vissza.",
     "isAdminLabel": "Admin (kezeli ezt az oldalt; a játékmodulok játékon belüli jogokat is adhatnak az adminoknak)",
     "currentElo": "Jelenlegi ELO: {{value}}",
     "startingElo": "Kezdő ELO: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "Nem kötelező. 17–20 számjegy. Így a szervezők elérhetik ezt a játékost Discordon. Soha nem jelenik meg nyilvánosan.",
     "accountLabel": "{{account}}-fiók (nem kötelező)",
     "accountHelper": "A következőkhöz: {{games}}. A fiókazonosító; amikor {{account}}-fiókkal jelentkezik be, ő lesz ez a játékos.",
-    "accountVerified": "Összekapcsolva: {{account}}-fiókkal jelentkezett be. Ő maga módosítja."
+    "accountVerified": "Összekapcsolva: {{account}}-fiókkal jelentkezett be. Ő maga módosítja.",
+    "ratingHelper": "CS2 Premier-értékelés is megadható.",
+    "matchmaking": {
+      "label": "Használd a matchmakinghez is",
+      "now": "Most: {{list}}.",
+      "inMode": "{{rating}} ({{mode}})",
+      "noneIn": "nincs ({{mode}})",
+      "after": "Mindhárom {{rating}} lesz."
+    }
   },
   "teamImportModal": {
     "title": "Csapatok importálása JSON-ból",

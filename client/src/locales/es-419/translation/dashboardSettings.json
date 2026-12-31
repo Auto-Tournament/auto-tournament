@@ -426,7 +426,46 @@
       "short": "Siempre activado. Los jugadores buscan partido, entran en la cola, aceptan y juegan en un servidor libre.",
       "saved": "Guardado",
       "saveFailed": "No se pudieron guardar los ajustes de matchmaking",
-      "loadFailed": "No se pudieron cargar los ajustes de matchmaking"
+      "loadFailed": "No se pudieron cargar los ajustes de matchmaking",
+      "rulesHint": "Para todos los partidos de matchmaking, a partir del próximo que empiece.",
+      "accept": {
+        "title": "Aceptar un partido",
+        "hint": "Lo que pasa entre que se encuentra un partido y empieza el veto de mapas.",
+        "time": "Tiempo para aceptar",
+        "timeHelp": "Cuánto tiempo tienen los jugadores para pulsar «Aceptar», de {{min}} a {{max}} segundos.",
+        "cooldown": "Penalización de espera por perderse o rechazar un partido",
+        "cooldownHelp": "Los jugadores esperan antes de poder volver a buscar. Desactívala cuando todos estén en la misma sala.",
+        "step_ordinal_one": "{{count}}.ª vez",
+        "step_ordinal_two": "{{count}}.ª vez",
+        "step_ordinal_few": "{{count}}.ª vez",
+        "step_ordinal_other": "{{count}}.ª vez",
+        "step_ordinal_many": "{{count}}.ª vez",
+        "stepLast_ordinal_one": "{{count}}.ª vez y siguientes",
+        "stepLast_ordinal_two": "{{count}}.ª vez y siguientes",
+        "stepLast_ordinal_few": "{{count}}.ª vez y siguientes",
+        "stepLast_ordinal_other": "{{count}}.ª vez y siguientes",
+        "stepLast_ordinal_many": "{{count}}.ª vez y siguientes",
+        "stepWait": "{{step}}, espera",
+        "stepUnit": "{{step}}, unidad",
+        "stepRemove": "Quitar {{step}}",
+        "stepAdd": "Añadir un paso",
+        "stepsHelp": "Se cuentan en 24 horas. Abandonar un partido ya empezado tiene su propia penalización.",
+        "minutes": "minutos",
+        "hours": "horas"
+      },
+      "rating": {
+        "title": "Rating y clasificación",
+        "hint": "El matchmaking tiene su propio rating, aparte del de los torneos.",
+        "scale": "Escala de rating",
+        "scaleHelp": "CS2 Premier: los jugadores empiezan con su rating de Premier, y el margen de búsqueda y los puntos por partido siguen esa escala.",
+        "standard": "Estándar, hasta 5000",
+        "premier": "CS2 Premier",
+        "minGames": "Partidos para tener un puesto en la clasificación",
+        "minGamesHelp": "Los jugadores con menos aparecen debajo de los demás, sin puesto.",
+        "matches_one": "partido",
+        "matches_many": "partidos",
+        "matches_other": "partidos"
+      }
     },
     "groups": {
       "platform": "Plataforma"
@@ -1034,5 +1073,18 @@
       "offline": "Desconectado",
       "unknown": "Estado desconocido"
     }
+  },
+  "matchRuleFields": {
+    "title": "Reglas de partido",
+    "halftime": "Descanso",
+    "halftimeHelp": "Segundos entre las dos mitades. {{count}} si no lo cambias.",
+    "seconds": "segundos",
+    "teamDamage": "El fuego, los cuchillos y el Zeus dañan a los compañeros",
+    "teamDamageHelp": "Desactivado si no lo cambias. Activado usa el ajuste propio de CS2: 40% de daño.",
+    "more": "Más ajustes del servidor",
+    "moreHelp": "Uno por línea, nombre y valor. Para todo lo que no cubren las opciones de arriba.",
+    "blocked": "{{name}} no se puede cambiar aquí.",
+    "format": "A la línea {{line}} le falta un nombre o un valor.",
+    "othersFine": "Las demás líneas están bien."
   }
 }

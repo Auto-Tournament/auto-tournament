@@ -63,7 +63,7 @@ export class AssignConfigError extends Error {
 
 const U64 = /^[0-9]{1,20}$/;
 const MAP_NAME = /^(ws:[0-9]{1,20}|[A-Za-z0-9_./-]+)$/;
-const ENGINE_CVAR = /^(mp|sv|tv|bot)_[A-Za-z0-9_]+$/;
+const ENGINE_CVAR = /^(mp|sv|tv|bot|ff_damage)_[A-Za-z0-9_]+$/;
 const NEVER_SENT_CVARS = new Set([
   'sv_password',
   'sv_cheats',

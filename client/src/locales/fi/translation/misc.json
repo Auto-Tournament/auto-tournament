@@ -743,7 +743,6 @@
       "leaveQueue": "Poistu jonosta",
       "level": "Tasosi",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Luokitus",
       "recent": "Viimeaikaiset",
       "noRecent": "Ei vielä otteluita.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Matchmakingin ranking →",
       "title": "Ranking",
-      "subtitle_one": "Pelaajat, joilla on {{count}} tai enemmän otteluita viimeisen 30 päivän aikana.",
-      "subtitle_other": "Pelaajat, joilla on {{count}} tai enemmän otteluita viimeisen 30 päivän aikana.",
       "empty_one": "Ei vielä ketään. Pelaa {{count}} ottelu 30 päivässä näkyäksesi täällä.",
       "empty_other": "Ei vielä ketään. Pelaa {{count}} ottelua 30 päivässä näkyäksesi täällä.",
-      "level": "Taso",
       "games": "Ottelut",
-      "winRate": "Voitot"
+      "winRate": "Voitot",
+      "heading": "Matchmakingin ranking",
+      "window": "{{mode}}, viimeiset 30 päivää",
+      "place": "Sija",
+      "unplaced": "Ei vielä sijoitusta",
+      "unplacedHint_one": "Pelaa {{count}} ottelu, niin saat sijan.",
+      "unplacedHint_other": "Pelaa {{count}} ottelua, niin saat sijan.",
+      "ofNeeded": "{{count}}/{{needed}}"
     },
     "admin": {
       "title": "Jono (ylläpitäjät)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Valitaan karttaa…",
       "picked": "Kartta: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Karttaveto on käynnissä",
+        "server": "Palvelimesi käynnistyy",
+        "join": "Palvelimesi on valmis",
+        "live": "Ottelusi on käynnissä"
+      },
+      "turn": {
+        "ban": {
+          "own": "Joukkueesi bannaa seuraavaksi",
+          "other": "Toinen joukkue bannaa seuraavaksi"
+        },
+        "pick": {
+          "own": "Joukkueesi pickaa seuraavaksi",
+          "other": "Toinen joukkue pickaa seuraavaksi"
+        },
+        "side_pick": {
+          "own": "Joukkueesi valitsee puolen seuraavaksi",
+          "other": "Toinen joukkue valitsee puolen seuraavaksi"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Kartta on {{map}}",
+      "score": "{{own}}–{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Voit hakea uutta ottelua, kun tämä on ohi.",
+      "goToVote": "Siirry vetoon"
+    },
+    "rating": {
+      "title": "Matchmakingin luokitus",
+      "playHint": "Muuttuu jokaisesta ottelusta, jonka löydät täältä.",
+      "profileHint": "Muuttuu Pelaa-sivulta löydetyistä otteluista",
+      "noMatches": "Ei vielä otteluita",
+      "record": "{{won}} voitettu, {{lost}} hävitty",
+      "none": "Ei vielä luokitusta",
+      "noneHint": "Pelaa {{mode}}-ottelu, niin saat sellaisen"
     }
   },
   "chat": {

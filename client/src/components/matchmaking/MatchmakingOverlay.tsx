@@ -1,7 +1,7 @@
 /**
  * Matchmaking on every page (docs/design/matchmaking.md, UI): a slim bar while
  * searching, and the "Match found" dialog with its countdown. When everyone
- * has accepted it opens the match room. Renders nothing while matchmaking is
+ * has accepted it opens the match room, and the bar leads back to it. Renders nothing while matchmaking is
  * not available to this player.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -21,6 +21,7 @@ import { useSnackbar } from '../../contexts/SnackbarContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { matchmakingAction, secondsUntil, useMatchmaking, playersFor } from './matchmakingStore';
 import { playLobbyPath } from '../../paths';
+import { MatchBar } from './MatchStatus';
 import { RematchOffer } from './RematchOffer';
 
 /** The countdown ring's circumference (r = 52). */
@@ -71,14 +72,20 @@ export function MatchmakingOverlay() {
     return () => clearTimeout(restore);
   }, [accepting, acceptSeconds, lobby, t]);
 
-  // Everyone accepted: off to the match room (once).
+  // Everyone accepted: off to the match room (once). A page opened while the
+  // match is already on stays where it is, with the bar.
   const opened = useRef<string | null>(null);
+  const loaded = useRef(false);
   useEffect(() => {
+    if (me && !loaded.current) {
+      loaded.current = true;
+      if (lobby?.status === 'ready') opened.current = lobby.id;
+    }
     if (lobby?.status !== 'ready' || opened.current === lobby.id) return;
     opened.current = lobby.id;
     const room = playLobbyPath(lobby.id);
     if (pathname !== room) navigate(room);
-  }, [lobby, navigate, pathname]);
+  }, [me, lobby, navigate, pathname]);
 
   if (!available || !me) return null;
 
@@ -120,6 +127,7 @@ export function MatchmakingOverlay() {
 
   return (
     <>
+      {lobby?.status === 'ready' && !searching && <MatchBar lobby={lobby} />}
       {me.rematch && !searching && <RematchOffer rematch={me.rematch} skew={skew} />}
       {searching && (
         <Box

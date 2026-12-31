@@ -2401,6 +2401,14 @@
       "auto": "Begge (anbefalt for hver spiller)",
       "lan": "Bare LAN",
       "public": "Bare internett"
+    },
+    "ownRules": {
+      "title": "Kampregler",
+      "help": "For alle kamper i denne turneringen som ikke har startet ennå.",
+      "use": "Bruk",
+      "same": "Samme som matchmaking",
+      "own": "Egne regler for denne turneringen",
+      "invalid": "Sjekk kampreglene: halvtiden eller en serverinnstilling er ikke gyldig."
     }
   },
   "library": {

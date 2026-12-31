@@ -64,7 +64,6 @@
       "lastN": "Laatste {{count}}"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "WEDSTRIJDEN",
       "winRate": "WINPERCENTAGE",
       "adr": "ADR",
@@ -75,8 +74,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Nog niet genoeg wedstrijden om een trend te tonen",
-      "ariaLabel": "Ratingtrend, van {{from}} tot {{to}}",
-      "window": "laatste {{count}} wedstrijden"
+      "ariaLabel": "Ratingtrend, van {{from}} tot {{to}}"
     },
     "recentMatches": {
       "title": "Recente wedstrijden",
@@ -154,6 +152,15 @@
       "loss": "Verlies",
       "range": "{{from}}–{{to}} van {{total}}",
       "pages": "Wedstrijdpagina's"
+    },
+    "tournamentRating": {
+      "title": "Toernooirating",
+      "hint": "Verandert alleen met toernooiwedstrijden",
+      "inLast_one": "in de laatste wedstrijd",
+      "inLast_other": "in de laatste {{count}} wedstrijden",
+      "adminChange": "De stippellijn is een wijziging door een admin op {{date}}.",
+      "adminChanges": "De stippellijnen zijn wijzigingen door een admin.",
+      "notCounted": "Niet meegeteld in {{change}}."
     }
   },
   "teamPage": {

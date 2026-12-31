@@ -713,6 +713,19 @@ export function getSchemaSQL(): string {
       FOREIGN KEY (match_slug) REFERENCES matches(slug) ON DELETE SET NULL
     );
 
+    -- Ratings an admin set by hand, so the profile can mark them in the chart
+    -- and leave them out of what the player won or lost.
+    CREATE TABLE IF NOT EXISTS player_rating_changes (
+      id SERIAL PRIMARY KEY,
+      player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+      game TEXT NOT NULL,
+      elo_before INTEGER NOT NULL,
+      elo_after INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_player_rating_changes_player ON player_rating_changes(player_id, created_at);
+
     CREATE INDEX IF NOT EXISTS idx_player_rating_history_player ON player_rating_history(player_id);
     CREATE INDEX IF NOT EXISTS idx_player_rating_history_match ON player_rating_history(match_slug);
     CREATE INDEX IF NOT EXISTS idx_player_rating_history_created ON player_rating_history(created_at);

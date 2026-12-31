@@ -273,7 +273,45 @@
       "short": "Zawsze włączony. Gracze znajdują mecz, dołączają do kolejki i akceptują, a potem grają na wolnym serwerze.",
       "saved": "Zapisano",
       "saveFailed": "Nie udało się zapisać ustawień matchmakingu",
-      "loadFailed": "Nie udało się wczytać ustawień matchmakingu"
+      "loadFailed": "Nie udało się wczytać ustawień matchmakingu",
+      "rulesHint": "Dla każdego meczu matchmakingu, od następnego, który się zacznie.",
+      "accept": {
+        "title": "Akceptowanie meczu",
+        "hint": "Co się dzieje między znalezieniem meczu a wetem map.",
+        "time": "Czas na akceptację",
+        "timeHelp": "Ile czasu gracze mają na kliknięcie „Akceptuj”, od {{min}} do {{max}} sekund.",
+        "cooldown": "Blokada za przegapiony lub odrzucony mecz",
+        "cooldownHelp": "Gracze czekają, zanim znów będą mogli szukać. Wyłącz to, gdy wszyscy siedzą w jednej sali.",
+        "step_ordinal_one": "{{count}}. raz",
+        "step_ordinal_two": "{{count}}. raz",
+        "step_ordinal_few": "{{count}}. raz",
+        "step_ordinal_other": "{{count}}. raz",
+        "stepLast_ordinal_one": "{{count}}. raz i kolejne",
+        "stepLast_ordinal_two": "{{count}}. raz i kolejne",
+        "stepLast_ordinal_few": "{{count}}. raz i kolejne",
+        "stepLast_ordinal_other": "{{count}}. raz i kolejne",
+        "stepWait": "{{step}}, czas blokady",
+        "stepUnit": "{{step}}, jednostka",
+        "stepRemove": "Usuń: {{step}}",
+        "stepAdd": "Dodaj krok",
+        "stepsHelp": "Liczone z 24 godzin. Wyjście z rozpoczętego meczu ma osobną blokadę.",
+        "minutes": "minuty",
+        "hours": "godziny"
+      },
+      "rating": {
+        "title": "Rating i ranking",
+        "hint": "Matchmaking ma własny rating, niezależny od turniejów.",
+        "scale": "Skala ratingu",
+        "scaleHelp": "CS2 Premier: gracze zaczynają ze swoim ratingiem z Premier, a zakres wyszukiwania i punkty za mecz są dopasowane do tej skali.",
+        "standard": "Standardowa, do 5000",
+        "premier": "CS2 Premier",
+        "minGames": "Mecze potrzebne do miejsca w rankingu",
+        "minGamesHelp": "Gracze, którzy mają ich mniej, są pod resztą, bez miejsca.",
+        "matches_one": "mecz",
+        "matches_few": "mecze",
+        "matches_many": "meczów",
+        "matches_other": "meczu"
+      }
     },
     "groups": {
       "platform": "Platforma"
@@ -1052,5 +1090,18 @@
       "offline": "Offline",
       "unknown": "Stan nieznany"
     }
+  },
+  "matchRuleFields": {
+    "title": "Zasady meczu",
+    "halftime": "Przerwa",
+    "halftimeHelp": "Sekundy między połowami. Domyślnie {{count}}.",
+    "seconds": "sekund",
+    "teamDamage": "Ogień, noże i Zeus ranią kolegów z drużyny",
+    "teamDamageHelp": "Domyślnie wyłączone. Po włączeniu działa ustawienie samego CS2, 40% obrażeń.",
+    "more": "Więcej ustawień serwera",
+    "moreHelp": "Jedno w wierszu, nazwa i wartość. Na wszystko, czego nie obejmują opcje powyżej.",
+    "blocked": "{{name}} nie można tu zmienić.",
+    "format": "Wiersz {{line}} musi mieć nazwę i wartość.",
+    "othersFine": "Pozostałe wiersze są w porządku."
   }
 }

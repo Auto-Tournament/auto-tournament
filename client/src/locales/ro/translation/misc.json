@@ -751,7 +751,6 @@
       "leaveQueue": "Ieși din coadă",
       "level": "Nivelul tău",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Recente",
       "noRecent": "Încă niciun meci.",
       "result": {
@@ -957,15 +956,19 @@
     "leaderboard": {
       "toLadder": "Clasament matchmaking →",
       "title": "Clasament",
-      "subtitle_one": "Jucătorii care au jucat în ultimele 30 de zile cel puțin atâtea meciuri: {{count}}.",
-      "subtitle_other": "Jucătorii care au jucat în ultimele 30 de zile cel puțin atâtea meciuri: {{count}}.",
       "empty_one": "Încă nimeni. Joacă {{count}} meci în 30 de zile ca să apari aici.",
       "empty_other": "Încă nimeni. Joacă {{count}} de meciuri în 30 de zile ca să apari aici.",
-      "level": "Nivel",
       "games": "Meciuri",
       "winRate": "Câștigate",
-      "subtitle_few": "Jucătorii care au jucat în ultimele 30 de zile cel puțin atâtea meciuri: {{count}}.",
-      "empty_few": "Încă nimeni. Joacă {{count}} meciuri în 30 de zile ca să apari aici."
+      "empty_few": "Încă nimeni. Joacă {{count}} meciuri în 30 de zile ca să apari aici.",
+      "heading": "Clasament matchmaking",
+      "window": "{{mode}}, ultimele 30 de zile",
+      "place": "Loc",
+      "unplaced": "Încă fără loc",
+      "unplacedHint_one": "Joacă {{count}} meci ca să primești un loc.",
+      "unplacedHint_few": "Joacă {{count}} meciuri ca să primești un loc.",
+      "unplacedHint_other": "Joacă {{count}} de meciuri ca să primești un loc.",
+      "ofNeeded": "{{count}} din {{needed}}"
     },
     "admin": {
       "title": "Coadă (admini)",
@@ -989,6 +992,44 @@
     "roulette": {
       "rolling": "Se alege harta…",
       "picked": "Hartă: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Veto-ul hărților e în desfășurare",
+        "server": "Serverul tău pornește",
+        "join": "Serverul tău e gata",
+        "live": "Meciul tău e live"
+      },
+      "turn": {
+        "ban": {
+          "own": "E rândul echipei tale să dea ban",
+          "other": "E rândul celeilalte echipe să dea ban"
+        },
+        "pick": {
+          "own": "E rândul echipei tale să aleagă o hartă",
+          "other": "E rândul celeilalte echipe să aleagă o hartă"
+        },
+        "side_pick": {
+          "own": "E rândul echipei tale să aleagă partea",
+          "other": "E rândul celeilalte echipe să aleagă partea"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Harta este {{map}}",
+      "score": "{{own}} la {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Poți căuta un meci nou după ce se termină acesta.",
+      "goToVote": "Mergi la veto"
+    },
+    "rating": {
+      "title": "Rating de matchmaking",
+      "playHint": "Se schimbă cu fiecare meci pe care îl găsești aici.",
+      "profileHint": "Se schimbă cu meciurile găsite în Joacă",
+      "noMatches": "Încă niciun meci",
+      "record": "{{won}} câștigate, {{lost}} pierdute",
+      "none": "Încă fără rating",
+      "noneHint": "Joacă un {{mode}} ca să primești unul"
     }
   },
   "chat": {

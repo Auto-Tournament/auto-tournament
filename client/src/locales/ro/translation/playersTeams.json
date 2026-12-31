@@ -69,7 +69,6 @@
       "lastN": "Ultimele {{count}}"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "MECIURI",
       "winRate": "RATĂ DE VICTORII",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Încă nu sunt destule meciuri pentru o tendință",
-      "ariaLabel": "Tendința ratingului, de la {{from}} la {{to}}",
-      "window": "meciuri recente ({{count}})"
+      "ariaLabel": "Tendința ratingului, de la {{from}} la {{to}}"
     },
     "recentMatches": {
       "title": "Meciuri recente",
@@ -154,6 +152,16 @@
       "loss": "Înfrângere",
       "range": "{{from}}–{{to}} din {{total}}",
       "pages": "Pagini de meciuri"
+    },
+    "tournamentRating": {
+      "title": "Rating de turneu",
+      "hint": "Se schimbă doar cu meciurile de turneu",
+      "inLast_one": "în ultimul meci",
+      "inLast_few": "în ultimele {{count}} meciuri",
+      "inLast_other": "în ultimele {{count}} de meciuri",
+      "adminChange": "Linia întreruptă este o schimbare făcută de un admin pe {{date}}.",
+      "adminChanges": "Liniile întrerupte sunt schimbări făcute de un admin.",
+      "notCounted": "Nu se numără în {{change}}."
     }
   },
   "teamPage": {

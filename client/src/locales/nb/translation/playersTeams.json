@@ -69,7 +69,6 @@
       "lastN": "Siste {{count}}"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "KAMPER",
       "winRate": "SEIERSPROSENT",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Ikke nok kamper ennå til å vise en trend",
-      "ariaLabel": "Ratingtrend, fra {{from}} til {{to}}",
-      "window": "siste {{count}} kamper"
+      "ariaLabel": "Ratingtrend, fra {{from}} til {{to}}"
     },
     "recentMatches": {
       "title": "Siste kamper",
@@ -154,6 +152,15 @@
       "loss": "Tap",
       "range": "{{from}}–{{to}} av {{total}}",
       "pages": "Kampsider"
+    },
+    "tournamentRating": {
+      "title": "Turneringsrating",
+      "hint": "Endrer seg bare med turneringskamper",
+      "inLast_one": "i den siste kampen",
+      "inLast_other": "i de siste {{count}} kampene",
+      "adminChange": "Den stiplede linjen er en endring en admin gjorde {{date}}.",
+      "adminChanges": "De stiplede linjene er endringer gjort av en admin.",
+      "notCounted": "Ikke regnet med i {{change}}."
     }
   },
   "teamPage": {

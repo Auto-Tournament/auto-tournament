@@ -2401,6 +2401,14 @@
       "auto": "Both (recommended per player)",
       "lan": "LAN only",
       "public": "Internet only"
+    },
+    "ownRules": {
+      "title": "Match rules",
+      "help": "For every match in this tournament that has not started yet.",
+      "use": "Use",
+      "same": "Same as matchmaking",
+      "own": "Own rules for this tournament",
+      "invalid": "Check the match rules: a halftime or a server setting is not valid."
     }
   },
   "library": {

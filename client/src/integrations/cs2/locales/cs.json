@@ -2510,6 +2510,14 @@
       "auto": "Obojí (doporučení podle hráče)",
       "lan": "Jen LAN",
       "public": "Jen internet"
+    },
+    "ownRules": {
+      "title": "Pravidla zápasu",
+      "help": "Pro každý zápas tohoto turnaje, který ještě nezačal.",
+      "use": "Použít",
+      "same": "Stejná jako v matchmakingu",
+      "own": "Vlastní pravidla pro tento turnaj",
+      "invalid": "Zkontroluj pravidla zápasu: poločas nebo některé nastavení serveru není platné."
     }
   },
   "library": {

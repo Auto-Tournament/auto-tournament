@@ -417,7 +417,43 @@
       "short": "Aina päällä. Pelaajat etsivät ottelun, jonottavat ja hyväksyvät, ja pelaavat sitten vapaalla palvelimella.",
       "saved": "Tallennettu",
       "saveFailed": "Matchmakingin asetuksia ei voitu tallentaa",
-      "loadFailed": "Matchmakingin asetuksia ei voitu ladata"
+      "loadFailed": "Matchmakingin asetuksia ei voitu ladata",
+      "rulesHint": "Kaikkiin matchmaking-otteluihin, seuraavasta alkavasta lähtien.",
+      "accept": {
+        "title": "Ottelun hyväksyminen",
+        "hint": "Mitä tapahtuu ottelun löytymisen ja karttaveton välillä.",
+        "time": "Aika hyväksyä",
+        "timeHelp": "Kuinka kauan pelaajilla on aikaa painaa Hyväksy, {{min}}–{{max}} sekuntia.",
+        "cooldown": "Jäähy väliin jääneestä tai hylätystä ottelusta",
+        "cooldownHelp": "Pelaajat odottavat, ennen kuin voivat hakea uudelleen. Ota pois käytöstä, kun kaikki istuvat samassa huoneessa.",
+        "step_ordinal_one": "{{count}}. kerta",
+        "step_ordinal_two": "{{count}}. kerta",
+        "step_ordinal_few": "{{count}}. kerta",
+        "step_ordinal_other": "{{count}}. kerta",
+        "stepLast_ordinal_one": "{{count}}. kerta ja sen jälkeen",
+        "stepLast_ordinal_two": "{{count}}. kerta ja sen jälkeen",
+        "stepLast_ordinal_few": "{{count}}. kerta ja sen jälkeen",
+        "stepLast_ordinal_other": "{{count}}. kerta ja sen jälkeen",
+        "stepWait": "{{step}}, odotusaika",
+        "stepUnit": "{{step}}, yksikkö",
+        "stepRemove": "Poista: {{step}}",
+        "stepAdd": "Lisää porras",
+        "stepsHelp": "Lasketaan 24 tunnin ajalta. Alkaneesta ottelusta poistumisella on oma jäähynsä.",
+        "minutes": "minuuttia",
+        "hours": "tuntia"
+      },
+      "rating": {
+        "title": "Luokitus ja ranking",
+        "hint": "Matchmakingilla on oma luokituksensa, erillään turnauksista.",
+        "scale": "Luokitusasteikko",
+        "scaleHelp": "CS2 Premier: pelaajat aloittavat Premier-luokituksellaan, ja hakuikkuna ja ottelukohtaiset pisteet noudattavat samaa asteikkoa.",
+        "standard": "Tavallinen, enintään 5 000",
+        "premier": "CS2 Premier",
+        "minGames": "Ottelut, joilla saa sijan rankingissa",
+        "minGamesHelp": "Pelaajat, joilla on vähemmän, näkyvät muiden alla ilman sijaa.",
+        "matches_one": "ottelu",
+        "matches_other": "ottelua"
+      }
     },
     "groups": {
       "platform": "Alusta"
@@ -1022,5 +1058,18 @@
       "offline": "Offline",
       "unknown": "Tila tuntematon"
     }
+  },
+  "matchRuleFields": {
+    "title": "Ottelusäännöt",
+    "halftime": "Puoliaika",
+    "halftimeHelp": "Sekunteja puoliaikojen välissä. {{count}}, ellet muuta sitä.",
+    "seconds": "sekuntia",
+    "teamDamage": "Tuli, puukot ja Zeus vahingoittavat joukkuetovereita",
+    "teamDamageHelp": "Pois, ellet muuta sitä. Päällä ollessaan käyttää CS2:n omaa asetusta, 40 % vahinkoa.",
+    "more": "Lisää palvelimen asetuksia",
+    "moreHelp": "Yksi per rivi, nimi ja arvo. Kaikkeen, mitä yllä olevat valinnat eivät kata.",
+    "blocked": "{{name}} ei ole muutettavissa täällä.",
+    "format": "Rivi {{line}} tarvitsee nimen ja arvon.",
+    "othersFine": "Muut rivit ovat kunnossa."
   }
 }

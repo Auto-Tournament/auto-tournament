@@ -4,6 +4,7 @@
  */
 import type { Untrusted } from '../../utils/untrusted';
 import type { Cs2TournamentSettings } from './tournamentSettings';
+import { validateMatchRules } from './matchRules';
 
 const RULE_FLAGS = [
   'defaultAgents',
@@ -76,6 +77,10 @@ export function ruleFieldErrors(cs2: Record<string, Untrusted>): string[] {
     )
       return [`${key} must be a whole number, 0 to ${max}`];
   }
+  if (cs2.matchRules !== undefined && cs2.matchRules !== null) {
+    const { error } = validateMatchRules(cs2.matchRules);
+    if (error) return [error];
+  }
   return [];
 }
 
@@ -94,6 +99,11 @@ export function applyRuleFields(
     if (typeof v === 'number') into[key] = v;
     else if (v === null) delete into[key];
   }
+  if (layer.matchRules === null) delete into.matchRules;
+  else if (layer.matchRules !== undefined) {
+    const { rules } = validateMatchRules(layer.matchRules);
+    if (rules) into.matchRules = rules;
+  }
 }
 
 /** The rule fields a tournament has set, for its stored settings. */
@@ -103,5 +113,6 @@ export function ruleFieldsOf(
   const out: Partial<Cs2TournamentSettings> = {};
   for (const key of RULE_FLAGS) if (value?.[key] !== undefined) out[key] = value[key];
   for (const [key] of RULE_NUMBERS) if (value?.[key] !== undefined) out[key] = value[key];
+  if (value?.matchRules) out.matchRules = value.matchRules;
   return out;
 }

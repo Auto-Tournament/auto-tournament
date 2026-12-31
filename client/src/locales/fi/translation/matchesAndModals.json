@@ -320,10 +320,7 @@
     "resolving": "Haetaan...",
     "playerNameLabel": "Pelaajan nimi",
     "playerNamePlaceholder": "Pelaaja",
-    "eloLabelNew": "Alku-ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Jätä tyhjäksi käyttääksesi oletusta (1500 Skill Rating).",
-    "eloHelperEdit": "ELOn muuttaminen nollaa pelaajan luokituksen ja tilastot. Toimintoa ei voi kumota.",
     "isAdminLabel": "On ylläpitäjä (hallitsee tätä sivustoa; pelimoduulit voivat antaa ylläpitäjille myös pelinsisäisiä oikeuksia)",
     "currentElo": "Nykyinen ELO: {{value}}",
     "startingElo": "Alku-ELO: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "Valinnainen. 17–20 numeroa. Järjestäjät tavoittavat pelaajan Discordissa. Ei näy koskaan julkisesti.",
     "accountLabel": "{{account}}-tili (valinnainen)",
     "accountHelper": "Peleille {{games}}. Tilin tunnus; kun pelaaja kirjautuu palvelulla {{account}}, hänestä tulee tämä pelaaja.",
-    "accountVerified": "Yhdistetty: pelaaja on kirjautunut palvelulla {{account}}. Hän muuttaa sitä itse."
+    "accountVerified": "Yhdistetty: pelaaja on kirjautunut palvelulla {{account}}. Hän muuttaa sitä itse.",
+    "ratingHelper": "CS2 Premier -luokitus käy tähän.",
+    "matchmaking": {
+      "label": "Käytä myös matchmakingissa",
+      "now": "Nyt {{list}}.",
+      "inMode": "{{rating}} ({{mode}})",
+      "noneIn": "ei luokitusta ({{mode}})",
+      "after": "Kaikkiin kolmeen tulee {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Tuo joukkueet JSONista",

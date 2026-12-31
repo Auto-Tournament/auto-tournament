@@ -2455,6 +2455,14 @@
       "auto": "Ambele (recomandat pe jucător)",
       "lan": "Doar LAN",
       "public": "Doar internet"
+    },
+    "ownRules": {
+      "title": "Regulile meciurilor",
+      "help": "Pentru fiecare meci din acest turneu care nu a început încă.",
+      "use": "Folosește",
+      "same": "La fel ca la matchmaking",
+      "own": "Reguli proprii pentru acest turneu",
+      "invalid": "Verifică regulile meciurilor: o pauză de la jumătate sau o setare de server nu este validă."
     }
   },
   "library": {

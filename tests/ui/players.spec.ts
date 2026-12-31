@@ -24,15 +24,11 @@ test.describe.serial('Player Management UI', () => {
     await signInViaRequest(request);
   });
 
-  test(
-    'should display the players page',
-    { tag: ['@ui', '@players'] },
-    async ({ page }) => {
-      await page.goto('/manage/players');
-      await expect(page).toHaveURL(/\/players/);
-      await expect(page.getByTestId('players-page')).toBeVisible();
-    }
-  );
+  test('should display the players page', { tag: ['@ui', '@players'] }, async ({ page }) => {
+    await page.goto('/manage/players');
+    await expect(page).toHaveURL(/\/players/);
+    await expect(page.getByTestId('players-page')).toBeVisible();
+  });
 
   test(
     'should create a player via the UI',
@@ -124,6 +120,10 @@ test.describe.serial('Player Management UI', () => {
       const eloField = page.getByTestId('player-elo-input');
       await expect(eloField).toBeVisible();
       await eloField.fill('3500');
+      // The same number for matchmaking, in every mode.
+      const forMatchmaking = page.getByTestId('player-matchmaking-rating');
+      await expect(forMatchmaking).toContainText('none in 5v5');
+      await forMatchmaking.getByRole('checkbox').check();
 
       await page.getByTestId('player-save-button').click();
 
@@ -155,6 +155,10 @@ test.describe.serial('Player Management UI', () => {
           { message: 'skill rating to persist as 3500', timeout: 15000 }
         )
         .toBe(3500);
+      const { ratings } = (await (
+        await request.get(`/api/matchmaking/players/${testPlayer!.id}/ratings`)
+      ).json()) as { ratings: Record<string, { elo: number } | null> };
+      expect(['5v5', '2v2', '1v1'].map((mode) => ratings[mode]?.elo)).toEqual([3500, 3500, 3500]);
     }
   );
 });

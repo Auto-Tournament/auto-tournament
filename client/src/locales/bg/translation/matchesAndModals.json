@@ -320,10 +320,7 @@
     "resolving": "Търсене...",
     "playerNameLabel": "Име на играча",
     "playerNamePlaceholder": "Играч",
-    "eloLabelNew": "Начално ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Остави празно за стойността по подразбиране (рейтинг 1500).",
-    "eloHelperEdit": "Промяната на ELO нулира рейтинга и статистиката на играча. Това действие е необратимо.",
     "isAdminLabel": "Администратор (управлява този сайт; игровите модули може да дават на администраторите и права в играта)",
     "currentElo": "Текущо ELO: {{value}}",
     "startingElo": "Начално ELO: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "По избор. От 17 до 20 цифри. Позволява на организаторите да се свържат с този играч в Discord. Никога не се показва публично.",
     "accountLabel": "Профил в {{account}} (по избор)",
     "accountHelper": "За {{games}}. ID на профила; когато влезе с {{account}}, става този играч.",
-    "accountVerified": "Свързано: влезе с {{account}}. Той сам го променя."
+    "accountVerified": "Свързано: влезе с {{account}}. Той сам го променя.",
+    "ratingHelper": "Тук може да се въведе и рейтинг от CS2 Premier.",
+    "matchmaking": {
+      "label": "Използвай и за матчмейкинг",
+      "now": "Сега: {{list}}.",
+      "inMode": "{{rating}} в {{mode}}",
+      "noneIn": "няма в {{mode}}",
+      "after": "И трите стават {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Импортирай отбори от JSON",

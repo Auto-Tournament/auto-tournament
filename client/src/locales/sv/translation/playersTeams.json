@@ -69,7 +69,6 @@
       "lastN": "Senaste {{count}}"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "MATCHER",
       "winRate": "VINSTANDEL",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Inte tillräckligt många matcher för att visa en trend än",
-      "ariaLabel": "Ratingtrend, från {{from}} till {{to}}",
-      "window": "senaste {{count}} matcherna"
+      "ariaLabel": "Ratingtrend, från {{from}} till {{to}}"
     },
     "recentMatches": {
       "title": "Senaste matcher",
@@ -154,6 +152,15 @@
       "loss": "Förlust",
       "range": "{{from}}–{{to}} av {{total}}",
       "pages": "Matchsidor"
+    },
+    "tournamentRating": {
+      "title": "Turneringsrating",
+      "hint": "Ändras bara med turneringsmatcher",
+      "inLast_one": "i den senaste matchen",
+      "inLast_other": "i de senaste {{count}} matcherna",
+      "adminChange": "Den streckade linjen är en ändring som en admin gjorde den {{date}}.",
+      "adminChanges": "De streckade linjerna är ändringar gjorda av en admin.",
+      "notCounted": "Räknas inte med i {{change}}."
     }
   },
   "teamPage": {

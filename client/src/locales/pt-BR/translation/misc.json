@@ -751,7 +751,6 @@
       "leaveQueue": "Sair da fila",
       "level": "Seu nível",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Recentes",
       "noRecent": "Nenhuma partida ainda.",
       "result": {
@@ -957,15 +956,19 @@
     "leaderboard": {
       "toLadder": "Ranking do matchmaking →",
       "title": "Ranking",
-      "subtitle_one": "Jogadores com {{count}} partida ou mais nos últimos 30 dias.",
-      "subtitle_other": "Jogadores com {{count}} partidas ou mais nos últimos 30 dias.",
       "empty_one": "Ninguém ainda. Jogue {{count}} partida em 30 dias para aparecer aqui.",
       "empty_other": "Ninguém ainda. Jogue {{count}} partidas em 30 dias para aparecer aqui.",
-      "level": "Nível",
       "games": "Partidas",
       "winRate": "Vitórias",
-      "subtitle_many": "Jogadores com {{count}} partidas ou mais nos últimos 30 dias.",
-      "empty_many": "Ninguém ainda. Jogue {{count}} partidas em 30 dias para aparecer aqui."
+      "empty_many": "Ninguém ainda. Jogue {{count}} partidas em 30 dias para aparecer aqui.",
+      "heading": "Ranking do matchmaking",
+      "window": "{{mode}}, últimos 30 dias",
+      "place": "Posição",
+      "unplaced": "Ainda sem posição",
+      "unplacedHint_one": "Jogue {{count}} partida para ter uma posição.",
+      "unplacedHint_many": "Jogue {{count}} partidas para ter uma posição.",
+      "unplacedHint_other": "Jogue {{count}} partidas para ter uma posição.",
+      "ofNeeded": "{{count}} de {{needed}}"
     },
     "admin": {
       "title": "Fila (admins)",
@@ -989,6 +992,44 @@
     "roulette": {
       "rolling": "Escolhendo o mapa…",
       "picked": "Mapa: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "O veto de mapas está rolando",
+        "server": "Seu servidor está iniciando",
+        "join": "Seu servidor está pronto",
+        "live": "Sua partida está ao vivo"
+      },
+      "turn": {
+        "ban": {
+          "own": "Agora é a vez do seu time banir",
+          "other": "Agora é a vez do outro time banir"
+        },
+        "pick": {
+          "own": "Agora é a vez do seu time escolher um mapa",
+          "other": "Agora é a vez do outro time escolher um mapa"
+        },
+        "side_pick": {
+          "own": "Agora é a vez do seu time escolher um lado",
+          "other": "Agora é a vez do outro time escolher um lado"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "O mapa é {{map}}",
+      "score": "{{own}} a {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Você pode procurar uma nova partida quando esta acabar.",
+      "goToVote": "Ir para o veto"
+    },
+    "rating": {
+      "title": "Rating de matchmaking",
+      "playHint": "Muda a cada partida que você encontra aqui.",
+      "profileHint": "Muda com as partidas encontradas em Jogar",
+      "noMatches": "Nenhuma partida ainda",
+      "record": "{{won}} vitórias, {{lost}} derrotas",
+      "none": "Sem rating ainda",
+      "noneHint": "Jogue um {{mode}} para ter um"
     }
   },
   "chat": {

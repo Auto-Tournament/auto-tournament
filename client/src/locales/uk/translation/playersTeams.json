@@ -69,7 +69,6 @@
       "lastN": "Останні {{count}}"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "МАТЧІ",
       "winRate": "ПЕРЕМОГИ",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Поки замало матчів, щоб показати тенденцію",
-      "ariaLabel": "Тенденція рейтингу, від {{from}} до {{to}}",
-      "window": "останні {{count}} матчів"
+      "ariaLabel": "Тенденція рейтингу, від {{from}} до {{to}}"
     },
     "recentMatches": {
       "title": "Останні матчі",
@@ -154,6 +152,17 @@
       "loss": "Поразка",
       "range": "{{from}}–{{to}} з {{total}}",
       "pages": "Сторінки матчів"
+    },
+    "tournamentRating": {
+      "title": "Турнірний рейтинг",
+      "hint": "Змінюється лише після турнірних матчів",
+      "inLast_one": "за останній {{count}} матч",
+      "inLast_few": "за останні {{count}} матчі",
+      "inLast_many": "за останні {{count}} матчів",
+      "inLast_other": "за останні {{count}} матчу",
+      "adminChange": "Пунктирна лінія: зміна, яку вніс адміністратор {{date}}.",
+      "adminChanges": "Пунктирні лінії: зміни, які вніс адміністратор.",
+      "notCounted": "Не входить у {{change}}."
     }
   },
   "teamPage": {

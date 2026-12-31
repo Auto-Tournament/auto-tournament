@@ -6,7 +6,13 @@
 import { db } from '../config/database';
 import { log } from '../utils/logger';
 import { settingsService } from './settingsService';
-import { MAIN_RATING_SQL, getGameRating, getPlayerGameRatings, setGameRating } from './gameRatings';
+import {
+  MAIN_RATING_SQL,
+  getGameRating,
+  getPlayerGameRatings,
+  ratingGame,
+  setGameRating,
+} from './gameRatings';
 import { eloToOpenSkill } from './ratingService';
 import { playerIdentity } from './playerIdentity';
 import { authIdentityService } from './authIdentityService';
@@ -753,6 +759,18 @@ class PlayerService {
         sigma: skill.sigma,
         matchCount,
       });
+      if (current && current.elo !== Math.round(input.elo)) {
+        await db.runAsync(
+          'INSERT INTO player_rating_changes (player_id, game, elo_before, elo_after, created_at) VALUES (?, ?, ?, ?, ?)',
+          [
+            playerId,
+            ratingGame(input.game),
+            current.elo,
+            Math.round(input.elo),
+            Math.floor(Date.now() / 1000),
+          ]
+        );
+      }
     }
 
     if (input.isAdmin !== undefined) {

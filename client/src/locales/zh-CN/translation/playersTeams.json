@@ -64,7 +64,6 @@
       "lastN": "最近 {{count}} 场"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "比赛",
       "winRate": "胜率",
       "adr": "ADR",
@@ -75,8 +74,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "比赛场次还不足以绘制趋势",
-      "ariaLabel": "Rating 趋势，从 {{from}} 到 {{to}}",
-      "window": "最近 {{count}} 场比赛"
+      "ariaLabel": "Rating 趋势，从 {{from}} 到 {{to}}"
     },
     "recentMatches": {
       "title": "最近比赛",
@@ -154,6 +152,15 @@
       "loss": "负",
       "range": "共 {{total}} 场中第 {{from}}–{{to}} 场",
       "pages": "比赛页面"
+    },
+    "tournamentRating": {
+      "title": "赛事 Rating",
+      "hint": "只随赛事比赛变化",
+      "inLast_one": "最近一场比赛",
+      "inLast_other": "最近 {{count}} 场比赛",
+      "adminChange": "虚线是管理员在 {{date}}所做的更改。",
+      "adminChanges": "虚线是管理员所做的更改。",
+      "notCounted": "不计入 {{change}}。"
     }
   },
   "teamPage": {

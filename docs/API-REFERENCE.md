@@ -11,7 +11,7 @@
 
 # API reference
 
-Every endpoint this API serves — 783 of them, 489 behind auth —
+Every endpoint this API serves — 784 of them, 489 behind auth —
 read directly from the routers rather than written down, so it cannot drift.
 
 For *how* to authenticate a bot or script, and a task-oriented tour of the
@@ -1289,6 +1289,7 @@ Parties, the queue, matches and the matchmaking leaderboard (docs/design/matchma
 | `PUT` | `/api/matchmaking/matches/:slug/commends/:playerId` | public |
 | `GET` | `/api/matchmaking/players/:id/progress` | public |
 | `GET` | `/api/matchmaking/leaderboard` | public |
+| `GET` | `/api/matchmaking/players/:id/ratings` | public |
 | `GET` | `/api/matchmaking/players/:id/history` | public |
 | `POST` | `/api/matchmaking/admin/players/:id/xp` | admin |
 | `PUT` | `/api/matchmaking/admin/settings` | admin |

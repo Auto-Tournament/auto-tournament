@@ -320,10 +320,7 @@
     "resolving": "正在解析…",
     "playerNameLabel": "選手名稱",
     "playerNamePlaceholder": "選手",
-    "eloLabelNew": "初始 ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "留空則使用預設值（1500 Skill Rating）。",
-    "eloHelperEdit": "修改 ELO 將重置該選手的評分與歷史統計。此操作無法撤銷。",
     "isAdminLabel": "管理員（對所有比賽擁有遊戲內管理許可權）",
     "currentElo": "當前 ELO：{{value}}",
     "startingElo": "初始 ELO：{{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "可選，17–20 位數字。便於組織者透過 Discord 聯絡該選手，不會公開顯示。",
     "accountLabel": "{{account}} 帳號（可選）",
     "accountHelper": "用於 {{games}}。帳號 ID；當他們用 {{account}} 登入時，就會成為此玩家。",
-    "accountVerified": "已連結：對方已用 {{account}} 登入。只能由本人更改。"
+    "accountVerified": "已連結：對方已用 {{account}} 登入。只能由本人更改。",
+    "ratingHelper": "這裡可以使用 CS2 Premier 的 Rating。",
+    "matchmaking": {
+      "label": "也用於配對",
+      "now": "目前：{{list}}。",
+      "inMode": "{{mode}} 為 {{rating}}",
+      "noneIn": "{{mode}} 暫無",
+      "after": "三個模式都會變為 {{rating}}。"
+    }
   },
   "teamImportModal": {
     "title": "從 JSON 匯入戰隊",

@@ -15,6 +15,7 @@ import type {
   TournamentSetupSummary,
 } from '../../types';
 import { requiresVeto, validateMapCount, vetoMapRange } from './mapRules';
+import type { MatchRules } from '../../../module-sdk';
 import type { MapGameMode } from '../cs2.types';
 import { isMapMode } from '../maps/mapModes';
 import { changedLabels } from './matchPresetRules';
@@ -80,6 +81,8 @@ export interface Cs2TournamentSettings {
   veto?: boolean;
   /** Which address players get: only LAN, only internet, or both ('auto', absent). */
   connectVia?: 'auto' | 'lan' | 'public';
+  /** This tournament's own match rules; absent or null: the same as matchmaking. */
+  matchRules?: MatchRules | null;
   /** GOTV for this tournament's matches; a field left out is the site's (Settings › Spectators). */
   broadcast?: Cs2BroadcastSettings;
 }
@@ -148,6 +151,14 @@ function applyFields(into: Cs2TournamentSettings, source: Record<string, Untrust
   if (typeof source.veto === 'boolean') into.veto = source.veto;
   if (source.connectVia === 'lan' || source.connectVia === 'public' || source.connectVia === 'auto')
     into.connectVia = source.connectVia;
+  if (isRecord(source.matchRules)) {
+    const r = source.matchRules;
+    into.matchRules = {
+      ...(typeof r.halftimeSeconds === 'number' ? { halftimeSeconds: r.halftimeSeconds } : {}),
+      ...(r.teamDamage === true ? { teamDamage: true } : {}),
+      ...(typeof r.serverSettings === 'string' ? { serverSettings: r.serverSettings } : {}),
+    };
+  } else if (source.matchRules === null) into.matchRules = null;
   if (isRecord(source.broadcast)) {
     const b = source.broadcast;
     into.broadcast = {
@@ -226,6 +237,8 @@ export function cs2Patch(next: Cs2TournamentSettings): Record<string, Untrusted>
   // null goes back to the site's.
   if (next.autoStartMinutes !== undefined) stored.autoStartMinutes = next.autoStartMinutes;
   stored.veto = next.veto !== false;
+  // null goes back to matchmaking's.
+  if (next.matchRules !== undefined) stored.matchRules = next.matchRules;
   if (next.broadcast !== undefined) stored.broadcast = next.broadcast;
   if (next.skinRewards !== undefined) stored.skinRewards = next.skinRewards;
   if (next.highlights !== undefined) stored.highlights = next.highlights;
@@ -444,6 +457,7 @@ export const cs2TournamentSetup: TournamentSetupModel = {
       (old.esportsMode === true) !== (next.esportsMode === true) ||
       defaultAgentsOn(old) !== defaultAgentsOn(next) ||
       (old.autoStartMinutes ?? null) !== (next.autoStartMinutes ?? null) ||
+      JSON.stringify(old.matchRules ?? null) !== JSON.stringify(next.matchRules ?? null) ||
       [...RULE_FLAGS, ...RULE_COUNTS].some((k) => (old[k] ?? null) !== (next[k] ?? null))
     ) {
       changes.push({

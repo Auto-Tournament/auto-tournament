@@ -2461,6 +2461,14 @@
       "auto": "Entrambi (consigliato per giocatore)",
       "lan": "Solo LAN",
       "public": "Solo internet"
+    },
+    "ownRules": {
+      "title": "Regole partita",
+      "help": "Per ogni partita di questo torneo che non è ancora iniziata.",
+      "use": "Usa",
+      "same": "Le stesse del matchmaking",
+      "own": "Regole proprie per questo torneo",
+      "invalid": "Controlla le regole partita: un intervallo o un'impostazione del server non è valida."
     }
   },
   "library": {

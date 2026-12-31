@@ -24,6 +24,7 @@ import {
   SiteMark,
   useSiteMatchDefaults,
 } from './MatchSettingsParts';
+import { OwnMatchRules } from './OwnMatchRules';
 import { PrizeFields } from './PrizeFields';
 
 /**
@@ -63,6 +64,7 @@ export function Cs2MatchSettings({
   if ((value.connectVia ?? 'auto') !== 'auto') changed.add('connectVia');
   if (maxRounds !== 24) changed.add('maxRounds');
   if (overtimeOption !== 'enabled') changed.add('overtime');
+  if (value.matchRules) changed.add('matchRules');
   const setRule = (key: PresetKey, v: boolean | number | string) =>
     update(presetPatch(value, site, key, v));
   const choiceLabel = (key: 'tactical' | 'technical', v: string) => {
@@ -198,6 +200,7 @@ export function Cs2MatchSettings({
             maxRounds: 24,
             overtimeMode: 'enabled',
             overtimeSegments: null,
+            matchRules: null,
           })
         }
       />
@@ -330,6 +333,8 @@ export function Cs2MatchSettings({
         {ruleSelect('technical', TECHNICAL, 'tournament-technical')}
         {ruleSwitch('giveUpVote', 'tournament-give-up')}
       </Section>
+
+      <OwnMatchRules value={value} update={update} disabled={disabled} />
 
       <Section
         title={t('tournament.matchSettings.looks')}

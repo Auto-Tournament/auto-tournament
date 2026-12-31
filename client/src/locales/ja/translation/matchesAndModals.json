@@ -320,10 +320,7 @@
     "resolving": "解決中...",
     "playerNameLabel": "プレイヤー名",
     "playerNamePlaceholder": "プレイヤー",
-    "eloLabelNew": "初期 ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "空欄ならデフォルト(Skill Rating 1500)を使います。",
-    "eloHelperEdit": "ELO を変更するとプレイヤーのレーティングと統計がリセットされます。この操作は元に戻せません。",
     "isAdminLabel": "管理者(このサイトを管理。ゲームモジュールによってはゲーム内の権限も付与)",
     "currentElo": "現在の ELO:{{value}}",
     "startingElo": "開始時の ELO:{{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "任意。17〜20桁。主催者が Discord でこのプレイヤーに連絡できます。公開されることはありません。",
     "accountLabel": "{{account}} アカウント(任意)",
     "accountHelper": "{{games}} 用。アカウント ID です。{{account}} でサインインすると、このプレイヤーになります。",
-    "accountVerified": "連携済み:{{account}} でサインインしました。本人が変更します。"
+    "accountVerified": "連携済み:{{account}} でサインインしました。本人が変更します。",
+    "ratingHelper": "CS2 Premier のレーティングも使えます。",
+    "matchmaking": {
+      "label": "マッチメイキングにも使う",
+      "now": "現在、{{list}}です。",
+      "inMode": "{{mode}} は {{rating}}",
+      "noneIn": "{{mode}} はなし",
+      "after": "3つとも {{rating}} になります。"
+    }
   },
   "teamImportModal": {
     "title": "JSON からチームをインポート",

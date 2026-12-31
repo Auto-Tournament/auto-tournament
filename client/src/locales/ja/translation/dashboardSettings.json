@@ -417,7 +417,43 @@
       "short": "常にオン。プレイヤーは試合を探し、キューに入って承認し、空きサーバーでプレイします。",
       "saved": "保存しました",
       "saveFailed": "マッチメイキングの設定を保存できませんでした",
-      "loadFailed": "マッチメイキングの設定を読み込めませんでした"
+      "loadFailed": "マッチメイキングの設定を読み込めませんでした",
+      "rulesHint": "次に始まる試合から、すべてのマッチメイキングの試合に適用されます。",
+      "accept": {
+        "title": "試合の承認",
+        "hint": "試合が見つかってからマップの BAN/ピックまでの流れ。",
+        "time": "承認の制限時間",
+        "timeHelp": "プレイヤーが「承認」を押せる時間。{{min}}〜{{max}} 秒。",
+        "cooldown": "試合を見逃した・辞退したときのクールダウン",
+        "cooldownHelp": "プレイヤーは待ってからでないと再び検索できません。全員が同じ部屋にいるときはオフにしてください。",
+        "step_ordinal_one": "{{count}} 回目",
+        "step_ordinal_two": "{{count}} 回目",
+        "step_ordinal_few": "{{count}} 回目",
+        "step_ordinal_other": "{{count}} 回目",
+        "stepLast_ordinal_one": "{{count}} 回目以降",
+        "stepLast_ordinal_two": "{{count}} 回目以降",
+        "stepLast_ordinal_few": "{{count}} 回目以降",
+        "stepLast_ordinal_other": "{{count}} 回目以降",
+        "stepWait": "{{step}}、待ち時間",
+        "stepUnit": "{{step}}、単位",
+        "stepRemove": "{{step}}を削除",
+        "stepAdd": "段階を追加",
+        "stepsHelp": "24時間以内の回数で数えます。始まった試合から抜けた場合は、別のクールダウンがあります。",
+        "minutes": "分",
+        "hours": "時間"
+      },
+      "rating": {
+        "title": "レーティングとランキング",
+        "hint": "マッチメイキングには、トーナメントとは別のレーティングがあります。",
+        "scale": "レーティングの基準",
+        "scaleHelp": "CS2 Premier:プレイヤーは自分の Premier レーティングから始まり、検索範囲と1試合ごとのポイントもその基準に合わせます。",
+        "standard": "標準、最大 5,000",
+        "premier": "CS2 Premier",
+        "minGames": "ランキングで順位が付くまでの試合数",
+        "minGamesHelp": "試合数が足りないプレイヤーは、順位なしでほかのプレイヤーの下に表示されます。",
+        "matches_one": "試合",
+        "matches_other": "試合"
+      }
     },
     "groups": {
       "platform": "プラットフォーム"
@@ -1022,5 +1058,18 @@
       "offline": "オフライン",
       "unknown": "状態不明"
     }
+  },
+  "matchRuleFields": {
+    "title": "試合ルール",
+    "halftime": "ハーフタイム",
+    "halftimeHelp": "前半と後半の間の秒数。変更しなければ {{count}} 秒です。",
+    "seconds": "秒",
+    "teamDamage": "火炎、ナイフ、Zeus が味方にもダメージを与える",
+    "teamDamageHelp": "変更しなければオフです。オンにすると CS2 本来の設定(ダメージ 40%)になります。",
+    "more": "その他のサーバー設定",
+    "moreHelp": "1行に1つ、名前と値を入力します。上の項目にない設定に使います。",
+    "blocked": "{{name}} はここでは変更できません。",
+    "format": "{{line}} 行目には名前と値が必要です。",
+    "othersFine": "ほかの行は問題ありません。"
   }
 }

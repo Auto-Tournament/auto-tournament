@@ -320,10 +320,7 @@
     "resolving": "Mencari...",
     "playerNameLabel": "Nama pemain",
     "playerNamePlaceholder": "Pemain",
-    "eloLabelNew": "ELO awal",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Biarkan kosong untuk memakai bawaan (Skill Rating 1500).",
-    "eloHelperEdit": "Mengubah ELO akan mereset rating dan statistik pemain. Tindakan ini tidak bisa dibatalkan.",
     "isAdminLabel": "Admin (mengelola situs ini; modul game juga bisa memberi admin hak di dalam game)",
     "currentElo": "ELO saat ini: {{value}}",
     "startingElo": "ELO awal: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "Opsional. 17–20 digit. Memungkinkan penyelenggara menghubungi pemain ini di Discord. Tidak pernah ditampilkan publik.",
     "accountLabel": "Akun {{account}} (opsional)",
     "accountHelper": "Untuk {{games}}. ID akun; saat mereka masuk dengan {{account}}, mereka menjadi pemain ini.",
-    "accountVerified": "Tertaut: mereka masuk dengan {{account}}. Mereka sendiri yang mengubahnya."
+    "accountVerified": "Tertaut: mereka masuk dengan {{account}}. Mereka sendiri yang mengubahnya.",
+    "ratingHelper": "Rating CS2 Premier bisa dipakai di sini.",
+    "matchmaking": {
+      "label": "Pakai juga untuk matchmaking",
+      "now": "Sekarang {{list}}.",
+      "inMode": "{{rating}} di {{mode}}",
+      "noneIn": "belum ada di {{mode}}",
+      "after": "Ketiganya menjadi {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Impor tim dari JSON",

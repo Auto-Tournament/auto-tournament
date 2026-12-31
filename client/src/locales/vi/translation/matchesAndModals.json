@@ -320,10 +320,7 @@
     "resolving": "Đang tra cứu...",
     "playerNameLabel": "Tên người chơi",
     "playerNamePlaceholder": "Người chơi",
-    "eloLabelNew": "ELO ban đầu",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Để trống để dùng mặc định (Điểm kỹ năng 1500).",
-    "eloHelperEdit": "Thay đổi ELO sẽ đặt lại điểm và thống kê của người chơi. Thao tác này không thể hoàn tác.",
     "isAdminLabel": "Là quản trị viên (quản lý trang này; mô-đun game có thể cấp thêm quyền trong game cho quản trị viên)",
     "currentElo": "ELO hiện tại: {{value}}",
     "startingElo": "ELO ban đầu: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "Tùy chọn. 17–20 chữ số. Giúp ban tổ chức liên hệ người chơi này qua Discord. Không bao giờ hiển thị công khai.",
     "accountLabel": "Tài khoản {{account}} (tùy chọn)",
     "accountHelper": "Cho {{games}}. ID tài khoản; khi họ đăng nhập bằng {{account}}, họ sẽ trở thành người chơi này.",
-    "accountVerified": "Đã liên kết: họ đã đăng nhập bằng {{account}}. Họ tự thay đổi được."
+    "accountVerified": "Đã liên kết: họ đã đăng nhập bằng {{account}}. Họ tự thay đổi được.",
+    "ratingHelper": "Có thể nhập điểm CS2 Premier ở đây.",
+    "matchmaking": {
+      "label": "Dùng cả cho đấu xếp trận",
+      "now": "Hiện tại: {{list}}.",
+      "inMode": "{{rating}} ở {{mode}}",
+      "noneIn": "chưa có ở {{mode}}",
+      "after": "Cả ba sẽ thành {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Nhập đội từ JSON",

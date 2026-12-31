@@ -743,7 +743,6 @@
       "leaveQueue": "Forlad køen",
       "level": "Dit niveau",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Seneste",
       "noRecent": "Ingen kampe endnu.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Matchmaking-stige →",
       "title": "Rangliste",
-      "subtitle_one": "Spillere med {{count}} eller flere kampe de seneste 30 dage.",
-      "subtitle_other": "Spillere med {{count}} eller flere kampe de seneste 30 dage.",
       "empty_one": "Ingen endnu. Spil {{count}} kamp på 30 dage for at blive vist her.",
       "empty_other": "Ingen endnu. Spil {{count}} kampe på 30 dage for at blive vist her.",
-      "level": "Niveau",
       "games": "Kampe",
-      "winRate": "Vundet"
+      "winRate": "Vundet",
+      "heading": "Matchmaking-rangliste",
+      "window": "{{mode}}, de seneste 30 dage",
+      "place": "Plads",
+      "unplaced": "Ikke placeret endnu",
+      "unplacedHint_one": "Spil {{count}} kamp for at få en plads.",
+      "unplacedHint_other": "Spil {{count}} kampe for at få en plads.",
+      "ofNeeded": "{{count}} af {{needed}}"
     },
     "admin": {
       "title": "Kø (admins)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Vælger banen…",
       "picked": "Bane: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Banevetoet er i gang",
+        "server": "Din server starter",
+        "join": "Din server er klar",
+        "live": "Din kamp er live"
+      },
+      "turn": {
+        "ban": {
+          "own": "Dit hold skal banne nu",
+          "other": "Det andet hold skal banne nu"
+        },
+        "pick": {
+          "own": "Dit hold skal picke nu",
+          "other": "Det andet hold skal picke nu"
+        },
+        "side_pick": {
+          "own": "Dit hold skal vælge side nu",
+          "other": "Det andet hold skal vælge side nu"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Banen er {{map}}",
+      "score": "{{own}}-{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Du kan søge efter en ny kamp, når den her er slut.",
+      "goToVote": "Gå til vetoet"
+    },
+    "rating": {
+      "title": "Matchmaking-rating",
+      "playHint": "Ændrer sig med hver kamp, du finder her.",
+      "profileHint": "Ændrer sig med kampe fundet under Spil",
+      "noMatches": "Ingen kampe endnu",
+      "record": "{{won}} vundet, {{lost}} tabt",
+      "none": "Ingen rating endnu",
+      "noneHint": "Spil en {{mode}} for at få en"
     }
   },
   "chat": {

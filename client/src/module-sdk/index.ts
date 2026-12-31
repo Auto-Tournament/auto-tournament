@@ -142,6 +142,9 @@ export type {
   Fact,
   FactGridProps,
 } from '../components/common/ui';
+// Match rules, the same fields as Settings › Matchmaking (client API 0.2.35)
+export { MatchRulesFields } from '../components/matchRules/MatchRulesFields';
+export { matchRulesValid, type MatchRules } from '../components/matchRules/serverSettings';
 export { PlayerAvatar } from '../components/player/PlayerAvatar';
 export { PlayerChip } from '../components/player/PlayerChip';
 // Highlights are videos any game can have (client API 0.2.14): the player,

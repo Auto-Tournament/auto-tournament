@@ -18,7 +18,8 @@ import {
 } from '../services/playerService';
 import { abbreviateId, isValidDiscordId, parseDiscordIdEdit } from '../utils/discordId';
 import { getRatingHistory } from '../services/ratingService';
-import { MAX_DISPLAY_ELO } from '../utils/ratingMath';
+import { matchmakingService } from '../services/matchmaking/matchmakingService';
+import { MAX_DISPLAY_ELO, MIN_DISPLAY_ELO } from '../utils/ratingMath';
 import { steamService } from '../services/steamService';
 import { requireAuth, requireIntegratorAuth, requestActorId } from '../middleware/auth';
 import { bulkRemovesEveryAdmin, removesLastAdmin } from '../utils/adminRules';
@@ -1567,6 +1568,10 @@ router.get('/:playerId/current-match', async (req: Request, res: Response) => {
  *                     averageAdr: { type: number }
  *                     recentForm: { type: string }
  *                 ratingHistory: { type: array, items: { type: object } }
+ *                 ratingChanges:
+ *                   type: array
+ *                   description: Ratings an admin set by hand, newest first. They are not part of a win or loss.
+ *                   items: { type: object }
  *                 matches:
  *                   type: array
  *                   description: Deduplicated match history; each row includes `game`.
@@ -1607,6 +1612,17 @@ router.get('/:playerId/summary', async (req: Request, res: Response) => {
     const ratingHistory = await getRatingHistory(
       playerId,
       tournamentId ? parseInt(tournamentId as string, 10) : undefined
+    );
+
+    // Ratings an admin set by hand: the chart marks them, and they are no win or loss.
+    const ratingChanges = await db.queryAsync<{
+      game: string;
+      elo_before: number;
+      elo_after: number;
+      created_at: number;
+    }>(
+      'SELECT game, elo_before, elo_after, created_at FROM player_rating_changes WHERE player_id = ? ORDER BY created_at DESC, id DESC LIMIT 100',
+      [playerId]
     );
 
     // Match history (same as /:playerId/matches) but deduplicated by slug
@@ -1878,6 +1894,7 @@ router.get('/:playerId/summary', async (req: Request, res: Response) => {
         worstAdrMatch,
       },
       ratingHistory,
+      ratingChanges,
       matches,
       games,
       trophies,
@@ -2351,7 +2368,8 @@ const LAST_ADMIN_ERROR =
  * PUT /api/players/:playerId
  * Update a player (admin only). `isAdmin` grants or removes admin; removing
  * it from the only admin is refused (409). Admin changes are logged with the
- * acting admin.
+ * acting admin. `matchmakingElo` also sets the player's matchmaking rating, in
+ * every mode.
  */
 router.put('/:playerId', async (req: Request, res: Response) => {
   try {
@@ -2363,6 +2381,21 @@ router.put('/:playerId', async (req: Request, res: Response) => {
     }
     if (input.game !== undefined && (typeof input.game !== 'string' || !input.game.trim())) {
       return res.status(400).json({ success: false, error: 'game must be a game id, such as cs2' });
+    }
+    const matchmakingElo = (req.body as { matchmakingElo?: Untrusted }).matchmakingElo;
+    if (
+      matchmakingElo !== undefined &&
+      !(
+        typeof matchmakingElo === 'number' &&
+        Number.isFinite(matchmakingElo) &&
+        matchmakingElo >= MIN_DISPLAY_ELO &&
+        matchmakingElo <= MAX_DISPLAY_ELO
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: `matchmakingElo must be a number from ${MIN_DISPLAY_ELO} to ${MAX_DISPLAY_ELO}`,
+      });
     }
     const before = await playerService.getPlayerById(playerId);
     const adminChange =
@@ -2390,6 +2423,13 @@ router.put('/:playerId', async (req: Request, res: Response) => {
       return res.status(404).json({
         success: false,
         error: `Player '${playerId}' not found`,
+      });
+    }
+
+    if (matchmakingElo !== undefined) {
+      await matchmakingService.setPlayerRating(playerId, Math.round(matchmakingElo));
+      log.info(`[AUDIT] Matchmaking rating of ${playerId} set to ${Math.round(matchmakingElo)}`, {
+        actor: requestActorId(req),
       });
     }
 

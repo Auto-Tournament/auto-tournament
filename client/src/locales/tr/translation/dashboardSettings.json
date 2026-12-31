@@ -417,7 +417,43 @@
       "short": "Her zaman açık. Oyuncular maç arar, sıraya girip kabul eder, sonra boş bir sunucuda oynar.",
       "saved": "Kaydedildi",
       "saveFailed": "Eşleştirme ayarları kaydedilemedi",
-      "loadFailed": "Eşleştirme ayarları yüklenemedi"
+      "loadFailed": "Eşleştirme ayarları yüklenemedi",
+      "rulesHint": "Bir sonraki başlayan maçtan itibaren her eşleştirme maçı için.",
+      "accept": {
+        "title": "Maçı kabul etme",
+        "hint": "Maçın bulunması ile harita vetosu arasında olanlar.",
+        "time": "Kabul süresi",
+        "timeHelp": "Oyuncuların Kabul et düğmesine basmak için ne kadar süresi olduğu, {{min}} ile {{max}} saniye arası.",
+        "cooldown": "Kaçırılan veya reddedilen maç için bekleme cezası",
+        "cooldownHelp": "Oyuncular yeniden arama yapmadan önce bekler. Herkes aynı odada oturuyorsa kapat.",
+        "step_ordinal_one": "{{count}}. kez",
+        "step_ordinal_two": "{{count}}. kez",
+        "step_ordinal_few": "{{count}}. kez",
+        "step_ordinal_other": "{{count}}. kez",
+        "stepLast_ordinal_one": "{{count}}. kez ve sonrası",
+        "stepLast_ordinal_two": "{{count}}. kez ve sonrası",
+        "stepLast_ordinal_few": "{{count}}. kez ve sonrası",
+        "stepLast_ordinal_other": "{{count}}. kez ve sonrası",
+        "stepWait": "{{step}}, bekleme",
+        "stepUnit": "{{step}}, birim",
+        "stepRemove": "Kaldır: {{step}}",
+        "stepAdd": "Adım ekle",
+        "stepsHelp": "24 saat üzerinden sayılır. Başlamış bir maçtan ayrılmanın ayrı bir bekleme cezası vardır.",
+        "minutes": "dakika",
+        "hours": "saat"
+      },
+      "rating": {
+        "title": "Puan ve sıralama",
+        "hint": "Eşleştirmenin turnuvalardan ayrı, kendi puanı vardır.",
+        "scale": "Puan ölçeği",
+        "scaleHelp": "CS2 Premier: oyuncular kendi Premier puanıyla başlar, arama aralığı ve maç başına puan da bu ölçeğe göre belirlenir.",
+        "standard": "Standart, en fazla 5.000",
+        "premier": "CS2 Premier",
+        "minGames": "Sıralamaya girmek için gereken maç",
+        "minGamesHelp": "Daha az maçı olan oyuncular diğerlerinin altında, sıra numarası olmadan listelenir.",
+        "matches_one": "maç",
+        "matches_other": "maç"
+      }
     },
     "groups": {
       "platform": "Platform"
@@ -1022,5 +1058,18 @@
       "offline": "Çevrimdışı",
       "unknown": "Durum bilinmiyor"
     }
+  },
+  "matchRuleFields": {
+    "title": "Maç kuralları",
+    "halftime": "Devre arası",
+    "halftimeHelp": "İki yarı arasındaki saniye. Değiştirmezsen {{count}}.",
+    "seconds": "saniye",
+    "teamDamage": "Ateş, bıçak ve Zeus takım arkadaşlarına hasar verir",
+    "teamDamageHelp": "Değiştirmezsen kapalı. Açıkken CS2'nin kendi ayarı kullanılır, %40 hasar.",
+    "more": "Diğer sunucu ayarları",
+    "moreHelp": "Her satıra bir tane, ad ve değer. Yukarıdaki seçeneklerin kapsamadığı her şey için.",
+    "blocked": "{{name}} burada değiştirilemez.",
+    "format": "{{line}}. satırda bir ad ve bir değer olmalı.",
+    "othersFine": "Diğer satırlarda sorun yok."
   }
 }

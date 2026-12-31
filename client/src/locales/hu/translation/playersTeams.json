@@ -69,7 +69,6 @@
       "lastN": "Utolsó {{count}}"
     },
     "stats": {
-      "rating": "ÉRTÉKELÉS",
       "matches": "MECCSEK",
       "winRate": "GYŐZELMI ARÁNY",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Értékelés",
       "noHistory": "Még nincs elég meccs a trend ábrázolásához",
-      "ariaLabel": "Értékelési trend, {{from}} – {{to}}",
-      "window": "utolsó {{count}} meccs"
+      "ariaLabel": "Értékelési trend, {{from}} – {{to}}"
     },
     "recentMatches": {
       "title": "Legutóbbi meccsek",
@@ -154,6 +152,15 @@
       "loss": "Vereség",
       "range": "{{from}}–{{to}} / {{total}}",
       "pages": "Meccsoldalak"
+    },
+    "tournamentRating": {
+      "title": "Versenyértékelés",
+      "hint": "Csak versenymeccsekkel változik",
+      "inLast_one": "az utolsó meccsen",
+      "inLast_other": "az utolsó {{count}} meccsen",
+      "adminChange": "A szaggatott vonal egy admin módosítása ({{date}}).",
+      "adminChanges": "A szaggatott vonalak egy admin módosításai.",
+      "notCounted": "Nincs benne ebben: {{change}}."
     }
   },
   "teamPage": {

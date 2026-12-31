@@ -1021,6 +1021,22 @@ export interface GameIntegration<D extends IntegrationData = IntegrationData> {
   /** The map pools an admin can pick per matchmaking mode (CS2: the enabled map pools). */
   matchmakingPools?(): Promise<Array<{ id: number; name: string; maps: number }>>;
   /**
+   * The match rules an admin sets for matchmaking, in the game's own shape (CS2: halftime, team
+   * damage, server settings). The core stores them and shows the game's errors.
+   */
+  matchmakingRules?: {
+    /** The rules to store, or why they are not valid (`lines`: the lines of text at fault). */
+    validate(input: Untrusted): {
+      rules?: object;
+      error?: string;
+      lines?: Array<{ line: number; name: string; reason: string }>;
+    };
+    /** Stored rules, for the settings page. */
+    parse(stored: string | null): object;
+    /** Stored rules as cvars for a match config. */
+    cvars(stored: string | null): Record<string, string | number>;
+  };
+  /**
    * How long a freed resource rests before the next match (CS2: the server
    * grace period). The core waits this long between shuffle rounds; 0 when
    * omitted.

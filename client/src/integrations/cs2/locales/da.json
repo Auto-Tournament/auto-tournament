@@ -2401,6 +2401,14 @@
       "auto": "Begge (anbefales pr. spiller)",
       "lan": "Kun LAN",
       "public": "Kun internet"
+    },
+    "ownRules": {
+      "title": "Kampregler",
+      "help": "For alle kampe i denne turnering, der ikke er startet endnu.",
+      "use": "Brug",
+      "same": "Samme som matchmaking",
+      "own": "Egne regler for denne turnering",
+      "invalid": "Tjek kampreglerne: en halvleg eller en serverindstilling er ikke gyldig."
     }
   },
   "library": {

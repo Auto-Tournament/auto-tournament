@@ -101,4 +101,56 @@ test.describe.serial('Settings UI', () => {
       await expect(delay).toHaveValue('30');
     }
   );
+
+  test(
+    'matchmaking: accept time, cooldown steps, rating and match rules save',
+    { tag: ['@ui', '@settings', '@matchmaking'] },
+    async ({ page }) => {
+      const status = async () =>
+        (await (await page.request.get('/api/matchmaking/status')).json()) as Record<
+          string,
+          unknown
+        >;
+      const before = await status();
+      try {
+        await page.goto('/manage/settings?section=matchmaking');
+        const seconds = page.getByTestId('settings-mm-accept-seconds');
+        await expect(seconds).toHaveValue('20', { timeout: 15000 });
+        await seconds.fill('45');
+        await seconds.blur();
+        await expect.poll(async () => (await status()).acceptSeconds).toBe(45);
+
+        await expect(page.getByTestId('settings-mm-step-4')).toContainText('4th time and later');
+        await page.getByTestId('settings-mm-step-4-remove').click();
+        await expect(page.getByTestId('settings-mm-step-4')).toHaveCount(0);
+        await expect(page.getByTestId('settings-mm-step-3')).toContainText('3rd time and later');
+        await expect
+          .poll(async () => (await status()).declineCooldown)
+          .toEqual({ enabled: true, steps: [120, 600, 3600] });
+
+        await page.getByTestId('settings-mm-min-games').fill('5');
+        await page.getByTestId('settings-mm-min-games').blur();
+        await expect.poll(async () => (await status()).leaderboardMinGames).toBe(5);
+
+        // A line that cannot be used says so while typing, and Save waits.
+        const more = page.getByTestId('settings-mm-rules-more');
+        await more.fill('mp_freezetime 12\nmp_teammates_are_enemies 1');
+        await expect(page.getByTestId('settings-mm-rules-more-error')).toContainText(
+          "mp_teammates_are_enemies can't be changed here."
+        );
+        await expect(page.getByTestId('settings-mm-rules-save')).toBeDisabled();
+        await more.fill('mp_freezetime 12');
+        await page.getByTestId('settings-mm-rules-halftime').fill('30');
+        await page.getByTestId('settings-mm-rules-save').click();
+        await expect
+          .poll(async () => (await status()).matchRules)
+          .toEqual({ halftimeSeconds: 30, serverSettings: 'mp_freezetime 12' });
+      } finally {
+        const { acceptSeconds, declineCooldown, leaderboardMinGames, matchRules } = before;
+        await page.request.put('/api/matchmaking/admin/settings', {
+          data: { acceptSeconds, declineCooldown, leaderboardMinGames, matchRules },
+        });
+      }
+    }
+  );
 });

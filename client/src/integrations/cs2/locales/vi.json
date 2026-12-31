@@ -2401,6 +2401,14 @@
       "auto": "Cả hai (gợi ý theo từng người chơi)",
       "lan": "Chỉ LAN",
       "public": "Chỉ internet"
+    },
+    "ownRules": {
+      "title": "Luật trận",
+      "help": "Cho mọi trận chưa bắt đầu trong giải đấu này.",
+      "use": "Dùng",
+      "same": "Giống đấu xếp trận",
+      "own": "Luật riêng cho giải đấu này",
+      "invalid": "Hãy kiểm tra luật trận: thời gian nghỉ giữa trận hoặc một cài đặt máy chủ không hợp lệ."
     }
   },
   "library": {

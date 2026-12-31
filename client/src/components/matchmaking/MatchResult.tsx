@@ -49,16 +49,13 @@ interface Result {
       mvps: number | null;
     }>;
   }>;
-  rating: { before: number; after: number; sigmaBefore: number; sigmaAfter: number } | null;
+  rating: { eloBefore: number; eloAfter: number } | null;
   xp: Array<{ reason: string; amount: number }>;
   progress: { level: number; totalXp: number; intoLevel: number; forNext: number };
   commendsGiven: Array<{ playerId: string; value: number; tag: string | null }>;
 }
 
 const DOWN_TAGS = ['toxic', 'griefing', 'afk', 'other'] as const;
-
-/** Display Elo from OpenSkill (utils/ratingMath on the API: ordinal × 200 + 1500). */
-const elo = (mu: number, sigma: number) => Math.round((mu - 3 * sigma) * 200 + 1500);
 
 export function MatchResult({ matchSlug, modeLabel }: { matchSlug: string; modeLabel?: string }) {
   const { t } = useTranslation();
@@ -104,21 +101,36 @@ export function MatchResult({ matchSlug, modeLabel }: { matchSlug: string; modeL
 
   const given = new Map(result.commendsGiven.map((c) => [c.playerId, c]));
   const xpTotal = result.xp.reduce((n, x) => n + x.amount, 0);
-  const ratingDelta = result.rating
-    ? elo(result.rating.after, result.rating.sigmaAfter) -
-      elo(result.rating.before, result.rating.sigmaBefore)
-    : null;
+  const ratingDelta = result.rating ? result.rating.eloAfter - result.rating.eloBefore : null;
 
   // Won, lost or drew, from your side: maps won against maps lost.
   const mine = result.myTeam ?? null;
-  const mapsWon = result.maps.filter((m) => (mine === 1 ? m.team1 > m.team2 : m.team2 > m.team1)).length;
-  const mapsLost = result.maps.filter((m) => (mine === 1 ? m.team1 < m.team2 : m.team2 < m.team1)).length;
-  const outcome = mine === null || result.maps.length === 0 ? null : mapsWon > mapsLost ? 'win' : mapsWon < mapsLost ? 'loss' : 'draw';
-  const outcomeColor = outcome === 'win' ? tokens.color.pick : outcome === 'loss' ? tokens.color.ban : tokens.color.ink2;
+  const mapsWon = result.maps.filter((m) =>
+    mine === 1 ? m.team1 > m.team2 : m.team2 > m.team1
+  ).length;
+  const mapsLost = result.maps.filter((m) =>
+    mine === 1 ? m.team1 < m.team2 : m.team2 < m.team1
+  ).length;
+  const outcome =
+    mine === null || result.maps.length === 0
+      ? null
+      : mapsWon > mapsLost
+        ? 'win'
+        : mapsWon < mapsLost
+          ? 'loss'
+          : 'draw';
+  const outcomeColor =
+    outcome === 'win'
+      ? tokens.color.pick
+      : outcome === 'loss'
+        ? tokens.color.ban
+        : tokens.color.ink2;
   const scoreLine = result.maps
     .map((m) => (mine === 2 ? `${m.team2} – ${m.team1}` : `${m.team1} – ${m.team2}`))
     .join(', ');
-  const meRow = result.scoreboard.flatMap((team) => team.players).find((p) => p.id === playerSteamId);
+  const meRow = result.scoreboard
+    .flatMap((team) => team.players)
+    .find((p) => p.id === playerSteamId);
   const minutes = result.durationSeconds ? Math.round(result.durationSeconds / 60) : null;
   const facts = [
     result.maps.map((m, i) => m.map ?? t('matchmaking.result.map', { n: i + 1 })).join(', '),
@@ -127,7 +139,10 @@ export function MatchResult({ matchSlug, modeLabel }: { matchSlug: string; modeL
   ].filter(Boolean);
   const tiles = meRow
     ? [
-        { label: 'K / D / A', value: `${meRow.kills ?? '–'} / ${meRow.deaths ?? '–'} / ${meRow.assists ?? '–'}` },
+        {
+          label: 'K / D / A',
+          value: `${meRow.kills ?? '–'} / ${meRow.deaths ?? '–'} / ${meRow.assists ?? '–'}`,
+        },
         { label: 'ADR', value: meRow.adr !== null ? String(Math.round(meRow.adr)) : '–' },
         { label: 'HS%', value: meRow.hsPercent !== null ? `${meRow.hsPercent}%` : '–' },
         { label: 'MVP', value: meRow.mvps !== null ? String(meRow.mvps) : '–' },
@@ -141,11 +156,27 @@ export function MatchResult({ matchSlug, modeLabel }: { matchSlug: string; modeL
           <Box sx={{ mb: 2 }} data-testid="mm-result-outcome">
             <Typography
               component="h2"
-              sx={{ m: 0, fontFamily: fontDisplay, fontWeight: 700, fontSize: { xs: '2.25rem', md: '3rem' }, letterSpacing: '0.02em', lineHeight: 1, color: outcomeColor }}
+              sx={{
+                m: 0,
+                fontFamily: fontDisplay,
+                fontWeight: 700,
+                fontSize: { xs: '2.25rem', md: '3rem' },
+                letterSpacing: '0.02em',
+                lineHeight: 1,
+                color: outcomeColor,
+              }}
             >
               {t(`matchmaking.result.outcome.${outcome}`)}
             </Typography>
-            <Typography sx={{ mt: 0.75, fontFamily: fontDisplay, fontSize: '1.5rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+            <Typography
+              sx={{
+                mt: 0.75,
+                fontFamily: fontDisplay,
+                fontSize: '1.5rem',
+                fontWeight: 600,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
               {scoreLine}
             </Typography>
             <Typography sx={{ color: tokens.color.muted }}>{facts.join(' · ')}</Typography>
@@ -156,8 +187,13 @@ export function MatchResult({ matchSlug, modeLabel }: { matchSlug: string; modeL
             <SectionHead title={t('matchmaking.result.title')} />
             <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
               {result.maps.map((m, i) => (
-                <Typography key={i} sx={{ fontVariantNumeric: 'tabular-nums' }} data-testid="mm-result-map">
-                  {m.map ?? t('matchmaking.result.map', { n: i + 1 })}: <strong>{m.team1}</strong> – <strong>{m.team2}</strong>
+                <Typography
+                  key={i}
+                  sx={{ fontVariantNumeric: 'tabular-nums' }}
+                  data-testid="mm-result-map"
+                >
+                  {m.map ?? t('matchmaking.result.map', { n: i + 1 })}: <strong>{m.team1}</strong> –{' '}
+                  <strong>{m.team2}</strong>
                 </Typography>
               ))}
             </Stack>
@@ -171,12 +207,34 @@ export function MatchResult({ matchSlug, modeLabel }: { matchSlug: string; modeL
             </Typography>
             <Box
               data-testid="mm-result-your-game"
-              sx={{ mt: 0.75, display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))' }, gap: 1 }}
+              sx={{
+                mt: 0.75,
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: 'repeat(2, minmax(0, 1fr))',
+                  sm: 'repeat(4, minmax(0, 1fr))',
+                },
+                gap: 1,
+              }}
             >
               {tiles.map((tile) => (
-                <Box key={tile.label} sx={{ p: 1.5, borderRadius: '14px', bgcolor: tokens.color.paper3 }}>
-                  <Typography sx={{ fontSize: '0.75rem', color: tokens.color.muted }}>{tile.label}</Typography>
-                  <Typography sx={{ fontFamily: fontDisplay, fontSize: '1.375rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{tile.value}</Typography>
+                <Box
+                  key={tile.label}
+                  sx={{ p: 1.5, borderRadius: '14px', bgcolor: tokens.color.paper3 }}
+                >
+                  <Typography sx={{ fontSize: '0.75rem', color: tokens.color.muted }}>
+                    {tile.label}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontFamily: fontDisplay,
+                      fontSize: '1.375rem',
+                      fontWeight: 700,
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {tile.value}
+                  </Typography>
                 </Box>
               ))}
             </Box>
@@ -235,103 +293,114 @@ export function MatchResult({ matchSlug, modeLabel }: { matchSlug: string; modeL
       </Panel>
 
       <Collapse in={fullBoard} unmountOnExit>
-      <Stack spacing={2}>
-      {result.scoreboard.map((team) => (
-        <Panel key={team.team} sx={{ p: { xs: 1, sm: 2 }, overflowX: 'auto' }}>
-          <SectionHead title={t('matchmaking.room.teamLetter', { letter: team.team === 1 ? 'A' : 'B' })} />
-          <Table size="small" aria-label={t('matchmaking.room.teamLetter', { letter: team.team === 1 ? 'A' : 'B' })}>
-            <TableHead>
-              <TableRow>
-                <TableCell>{t('matchmaking.result.player')}</TableCell>
-                <TableCell align="right">K</TableCell>
-                <TableCell align="right">D</TableCell>
-                <TableCell align="right">A</TableCell>
-                <TableCell align="right">ADR</TableCell>
-                <TableCell align="right">HS%</TableCell>
-                <TableCell align="right">MVP</TableCell>
-                <TableCell align="right">{t('matchmaking.result.commend')}</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {team.players.map((p) => {
-                const mine = p.id === playerSteamId;
-                const g = given.get(p.id);
-                return (
-                  <TableRow key={p.id} selected={mine} data-testid={`mm-row-${p.id}`}>
-                    <TableCell sx={{ fontWeight: mine ? 700 : 400 }}>{p.name}</TableCell>
-                    <TableCell align="right">{p.kills ?? '–'}</TableCell>
-                    <TableCell align="right">{p.deaths ?? '–'}</TableCell>
-                    <TableCell align="right">{p.assists ?? '–'}</TableCell>
-                    <TableCell align="right">{p.adr !== null ? Math.round(p.adr) : '–'}</TableCell>
-                    <TableCell align="right">{p.hsPercent ?? '–'}</TableCell>
-                    <TableCell align="right">{p.mvps ?? '–'}</TableCell>
-                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                      {!mine && result.status === 'completed' && (
-                        <>
-                          <Tooltip title={t('matchmaking.result.thumbsUp')}>
-                            <IconButton
-                              size="small"
-                              aria-label={t('matchmaking.result.thumbsUpFor', { name: p.name })}
-                              aria-pressed={g?.value === 1}
-                              color={g?.value === 1 ? 'primary' : 'default'}
-                              onClick={() => void commend(p.id, 1)}
-                              data-testid={`mm-up-${p.id}`}
-                            >
-                              <ThumbsUpIcon
-                                size={18}
-                                weight={g?.value === 1 ? 'fill' : 'regular'}
-                              />
-                            </IconButton>
-                          </Tooltip>
-                          {downFor === p.id ? (
-                            <Select
-                              size="small"
-                              value=""
-                              displayEmpty
-                              autoFocus
-                              open
-                              onClose={() => setDownFor(null)}
-                              onChange={(e) => void commend(p.id, -1, String(e.target.value))}
-                              inputProps={{ 'aria-label': t('matchmaking.result.downReason') }}
-                              sx={{ minWidth: 120 }}
-                            >
-                              <MenuItem value="" disabled>
-                                {t('matchmaking.result.downReason')}
-                              </MenuItem>
-                              {DOWN_TAGS.map((tag) => (
-                                <MenuItem key={tag} value={tag}>
-                                  {t(`matchmaking.result.downTag.${tag}`)}
-                                </MenuItem>
-                              ))}
-                            </Select>
-                          ) : (
-                            <Tooltip title={t('matchmaking.result.thumbsDown')}>
-                              <IconButton
-                                size="small"
-                                aria-label={t('matchmaking.result.thumbsDownFor', { name: p.name })}
-                                aria-pressed={g?.value === -1}
-                                color={g?.value === -1 ? 'error' : 'default'}
-                                onClick={() => setDownFor(p.id)}
-                                data-testid={`mm-down-${p.id}`}
-                              >
-                                <ThumbsDownIcon
-                                  size={18}
-                                  weight={g?.value === -1 ? 'fill' : 'regular'}
-                                />
-                              </IconButton>
-                            </Tooltip>
-                          )}
-                        </>
-                      )}
-                    </TableCell>
+        <Stack spacing={2}>
+          {result.scoreboard.map((team) => (
+            <Panel key={team.team} sx={{ p: { xs: 1, sm: 2 }, overflowX: 'auto' }}>
+              <SectionHead
+                title={t('matchmaking.room.teamLetter', { letter: team.team === 1 ? 'A' : 'B' })}
+              />
+              <Table
+                size="small"
+                aria-label={t('matchmaking.room.teamLetter', {
+                  letter: team.team === 1 ? 'A' : 'B',
+                })}
+              >
+                <TableHead>
+                  <TableRow>
+                    <TableCell>{t('matchmaking.result.player')}</TableCell>
+                    <TableCell align="right">K</TableCell>
+                    <TableCell align="right">D</TableCell>
+                    <TableCell align="right">A</TableCell>
+                    <TableCell align="right">ADR</TableCell>
+                    <TableCell align="right">HS%</TableCell>
+                    <TableCell align="right">MVP</TableCell>
+                    <TableCell align="right">{t('matchmaking.result.commend')}</TableCell>
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </Panel>
-      ))}
-      </Stack>
+                </TableHead>
+                <TableBody>
+                  {team.players.map((p) => {
+                    const mine = p.id === playerSteamId;
+                    const g = given.get(p.id);
+                    return (
+                      <TableRow key={p.id} selected={mine} data-testid={`mm-row-${p.id}`}>
+                        <TableCell sx={{ fontWeight: mine ? 700 : 400 }}>{p.name}</TableCell>
+                        <TableCell align="right">{p.kills ?? '–'}</TableCell>
+                        <TableCell align="right">{p.deaths ?? '–'}</TableCell>
+                        <TableCell align="right">{p.assists ?? '–'}</TableCell>
+                        <TableCell align="right">
+                          {p.adr !== null ? Math.round(p.adr) : '–'}
+                        </TableCell>
+                        <TableCell align="right">{p.hsPercent ?? '–'}</TableCell>
+                        <TableCell align="right">{p.mvps ?? '–'}</TableCell>
+                        <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                          {!mine && result.status === 'completed' && (
+                            <>
+                              <Tooltip title={t('matchmaking.result.thumbsUp')}>
+                                <IconButton
+                                  size="small"
+                                  aria-label={t('matchmaking.result.thumbsUpFor', { name: p.name })}
+                                  aria-pressed={g?.value === 1}
+                                  color={g?.value === 1 ? 'primary' : 'default'}
+                                  onClick={() => void commend(p.id, 1)}
+                                  data-testid={`mm-up-${p.id}`}
+                                >
+                                  <ThumbsUpIcon
+                                    size={18}
+                                    weight={g?.value === 1 ? 'fill' : 'regular'}
+                                  />
+                                </IconButton>
+                              </Tooltip>
+                              {downFor === p.id ? (
+                                <Select
+                                  size="small"
+                                  value=""
+                                  displayEmpty
+                                  autoFocus
+                                  open
+                                  onClose={() => setDownFor(null)}
+                                  onChange={(e) => void commend(p.id, -1, String(e.target.value))}
+                                  inputProps={{ 'aria-label': t('matchmaking.result.downReason') }}
+                                  sx={{ minWidth: 120 }}
+                                >
+                                  <MenuItem value="" disabled>
+                                    {t('matchmaking.result.downReason')}
+                                  </MenuItem>
+                                  {DOWN_TAGS.map((tag) => (
+                                    <MenuItem key={tag} value={tag}>
+                                      {t(`matchmaking.result.downTag.${tag}`)}
+                                    </MenuItem>
+                                  ))}
+                                </Select>
+                              ) : (
+                                <Tooltip title={t('matchmaking.result.thumbsDown')}>
+                                  <IconButton
+                                    size="small"
+                                    aria-label={t('matchmaking.result.thumbsDownFor', {
+                                      name: p.name,
+                                    })}
+                                    aria-pressed={g?.value === -1}
+                                    color={g?.value === -1 ? 'error' : 'default'}
+                                    onClick={() => setDownFor(p.id)}
+                                    data-testid={`mm-down-${p.id}`}
+                                  >
+                                    <ThumbsDownIcon
+                                      size={18}
+                                      weight={g?.value === -1 ? 'fill' : 'regular'}
+                                    />
+                                  </IconButton>
+                                </Tooltip>
+                              )}
+                            </>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </Panel>
+          ))}
+        </Stack>
       </Collapse>
     </Stack>
   );

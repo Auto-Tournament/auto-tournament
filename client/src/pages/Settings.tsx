@@ -1,7 +1,7 @@
 import { DiscordBotLinkCard } from '../components/settings/DiscordBotLinkCard';
 import { pageTitle } from '../utils/pageTitle';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { PageHead, Panel } from '../components/common/ui';
+import { PageHead } from '../components/common/ui';
 import { useSnackbar } from '../contexts/SnackbarContext';
 import {
   Box,
@@ -32,6 +32,7 @@ import {
   type ExperimentalFeatureState,
 } from '../components/settings/ExperimentalCard';
 import { SignInProvidersCard } from '../components/settings/SignInProvidersCard';
+import { SettingsCard } from '../components/settings/SettingsCard';
 import { SettingsCardHead, SettingsRow } from '../components/settings/SettingsRow';
 import { SignupInvitesRow } from '../components/settings/SignupInvitesRow';
 import { useInstalledIntegrations } from '../integrations/registry';
@@ -84,24 +85,6 @@ const MOVED_SECTIONS: Record<string, string> = {
   'cs2:skins': '/manage/skins',
   'cs2:inventories': '/manage/skins',
 };
-
-/** The open section's card (`settings-<key>`). */
-function SettingsCard({ cardKey, children }: { cardKey: string; children: React.ReactNode }) {
-  return (
-    <Panel
-      component="section"
-      id={`settings-${cardKey}`}
-      data-testid={`settings-card-${cardKey}`}
-      sx={{
-        p: { xs: 2, md: 3 },
-        minWidth: 0,
-        borderColor: color.rule,
-      }}
-    >
-      {children}
-    </Panel>
-  );
-}
 
 /** Core's own settings: the ones every game uses. */
 interface CoreSettings {
@@ -545,7 +528,12 @@ export default function Settings() {
               </Typography>
             </Box>
 
-            <SettingsCard cardKey={open.key}>{open.body}</SettingsCard>
+            {open.key === 'matchmaking' ? (
+              // Several cards of its own, the first one `matchmaking`.
+              open.body
+            ) : (
+              <SettingsCard cardKey={open.key}>{open.body}</SettingsCard>
+            )}
           </Box>
 
           <Dialog

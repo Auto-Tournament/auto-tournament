@@ -320,10 +320,7 @@
     "resolving": "Resolving...",
     "playerNameLabel": "Player Name",
     "playerNamePlaceholder": "Player",
-    "eloLabelNew": "Initial ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Leave empty to use default (1500 Skill Rating).",
-    "eloHelperEdit": "Changing ELO will reset the player's rating and stats. This action cannot be undone.",
     "isAdminLabel": "Is admin (manages this site; game modules may also give admins in-game rights)",
     "currentElo": "Current ELO: {{value}}",
     "startingElo": "Starting ELO: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "Optional. 17–20 digits. Lets organizers reach this player on Discord. Never shown publicly.",
     "accountLabel": "{{account}} account (optional)",
     "accountHelper": "For {{games}}. The account id; when they sign in with {{account}}, they become this player.",
-    "accountVerified": "Linked: they signed in with {{account}}. They change it themselves."
+    "accountVerified": "Linked: they signed in with {{account}}. They change it themselves.",
+    "ratingHelper": "A CS2 Premier rating works here.",
+    "matchmaking": {
+      "label": "Also use for matchmaking",
+      "now": "Now {{list}}.",
+      "inMode": "{{rating}} in {{mode}}",
+      "noneIn": "none in {{mode}}",
+      "after": "All three become {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Import Teams from JSON",

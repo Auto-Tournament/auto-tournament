@@ -19,6 +19,7 @@ import ConfirmDialog from './ConfirmDialog';
 import { PlayerAvatar } from '../player/PlayerAvatar';
 import type { PlayerDetail } from '../../types/api.types';
 import { useTranslation } from 'react-i18next';
+import { MatchmakingRatingCheckbox } from './MatchmakingRatingCheckbox';
 import { isSteamId64, useGameAccounts } from '../../hooks/useGameAccounts';
 import { SwitchRow } from '../../components/common/ui';
 
@@ -38,6 +39,7 @@ export default function PlayerModal({ open, player, onClose, onSave, onDelete }:
   const [avatar, setAvatar] = useState('');
   const [elo, setElo] = useState<number | ''>('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [forMatchmaking, setForMatchmaking] = useState(false);
   const [discordId, setDiscordId] = useState('');
   // Game accounts other than Steam (Epic Games, ...): provider -> id, as typed and as stored.
   const [accounts, setAccounts] = useState<Record<string, string>>({});
@@ -65,6 +67,7 @@ export default function PlayerModal({ open, player, onClose, onSave, onDelete }:
   const discordIdInvalid = isInvalidDiscordIdInput(discordId);
 
   useEffect(() => {
+    setForMatchmaking(false);
     setAccounts({});
     setStoredAccounts({});
     if (player && open) {
@@ -211,6 +214,7 @@ export default function PlayerModal({ open, player, onClose, onSave, onDelete }:
         name: name.trim(),
         avatar: avatar.trim() || undefined,
         elo: elo !== '' ? Number(elo) : undefined,
+        ...(isEditing && forMatchmaking && elo !== '' ? { matchmakingElo: Number(elo) } : {}),
         isAdmin,
         // A value sets it; clearing the field on an existing player sends null
         // so the stored ID is removed.
@@ -370,7 +374,7 @@ export default function PlayerModal({ open, player, onClose, onSave, onDelete }:
             />
 
             <TextField
-              label={isEditing ? t('playerModal.eloLabelEdit') : t('playerModal.eloLabelNew')}
+              label={t('playerPage.tournamentRating.title')}
               type="number"
               value={elo}
               onChange={(e) => setElo(e.target.value === '' ? '' : Number(e.target.value))}
@@ -378,10 +382,17 @@ export default function PlayerModal({ open, player, onClose, onSave, onDelete }:
               slotProps={{
                 htmlInput: { 'data-testid': 'player-elo-input' },
               }}
-              helperText={
-                isEditing ? t('playerModal.eloHelperEdit') : t('playerModal.eloHelperNew')
-              }
+              helperText={isEditing ? t('playerModal.ratingHelper') : t('playerModal.eloHelperNew')}
             />
+
+            {isEditing && (
+              <MatchmakingRatingCheckbox
+                playerId={player.id}
+                rating={elo}
+                checked={forMatchmaking}
+                onChange={setForMatchmaking}
+              />
+            )}
 
             <TextField
               label={t('discordId.labelOptional')}

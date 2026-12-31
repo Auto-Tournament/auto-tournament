@@ -320,10 +320,7 @@
     "resolving": "Çözümleniyor...",
     "playerNameLabel": "Oyuncu adı",
     "playerNamePlaceholder": "Oyuncu",
-    "eloLabelNew": "Başlangıç ELO'su",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Varsayılanı kullanmak için boş bırak (1500 Skill Rating).",
-    "eloHelperEdit": "ELO'yu değiştirmek oyuncunun puanını ve istatistiklerini sıfırlar. Bu işlem geri alınamaz.",
     "isAdminLabel": "Yönetici (bu siteyi yönetir; oyun modülleri yöneticilere oyun içi yetkiler de verebilir)",
     "currentElo": "Mevcut ELO: {{value}}",
     "startingElo": "Başlangıç ELO'su: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "İsteğe bağlı. 17–20 hane. Organizatörlerin bu oyuncuya Discord'dan ulaşmasını sağlar. Hiçbir zaman herkese açık gösterilmez.",
     "accountLabel": "{{account}} hesabı (isteğe bağlı)",
     "accountHelper": "{{games}} için. Hesap kimliği; {{account}} ile giriş yaptığında bu oyuncu olur.",
-    "accountVerified": "Bağlandı: {{account}} ile giriş yaptı. Kendisi değiştirir."
+    "accountVerified": "Bağlandı: {{account}} ile giriş yaptı. Kendisi değiştirir.",
+    "ratingHelper": "Buraya CS2 Premier puanı da yazabilirsin.",
+    "matchmaking": {
+      "label": "Eşleştirme için de kullan",
+      "now": "Şu an {{list}}.",
+      "inMode": "{{mode}}: {{rating}}",
+      "noneIn": "{{mode}}: yok",
+      "after": "Üçü de {{rating}} olur."
+    }
   },
   "teamImportModal": {
     "title": "JSON'dan takım içe aktar",

@@ -29,6 +29,7 @@ import type {
 import { validateCustomVetoOrderSetting } from './veto/config';
 import type { Untrusted } from '../../utils/untrusted';
 import type { TournamentSettings } from '../../types/tournament.types';
+import type { Cs2MatchRules } from './matchRules';
 import { applyRuleFields, ruleFieldErrors, ruleFieldsOf } from './tournamentRules';
 
 export { defaultAgentsOn, tournamentMatchRules } from './tournamentRules';
@@ -173,6 +174,11 @@ export interface Cs2TournamentSettings {
   /** Technical pauses per team per map (0: unlimited) and when they unpause (s, 0: never). Absent: the ruleset's. */
   technicalPauses?: number;
   technicalPauseSeconds?: number;
+  /**
+   * This tournament's own match rules (matchRules.ts): halftime, team damage, more server
+   * settings. Absent: the same as matchmaking's.
+   */
+  matchRules?: Cs2MatchRules;
   /**
    * Minutes in warmup before a match goes live, ready or not (fleet/autoStart.ts); 0: never.
    * Absent: the site's `at_autostart_after_minutes`.

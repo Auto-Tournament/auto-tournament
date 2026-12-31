@@ -12545,7 +12545,7 @@
           "Matchmaking"
         ],
         "summary": "Matchmaking settings",
-        "description": "Admin. Send only what changes. `openToPlayers` lets every signed-in player use\nmatchmaking. `acceptSeconds` is how long players have to accept a found match.\n`declineCooldown` is the wait after a declined or missed accept: `steps` are seconds for\nthe 1st, 2nd, … time in 24 hours (the last one repeats); with `enabled: false` nobody\nwaits. It does not change the cooldown for leaving a match.\n",
+        "description": "Admin. Send only what changes. `openToPlayers` lets every signed-in player use\nmatchmaking. `acceptSeconds` is how long players have to accept a found match.\n`declineCooldown` is the wait after a declined or missed accept: `steps` are seconds for\nthe 1st, 2nd, … time in 24 hours (the last one repeats); with `enabled: false` nobody\nwaits. It does not change the cooldown for leaving a match. `ratingScale` moves every\nstored matchmaking rating to that scale. `matchRules` replaces the rules for matches that\nstart from now on; a server setting that cannot be used is refused (400, `lines`).\n",
         "requestBody": {
           "content": {
             "application/json": {
@@ -12587,6 +12587,40 @@
                           3600,
                           86400
                         ]
+                      }
+                    }
+                  },
+                  "ratingScale": {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "premier"
+                    ],
+                    "default": "standard"
+                  },
+                  "leaderboardMinGames": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 10
+                  },
+                  "matchRules": {
+                    "type": "object",
+                    "properties": {
+                      "halftimeSeconds": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 300,
+                        "default": 15
+                      },
+                      "teamDamage": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Fire, knives and the Zeus hurt teammates"
+                      },
+                      "serverSettings": {
+                        "type": "string",
+                        "description": "More server settings, one per line: name and value"
                       }
                     }
                   }
@@ -12675,7 +12709,7 @@
           "Matchmaking"
         ],
         "summary": "The matchmaking leaderboard",
-        "description": "Players with at least 10 rated matches in the last 30 days, best\nconservative rating first (top 100). Signed-in players only, unless\nan admin made it public.\n",
+        "description": "Players with at least `minGames` rated matches in the last 30 days (10\nunless an admin changed it), best conservative rating first (top 100).\n`unplaced` lists players with fewer, most matches first. Signed-in\nplayers only, unless an admin made it public.\n",
         "parameters": [
           {
             "in": "query",
@@ -13104,6 +13138,19 @@
               "default": 20,
               "maximum": 100
             }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "description": "Only this mode's matches",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "5v5",
+                "2v2",
+                "1v1"
+              ]
+            }
           }
         ],
         "responses": {
@@ -13133,6 +13180,30 @@
         "responses": {
           "200": {
             "description": "The progress"
+          }
+        }
+      }
+    },
+    "/api/matchmaking/players/{id}/ratings": {
+      "get": {
+        "tags": [
+          "Matchmaking"
+        ],
+        "summary": "A player's matchmaking ratings",
+        "description": "Per mode the rating, matches and wins, or null where the player has none yet. `scale` is\n`standard` or `premier` (CS2 Premier numbers). The tournament rating is on the player.\n",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ratings"
           }
         }
       }
@@ -14964,6 +15035,13 @@
                     },
                     "ratingHistory": {
                       "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "ratingChanges": {
+                      "type": "array",
+                      "description": "Ratings an admin set by hand, newest first. They are not part of a win or loss.",
                       "items": {
                         "type": "object"
                       }

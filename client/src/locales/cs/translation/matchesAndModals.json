@@ -338,10 +338,7 @@
     "resolving": "Zjišťuji...",
     "playerNameLabel": "Jméno hráče",
     "playerNamePlaceholder": "Hráč",
-    "eloLabelNew": "Počáteční ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Nech prázdné pro výchozí hodnotu (1500 Skill Rating).",
-    "eloHelperEdit": "Změna ELO resetuje hodnocení a statistiky hráče. Tuto akci nejde vrátit.",
     "isAdminLabel": "Je správce (spravuje tento web; herní moduly mohou správcům dát i práva ve hře)",
     "currentElo": "Aktuální ELO: {{value}}",
     "startingElo": "Počáteční ELO: {{value}}",
@@ -376,7 +373,15 @@
     "discordIdHelper": "Volitelné. 17–20 číslic. Organizátoři pak hráče zastihnou na Discordu. Nikdy se nezobrazuje veřejně.",
     "accountLabel": "Účet {{account}} (volitelný)",
     "accountHelper": "Pro {{games}}. ID účtu; když se přihlásí přes {{account}}, stane se tímto hráčem.",
-    "accountVerified": "Propojeno: přihlášení přes {{account}} proběhlo. Změnit si ho může jen hráč sám."
+    "accountVerified": "Propojeno: přihlášení přes {{account}} proběhlo. Změnit si ho může jen hráč sám.",
+    "ratingHelper": "Můžeš sem zadat i hodnocení z CS2 Premier.",
+    "matchmaking": {
+      "label": "Použít i pro matchmaking",
+      "now": "Teď: {{list}}.",
+      "inMode": "{{rating}} v {{mode}}",
+      "noneIn": "žádné v {{mode}}",
+      "after": "Všechna tři se změní na {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Import týmů z JSON",

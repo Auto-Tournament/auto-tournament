@@ -146,7 +146,7 @@ export function changedLabels(cs2: Cs2TournamentSettings, t: TFunction): string 
     if (k === 'autoStartMinutes') return t('tournament.autoStart.label', { ns: 'cs2' });
     return t(`tournament.matchSettings.${k}.label`, { ns: 'cs2' });
   };
-  return keys.length
-    ? keys.map(label).join(', ')
-    : t('tournament.matchSettings.none', { ns: 'cs2' });
+  const labels = keys.map(label);
+  if (cs2.matchRules) labels.push(t('tournament.ownRules.title', { ns: 'cs2' }));
+  return labels.length ? labels.join(', ') : t('tournament.matchSettings.none', { ns: 'cs2' });
 }

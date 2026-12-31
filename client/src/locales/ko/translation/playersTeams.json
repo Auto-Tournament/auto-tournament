@@ -69,7 +69,6 @@
       "lastN": "최근 {{count}}"
     },
     "stats": {
-      "rating": "레이팅",
       "matches": "경기",
       "winRate": "승률",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "레이팅",
       "noHistory": "추세를 보여 주기에는 아직 경기가 부족해요",
-      "ariaLabel": "레이팅 추세: {{from}} → {{to}}",
-      "window": "최근 {{count}}경기"
+      "ariaLabel": "레이팅 추세: {{from}} → {{to}}"
     },
     "recentMatches": {
       "title": "최근 경기",
@@ -154,6 +152,15 @@
       "loss": "패배",
       "range": "{{total}}개 중 {{from}}–{{to}}",
       "pages": "경기 페이지"
+    },
+    "tournamentRating": {
+      "title": "토너먼트 레이팅",
+      "hint": "토너먼트 경기로만 바뀌어요",
+      "inLast_one": "지난 경기에서",
+      "inLast_other": "최근 {{count}}경기에서",
+      "adminChange": "점선은 {{date}}에 관리자가 바꾼 기록이에요.",
+      "adminChanges": "점선은 관리자가 바꾼 기록이에요.",
+      "notCounted": "{{change}}에는 포함되지 않아요."
     }
   },
   "teamPage": {

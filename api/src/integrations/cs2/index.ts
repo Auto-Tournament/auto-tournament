@@ -50,6 +50,7 @@ import {
 } from './tournamentSettings';
 import { CS2_INSTANCE_SCHEMA, CS2_INSTANCE_SETTINGS } from './settings';
 import { CS2_MIGRATIONS } from './migrations';
+import { matchRuleCvars, parseMatchRules, validateMatchRules } from './matchRules';
 import { cs2SiteSearch } from './siteSearch';
 import type { ServerActionResult, ServerAllocationResult } from './allocation';
 import type {
@@ -589,6 +590,13 @@ export const cs2Integration: GameIntegration<Cs2Data> = {
       }
       return { id: Number(r.id), name: r.name, maps };
     });
+  },
+
+  /** Matchmaking's own match rules (./matchRules): halftime, team damage, server settings. */
+  matchmakingRules: {
+    validate: validateMatchRules,
+    parse: parseMatchRules,
+    cvars: (stored) => matchRuleCvars(parseMatchRules(stored)),
   },
 
   /** The server grace period (shorter in simulation mode). */

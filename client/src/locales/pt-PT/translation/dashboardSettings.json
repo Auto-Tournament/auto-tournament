@@ -267,7 +267,46 @@
       "short": "Sempre ativado. Os jogadores procuram um jogo, entram na fila e aceitam, e depois jogam num servidor livre.",
       "saved": "Guardado",
       "saveFailed": "Não foi possível guardar as definições de matchmaking",
-      "loadFailed": "Não foi possível carregar as definições de matchmaking"
+      "loadFailed": "Não foi possível carregar as definições de matchmaking",
+      "rulesHint": "Para todos os jogos de matchmaking, a partir do próximo que começar.",
+      "accept": {
+        "title": "Aceitar um jogo",
+        "hint": "O que acontece entre um jogo encontrado e o veto de mapas.",
+        "time": "Tempo para aceitar",
+        "timeHelp": "Quanto tempo os jogadores têm para carregar em «Aceitar», de {{min}} a {{max}} segundos.",
+        "cooldown": "Penalização de espera por jogo não aceite ou recusado",
+        "cooldownHelp": "Os jogadores esperam antes de poderem procurar de novo. Desativa-a quando estiverem todos na mesma sala.",
+        "step_ordinal_one": "{{count}}.ª vez",
+        "step_ordinal_two": "{{count}}.ª vez",
+        "step_ordinal_few": "{{count}}.ª vez",
+        "step_ordinal_other": "{{count}}.ª vez",
+        "step_ordinal_many": "{{count}}.ª vez",
+        "stepLast_ordinal_one": "{{count}}.ª vez e seguintes",
+        "stepLast_ordinal_two": "{{count}}.ª vez e seguintes",
+        "stepLast_ordinal_few": "{{count}}.ª vez e seguintes",
+        "stepLast_ordinal_other": "{{count}}.ª vez e seguintes",
+        "stepLast_ordinal_many": "{{count}}.ª vez e seguintes",
+        "stepWait": "{{step}}, espera",
+        "stepUnit": "{{step}}, unidade",
+        "stepRemove": "Remover {{step}}",
+        "stepAdd": "Adicionar um passo",
+        "stepsHelp": "Contado em 24 horas. Abandonar um jogo que já começou tem a sua própria penalização.",
+        "minutes": "minutos",
+        "hours": "horas"
+      },
+      "rating": {
+        "title": "Rating e classificação",
+        "hint": "O matchmaking tem o seu próprio rating, separado dos torneios.",
+        "scale": "Escala do rating",
+        "scaleHelp": "CS2 Premier: os jogadores começam com o seu rating do Premier, e a margem de pesquisa e os pontos por jogo seguem essa escala.",
+        "standard": "Padrão, até 5000",
+        "premier": "CS2 Premier",
+        "minGames": "Jogos para ter uma posição na classificação",
+        "minGamesHelp": "Os jogadores com menos aparecem abaixo dos outros, sem posição.",
+        "matches_one": "jogo",
+        "matches_many": "jogos",
+        "matches_other": "jogos"
+      }
     },
     "groups": {
       "platform": "Plataforma"
@@ -1034,5 +1073,18 @@
       "offline": "Offline",
       "unknown": "Estado desconhecido"
     }
+  },
+  "matchRuleFields": {
+    "title": "Regras dos jogos",
+    "halftime": "Intervalo",
+    "halftimeHelp": "Segundos entre as duas metades. {{count}} se não mudares.",
+    "seconds": "segundos",
+    "teamDamage": "Fogo, facas e a Zeus ferem os colegas de equipa",
+    "teamDamageHelp": "Desativado se não mudares. Ativado usa a definição do próprio CS2: 40% de dano.",
+    "more": "Mais definições do servidor",
+    "moreHelp": "Uma por linha, nome e valor. Para tudo o que as opções acima não abrangem.",
+    "blocked": "{{name}} não pode ser alterado aqui.",
+    "format": "A linha {{line}} precisa de um nome e de um valor.",
+    "othersFine": "As outras linhas estão bem."
   }
 }

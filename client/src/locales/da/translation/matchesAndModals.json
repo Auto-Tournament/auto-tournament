@@ -320,10 +320,7 @@
     "resolving": "Slår op...",
     "playerNameLabel": "Spillernavn",
     "playerNamePlaceholder": "Spiller",
-    "eloLabelNew": "Start-ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Lad feltet være tomt for standard (1500 Skill Rating).",
-    "eloHelperEdit": "Ændres ELO, nulstilles spillerens rating og statistik. Det kan ikke fortrydes.",
     "isAdminLabel": "Er admin (administrerer siden; spilmoduler kan også give admins rettigheder i spillet)",
     "currentElo": "Nuværende ELO: {{value}}",
     "startingElo": "Start-ELO: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "Valgfrit. 17–20 cifre. Lader arrangører nå spilleren på Discord. Vises aldrig offentligt.",
     "accountLabel": "{{account}}-konto (valgfri)",
     "accountHelper": "Til {{games}}. Konto-ID'et; når vedkommende logger ind med {{account}}, bliver de denne spiller.",
-    "accountVerified": "Forbundet: vedkommende har logget ind med {{account}}. De ændrer det selv."
+    "accountVerified": "Forbundet: vedkommende har logget ind med {{account}}. De ændrer det selv.",
+    "ratingHelper": "En CS2 Premier-rating kan bruges her.",
+    "matchmaking": {
+      "label": "Brug også til matchmaking",
+      "now": "Nu {{list}}.",
+      "inMode": "{{rating}} i {{mode}}",
+      "noneIn": "ingen i {{mode}}",
+      "after": "Alle tre bliver {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Importér hold fra JSON",

@@ -92,6 +92,19 @@ test.describe.serial('matchmaking: Play page', () => {
     await expect(page.getByText('Browser Player')).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Match found' })).toHaveCount(0);
 
+    // On any other page a bar leads back to the match; Play shows it in place of the search.
+    await page.goto('/leaderboards');
+    await expect(page.getByTestId('mm-match-bar')).toBeVisible();
+    await page.getByTestId('mm-match-bar-back').click();
+    await expect(page).toHaveURL(new RegExp(`/play/${lobbyId}$`));
+    await expect(page.getByTestId('mm-match-bar')).toHaveCount(0);
+    await page.goto('/play');
+    await expect(page.getByTestId('mm-match-panel')).toBeVisible();
+    await expect(page.getByTestId('mm-find')).toHaveCount(0);
+    await expect(page.getByTestId('mm-match-bar')).toHaveCount(0);
+    await page.getByTestId('mm-match-back').click();
+    await expect(page).toHaveURL(new RegExp(`/play/${lobbyId}$`));
+
     // End it so these players are free again.
     const room = (await (await page.request.get(`/api/matchmaking/lobbies/${lobbyId}`)).json())
       .lobby as { matchSlug: string };

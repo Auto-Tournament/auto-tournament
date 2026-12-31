@@ -17,6 +17,7 @@ import {
   MatchmakingError,
   MM_ACCEPT_SECONDS,
   MM_DECLINE_COOLDOWN,
+  MM_MATCH_RULES,
   MM_MODE_POOLS,
   MM_MODES,
   MM_RESERVED_SERVERS,
@@ -24,23 +25,43 @@ import {
 } from '../services/matchmaking/matchmakingService';
 import {
   isAcceptSeconds,
+  isLeaderboardMinGames,
   MODES,
   parseDeclineCooldown,
+  parseLeaderboardMinGames,
   parseModePools,
   parseReservedServers,
   parseSearchWindow,
   validateDeclineCooldown,
   validateSearchWindow,
+  windowFactor,
 } from '../services/matchmaking/rules';
+import { RATING_SCALES, type RatingScale } from '../services/matchmaking/ratingScale';
 import { hasIntegration, getIntegration } from '../integrations/registry';
 import { progressionService, ProgressionError } from '../services/matchmaking/progressionService';
 import type { Untrusted } from '../utils/untrusted';
 
 const router = Router();
 
+/** Setting: rated matches in 30 days for a place on the leaderboard (`rules.parseLeaderboardMinGames`). */
+const MM_LEADERBOARD_MIN_GAMES = 'mm_leaderboard_min_games';
+
+const cs2Rules = () => (hasIntegration('cs2') ? getIntegration('cs2').matchmakingRules : undefined);
+
+/** The rating, leaderboard and match rule settings, as the admin reads and saves them. */
+async function ratingAndRuleSettings() {
+  return {
+    ratingScale: await matchmakingService.ratingScale(),
+    leaderboardMinGames: parseLeaderboardMinGames(
+      await db.getAppSettingAsync(MM_LEADERBOARD_MIN_GAMES)
+    ),
+    matchRules: cs2Rules()?.parse(await db.getAppSettingAsync(MM_MATCH_RULES)) ?? null,
+  };
+}
+
 /** The search window as the admin settings show it: display Elo, minutes (null = never). */
-function searchWindowView(raw: string | null) {
-  const w = parseSearchWindow(raw);
+function searchWindowView(raw: string | null, scale: RatingScale) {
+  const w = parseSearchWindow(raw, scale);
   return {
     start: w.start,
     step: w.step,
@@ -141,7 +162,11 @@ router.get(
         : [],
       openToPlayers: open,
       leaderboardPublic: board,
-      searchWindow: searchWindowView(await db.getAppSettingAsync(MM_SEARCH_WINDOW)),
+      ...(await ratingAndRuleSettings()),
+      searchWindow: searchWindowView(
+        await db.getAppSettingAsync(MM_SEARCH_WINDOW),
+        await matchmakingService.ratingScale()
+      ),
       reservedServers: parseReservedServers(await db.getAppSettingAsync(MM_RESERVED_SERVERS)),
       acceptSeconds: await matchmakingService.acceptSeconds(),
       declineCooldown: parseDeclineCooldown(await db.getAppSettingAsync(MM_DECLINE_COOLDOWN)),
@@ -713,9 +738,10 @@ export const MM_LEADERBOARD_PUBLIC = 'mm_leaderboard_public';
  *     tags: [Matchmaking]
  *     summary: The matchmaking leaderboard
  *     description: |
- *       Players with at least 10 rated matches in the last 30 days, best
- *       conservative rating first (top 100). Signed-in players only, unless
- *       an admin made it public.
+ *       Players with at least `minGames` rated matches in the last 30 days (10
+ *       unless an admin changed it), best conservative rating first (top 100).
+ *       `unplaced` lists players with fewer, most matches first. Signed-in
+ *       players only, unless an admin made it public.
  *     parameters:
  *       - in: query
  *         name: mode
@@ -738,12 +764,40 @@ router.get(
       typeof req.query.mode === 'string' && MODES.includes(req.query.mode as never)
         ? req.query.mode
         : '5v5';
+    const minGames = parseLeaderboardMinGames(
+      await db.getAppSettingAsync(MM_LEADERBOARD_MIN_GAMES)
+    );
     return res.json({
       success: true,
       mode,
-      minGames: 10,
-      players: await progressionService.leaderboard(mode),
+      minGames,
+      ...(await progressionService.leaderboard(mode, minGames)),
     });
+  })
+);
+
+/**
+ * @openapi
+ * /api/matchmaking/players/{id}/ratings:
+ *   get:
+ *     tags: [Matchmaking]
+ *     summary: A player's matchmaking ratings
+ *     description: |
+ *       Per mode the rating, matches and wins, or null where the player has none yet. `scale` is
+ *       `standard` or `premier` (CS2 Premier numbers). The tournament rating is on the player.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: The ratings
+ */
+router.get(
+  '/players/:id/ratings',
+  handle('read the ratings', async (req, res) => {
+    return res.json({ success: true, ...(await matchmakingService.playerRatings(req.params.id)) });
   })
 );
 
@@ -762,6 +816,10 @@ router.get(
  *       - in: query
  *         name: limit
  *         schema: { type: integer, default: 20, maximum: 100 }
+ *       - in: query
+ *         name: mode
+ *         description: Only this mode's matches
+ *         schema: { type: string, enum: [5v5, 2v2, 1v1] }
  *     responses:
  *       200:
  *         description: The matches
@@ -770,9 +828,10 @@ router.get(
   '/players/:id/history',
   handle('read the history', async (req, res) => {
     const limit = Number(req.query.limit) || 20;
+    const mode = MODES.find((m) => m === req.query.mode) ?? null;
     return res.json({
       success: true,
-      matches: await progressionService.history(req.params.id, limit),
+      matches: await progressionService.history(req.params.id, limit, mode),
     });
   })
 );
@@ -823,7 +882,9 @@ router.post(
  *       matchmaking. `acceptSeconds` is how long players have to accept a found match.
  *       `declineCooldown` is the wait after a declined or missed accept: `steps` are seconds for
  *       the 1st, 2nd, … time in 24 hours (the last one repeats); with `enabled: false` nobody
- *       waits. It does not change the cooldown for leaving a match.
+ *       waits. It does not change the cooldown for leaving a match. `ratingScale` moves every
+ *       stored matchmaking rating to that scale. `matchRules` replaces the rules for matches that
+ *       start from now on; a server setting that cannot be used is refused (400, `lines`).
  *     requestBody:
  *       content:
  *         application/json:
@@ -843,6 +904,14 @@ router.post(
  *                     maxItems: 10
  *                     items: { type: integer, minimum: 1, maximum: 604800 }
  *                     default: [120, 600, 3600, 86400]
+ *               ratingScale: { type: string, enum: [standard, premier], default: standard }
+ *               leaderboardMinGames: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *               matchRules:
+ *                 type: object
+ *                 properties:
+ *                   halftimeSeconds: { type: integer, minimum: 0, maximum: 300, default: 15 }
+ *                   teamDamage: { type: boolean, default: false, description: 'Fire, knives and the Zeus hurt teammates' }
+ *                   serverSettings: { type: string, description: 'More server settings, one per line: name and value' }
  *     responses:
  *       200:
  *         description: Saved
@@ -885,6 +954,30 @@ router.put(
           'declineCooldown needs enabled (boolean) and steps: 1 to 10 whole numbers of seconds, each 1-604800',
       });
     }
+    const scaleInput = req.body?.ratingScale;
+    if (scaleInput !== undefined && !RATING_SCALES.includes(scaleInput)) {
+      return res
+        .status(400)
+        .json({ success: false, error: `ratingScale must be ${RATING_SCALES.join(' or ')}` });
+    }
+    const minGamesInput = req.body?.leaderboardMinGames;
+    if (minGamesInput !== undefined && !isLeaderboardMinGames(minGamesInput)) {
+      return res.status(400).json({
+        success: false,
+        error: 'leaderboardMinGames must be a whole number from 1 to 100',
+      });
+    }
+    const rulesInput = req.body?.matchRules;
+    const rules = rulesInput === undefined ? undefined : cs2Rules()?.validate(rulesInput);
+    if (rulesInput !== undefined && !rules?.rules) {
+      return res.status(400).json({
+        success: false,
+        error: rules?.error ?? 'matchRules needs the CS2 module',
+        ...(rules?.lines ? { lines: rules.lines } : {}),
+      });
+    }
+    const scale =
+      (scaleInput as RatingScale | undefined) ?? (await matchmakingService.ratingScale());
     const poolsInput = req.body?.modePools;
     if (poolsInput !== undefined) {
       const ok =
@@ -924,12 +1017,11 @@ router.put(
         .json({ success: false, error: 'reservedServers must be a whole number from 0 to 50' });
     }
     const windowInput = req.body?.searchWindow;
-    const window = windowInput === undefined ? undefined : validateSearchWindow(windowInput);
+    const window = windowInput === undefined ? undefined : validateSearchWindow(windowInput, scale);
     if (window === null) {
       return res.status(400).json({
         success: false,
-        error:
-          'searchWindow needs whole numbers: start 0-2000, step 0-1000, cap 0-5000 (at least start), uncappedAfterMinutes 1-120 or null',
+        error: `searchWindow needs whole numbers: start 0-${2000 * windowFactor(scale)}, step 0-${1000 * windowFactor(scale)}, cap 0-${5000 * windowFactor(scale)} (at least start), uncappedAfterMinutes 1-120 or null`,
       });
     }
     if (open !== undefined && typeof open !== 'boolean') {
@@ -947,13 +1039,16 @@ router.put(
       reservedInput === undefined &&
       acceptInput === undefined &&
       cooldown === undefined &&
+      scaleInput === undefined &&
+      minGamesInput === undefined &&
+      rules === undefined &&
       modesInput === undefined &&
       poolsInput === undefined
     ) {
       return res.status(400).json({
         success: false,
         error:
-          'Send openToPlayers, leaderboardPublic, modes, modePools, searchWindow, reservedServers, acceptSeconds and/or declineCooldown',
+          'Send openToPlayers, leaderboardPublic, modes, modePools, searchWindow, reservedServers, acceptSeconds, declineCooldown, ratingScale, leaderboardMinGames and/or matchRules',
       });
     }
     if (reservedInput !== undefined)
@@ -965,6 +1060,11 @@ router.put(
       await db.setAppSettingAsync(MM_ACCEPT_SECONDS, String(acceptInput));
     if (cooldown !== undefined)
       await db.setAppSettingAsync(MM_DECLINE_COOLDOWN, JSON.stringify(cooldown));
+    if (minGamesInput !== undefined)
+      await db.setAppSettingAsync(MM_LEADERBOARD_MIN_GAMES, String(minGamesInput));
+    if (rules?.rules) await db.setAppSettingAsync(MM_MATCH_RULES, JSON.stringify(rules.rules));
+    // Before the window: the change rescales the stored one, and a new one is on the new scale.
+    if (scaleInput !== undefined) await matchmakingService.setRatingScale(scaleInput);
     if (window !== undefined) await db.setAppSettingAsync(MM_SEARCH_WINDOW, JSON.stringify(window));
     if (open !== undefined) await db.setAppSettingAsync(MM_OPEN_TO_PLAYERS, open ? null : '0');
     if (board !== undefined) await db.setAppSettingAsync(MM_LEADERBOARD_PUBLIC, board ? '1' : null);
@@ -973,12 +1073,16 @@ router.put(
       leaderboardPublic: board,
       acceptSeconds: acceptInput,
       declineCooldown: cooldown,
+      ratingScale: scaleInput,
+      leaderboardMinGames: minGamesInput,
+      matchRules: rules?.rules,
     });
     return res.json({
       success: true,
       openToPlayers: isOpenToPlayers(await db.getAppSettingAsync(MM_OPEN_TO_PLAYERS)),
       leaderboardPublic: (await db.getAppSettingAsync(MM_LEADERBOARD_PUBLIC)) === '1',
-      searchWindow: searchWindowView(await db.getAppSettingAsync(MM_SEARCH_WINDOW)),
+      ...(await ratingAndRuleSettings()),
+      searchWindow: searchWindowView(await db.getAppSettingAsync(MM_SEARCH_WINDOW), scale),
       reservedServers: parseReservedServers(await db.getAppSettingAsync(MM_RESERVED_SERVERS)),
       acceptSeconds: await matchmakingService.acceptSeconds(),
       declineCooldown: parseDeclineCooldown(await db.getAppSettingAsync(MM_DECLINE_COOLDOWN)),

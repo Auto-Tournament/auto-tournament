@@ -69,7 +69,6 @@
       "lastN": "Viimeiset {{count}}"
     },
     "stats": {
-      "rating": "LUOKITUS",
       "matches": "OTTELUT",
       "winRate": "VOITTO-%",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Luokitus",
       "noHistory": "Otteluita ei ole vielä tarpeeksi trendin näyttämiseen",
-      "ariaLabel": "Luokituksen trendi, {{from}} → {{to}}",
-      "window": "viimeiset {{count}} ottelua"
+      "ariaLabel": "Luokituksen trendi, {{from}} → {{to}}"
     },
     "recentMatches": {
       "title": "Viimeisimmät ottelut",
@@ -154,6 +152,15 @@
       "loss": "Tappio",
       "range": "{{from}}–{{to}} / {{total}}",
       "pages": "Otteluiden sivut"
+    },
+    "tournamentRating": {
+      "title": "Turnausluokitus",
+      "hint": "Muuttuu vain turnausotteluista",
+      "inLast_one": "viimeisimmässä ottelussa",
+      "inLast_other": "viimeisten {{count}} ottelun aikana",
+      "adminChange": "Katkoviiva on ylläpitäjän tekemä muutos {{date}}.",
+      "adminChanges": "Katkoviivat ovat ylläpitäjän tekemiä muutoksia.",
+      "notCounted": "Ei mukana luvussa {{change}}."
     }
   },
   "teamPage": {

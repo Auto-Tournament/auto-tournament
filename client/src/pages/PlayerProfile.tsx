@@ -33,9 +33,13 @@ import { ProfileHeader } from '../components/player/profile/ProfileHeader';
 import { ProfileCommends } from '../components/player/profile/ProfileCommends';
 import { PlayerProgress } from '../components/matchmaking/PlayerProgress';
 import { GameSwitch } from '../components/player/profile/GameSwitch';
-import { FactGrid, SectionHead, type Fact } from '../components/common/ui';
+import { FactGrid, Panel, SectionHead, type Fact } from '../components/common/ui';
 import { useGameCapabilities } from '../hooks/useGameCapabilities';
-import { ProfileRatingChart } from '../components/player/profile/ProfileRatingChart';
+import { MatchmakingRatingSection } from '../components/player/profile/MatchmakingRatingSection';
+import {
+  ProfileRatingChart,
+  type RatingChange,
+} from '../components/player/profile/ProfileRatingChart';
 import { ProfileTrophies, type ProfileTrophy } from '../components/player/profile/ProfileTrophies';
 import { ProfileBest } from '../components/player/profile/ProfileBest';
 import { ProfileMatchesTab } from '../components/player/profile/ProfileMatchesTab';
@@ -284,6 +288,8 @@ export default function PlayerProfile() {
   const installedIntegrations = useInstalledIntegrations();
   const [player, setPlayer] = useState<PlayerDetail | null>(null);
   const [ratingHistory, setRatingHistory] = useState<RatingHistoryEntry[]>([]);
+  // Ratings an admin set by hand, newest first.
+  const [ratingChanges, setRatingChanges] = useState<Array<RatingChange & { game: string }>>([]);
   const [matchHistory, setMatchHistory] = useState<MatchHistoryEntry[]>([]);
   const [games, setGames] = useState<Array<{ id: string; name: string }>>([]);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
@@ -307,7 +313,7 @@ export default function PlayerProfile() {
   const [currentTournamentStatus, setCurrentTournamentStatus] = useState<string>('setup');
   const socketRef = useRef<Socket | null>(null);
   const { playerSteamId, hasPlayerRecord, impersonation } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const getRoundLabel = useRoundLabel();
   // Kills, deaths, assists, headshots, damage and the demo link are things the
   // game measured. A game that measures none of them has no column of N/A to
@@ -385,6 +391,12 @@ export default function PlayerProfile() {
             stat_adjustment?: number | null;
             template_id?: string | null;
             match_result: 'win' | 'loss';
+            created_at: number;
+          }>;
+          ratingChanges?: Array<{
+            game: string;
+            elo_before: number;
+            elo_after: number;
             created_at: number;
           }>;
           matches: Array<{
@@ -465,6 +477,14 @@ export default function PlayerProfile() {
           setAssignedTeam(null);
         }
 
+        setRatingChanges(
+          (summaryResponse.ratingChanges ?? []).map((c) => ({
+            game: c.game,
+            at: Number(c.created_at),
+            eloBefore: c.elo_before,
+            eloAfter: c.elo_after,
+          }))
+        );
         setRatingHistory(
           (summaryResponse.ratingHistory || []).map((entry, index) => ({
             key: entry.match_slug ?? `archived-${index}`,
@@ -965,11 +985,11 @@ export default function PlayerProfile() {
       player.startingElo)
     : player.currentElo;
   const sortedRatingHistoryAsc = [...gameRatingHistory].sort((a, b) => a.createdAt - b.createdAt);
-  // The headline change is this month's (draft A2: "+86 this month"): from
-  // the rating before the month's first rated match to now.
+  // The headline change is this month's (draft A2: "+86 this month"): what the
+  // month's matches gave, so a rating an admin set by hand is not in it.
   const monthAgo = Date.now() / 1000 - 30 * 24 * 3600;
   const thisMonth = sortedRatingHistoryAsc.filter((entry) => entry.createdAt >= monthAgo);
-  const profileRatingChange = thisMonth.length > 0 ? selectedRating - thisMonth[0].eloBefore : 0;
+  const profileRatingChange = thisMonth.reduce((sum, entry) => sum + entry.eloChange, 0);
 
   // RATING (+change), MATCHES, WIN RATE, and ADR and K/D for a game that
   // measures them. TITLES is left out: no record of tournaments won survives
@@ -978,10 +998,10 @@ export default function PlayerProfile() {
     {
       key: 'rating',
       'data-testid': 'public-player-elo',
-      label: t('playerPage.stats.rating'),
+      label: t('playerPage.tournamentRating.title').toLocaleUpperCase(i18n.language),
       value: (
         <>
-          {selectedRating}
+          {fmtNum(selectedRating)}
           {profileRatingChange !== 0 && (
             <Box
               component="small"
@@ -1113,11 +1133,12 @@ export default function PlayerProfile() {
     .filter((m) => typeof m.eloAfter === 'number')
     .slice(0, RATING_CHART_WINDOW)
     .reverse();
-  const chartChange =
-    chartMatches.length > 0
-      ? (chartMatches[chartMatches.length - 1].eloAfter ?? 0) -
-        ((chartMatches[0].eloAfter ?? 0) - (chartMatches[0].eloChange ?? 0))
-      : 0;
+  // What those matches gave: an admin's change in between is drawn, not counted.
+  const chartChange = chartMatches.reduce((sum, m) => sum + (m.eloChange ?? 0), 0);
+  const chartChanges = ratingChanges
+    .filter((c) => chartMatches.length > 0 && c.at >= chartMatches[0].at && inSelectedGame(c.game))
+    .reverse();
+  const signedChange = `${chartChange > 0 ? '+' : ''}${fmtNum(chartChange)}`;
   const chartWins = chartMatches.filter((m) => m.won).length;
 
   // Sound cues for the player's own current match.
@@ -1302,12 +1323,14 @@ export default function PlayerProfile() {
             <>
               {/* The rating story and the trophies first: the Overview shows the player off. */}
               <Box
-                sx={{ display: 'flex', flexWrap: 'wrap', gap: 5, mt: 5, alignItems: 'flex-start' }}
+                sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 4, alignItems: 'flex-start' }}
               >
-                <Box
+                <MatchmakingRatingSection playerId={player.id} game={selectedGameId} />
+                <Panel
                   component="section"
                   aria-labelledby="profile-rating"
-                  sx={{ flex: '999 1 560px', minWidth: 0 }}
+                  data-testid="profile-tournament-rating"
+                  sx={{ p: 3, flex: '999 1 420px', minWidth: 0 }}
                 >
                   <Box
                     sx={{
@@ -1322,16 +1345,19 @@ export default function PlayerProfile() {
                       <Typography
                         id="profile-rating"
                         component="h2"
-                        sx={{ color: 'text.secondary', fontSize: textSize.sm, fontWeight: 500 }}
+                        sx={{ fontSize: textSize.lg, fontWeight: 600 }}
                       >
-                        {t('playerPage.ratingChart.sectionTitle')}
+                        {t('playerPage.tournamentRating.title')}
+                      </Typography>
+                      <Typography sx={{ color: 'text.secondary', fontSize: textSize.sm }}>
+                        {t('playerPage.tournamentRating.hint')}
                       </Typography>
                       <Box
                         sx={{
                           display: 'flex',
                           alignItems: 'baseline',
                           gap: 1.5,
-                          mt: 0.5,
+                          mt: 2,
                           flexWrap: 'wrap',
                         }}
                       >
@@ -1340,13 +1366,13 @@ export default function PlayerProfile() {
                           sx={{
                             fontFamily: fontDisplay,
                             fontWeight: 700,
-                            fontSize: '3.5rem',
-                            lineHeight: 1,
+                            fontSize: '3rem',
+                            lineHeight: 1.1,
                             letterSpacing: '-0.03em',
                             fontVariantNumeric: 'tabular-nums',
                           }}
                         >
-                          {selectedRating}
+                          {fmtNum(selectedRating)}
                         </Box>
                         {chartMatches.length > 0 && chartChange !== 0 && (
                           <Box
@@ -1356,8 +1382,7 @@ export default function PlayerProfile() {
                               color: chartChange > 0 ? tokens.color.live : tokens.color.ban,
                             }}
                           >
-                            {chartChange > 0 ? '+' : ''}
-                            {chartChange}
+                            {signedChange}
                           </Box>
                         )}
                         {chartMatches.length > 0 && (
@@ -1365,7 +1390,9 @@ export default function PlayerProfile() {
                             component="span"
                             sx={{ color: 'text.secondary', fontSize: textSize.sm }}
                           >
-                            {t('playerPage.ratingChart.window', { count: chartMatches.length })}
+                            {t('playerPage.tournamentRating.inLast', {
+                              count: chartMatches.length,
+                            })}
                           </Typography>
                         )}
                       </Box>
@@ -1388,7 +1415,24 @@ export default function PlayerProfile() {
                   <Box sx={{ mt: 2.5 }}>
                     {chartMatches.length > 0 ? (
                       <>
-                        <ProfileRatingChart matches={chartMatches} />
+                        <ProfileRatingChart matches={chartMatches} changes={chartChanges} />
+                        {chartChanges.length > 0 && (
+                          <Typography
+                            data-testid="profile-rating-change-note"
+                            sx={{ mt: 1.25, fontSize: textSize.sm, color: 'text.secondary' }}
+                          >
+                            {chartChanges.length === 1
+                              ? t('playerPage.tournamentRating.adminChange', {
+                                  date: new Date(chartChanges[0].at * 1000).toLocaleDateString(
+                                    i18n.language,
+                                    { day: 'numeric', month: 'long' }
+                                  ),
+                                })
+                              : t('playerPage.tournamentRating.adminChanges')}{' '}
+                            {chartChange !== 0 &&
+                              t('playerPage.tournamentRating.notCounted', { change: signedChange })}
+                          </Typography>
+                        )}
                         <Typography
                           sx={{ mt: 1.25, fontSize: textSize.xs, color: 'text.secondary' }}
                         >
@@ -1401,7 +1445,7 @@ export default function PlayerProfile() {
                       </Typography>
                     )}
                   </Box>
-                </Box>
+                </Panel>
                 {trophies.some((tr) => tr.place <= 3) && (
                   <Box sx={{ flex: '1 1 300px', minWidth: 0 }}>
                     <ProfileTrophies trophies={trophies} />

@@ -4,9 +4,8 @@
  * (`xp_events`); `player_progress` caches each player's total.
  */
 import { playedMapOf } from './playedMap';
-import { rating as osRating } from 'openskill';
 import { db } from '../../config/database';
-import { openSkillToDisplayElo } from '../../utils/ratingMath';
+import { displayRating, parseRatingScale } from './ratingScale';
 import { log } from '../../utils/logger';
 import type { DbMatchRow } from '../../types/database.types';
 import {
@@ -30,8 +29,25 @@ export class ProgressionError extends Error {
   }
 }
 
+/** Setting: the rating scale (matchmakingService.MM_RATING_SCALE). */
+const ratingScale = async () => parseRatingScale(await db.getAppSettingAsync('mm_rating_scale'));
+
 const now = () => Math.floor(Date.now() / 1000);
 const startOfUtcDay = (t: number) => t - (t % 86400);
+
+export interface LeaderboardRow {
+  rank: number;
+  id: string;
+  name: string;
+  elo: number;
+  games: number;
+  /** Rated matches in the last 30 days: what gives a place. */
+  recentGames: number;
+  /** The ones won of those. */
+  recentWins: number;
+  wins: number;
+  level: number;
+}
 
 interface LobbyPlayer {
   player_id: string;
@@ -362,6 +378,14 @@ export const progressionService = {
             after: Number(rating.mu_after),
             sigmaBefore: Number(rating.sigma_before),
             sigmaAfter: Number(rating.sigma_after),
+            eloBefore: displayRating(
+              { mu: Number(rating.mu_before), sigma: Number(rating.sigma_before) },
+              await ratingScale()
+            ),
+            eloAfter: displayRating(
+              { mu: Number(rating.mu_after), sigma: Number(rating.sigma_after) },
+              await ratingScale()
+            ),
           }
         : null,
       xp: xp.map((x) => ({ reason: x.reason, amount: Number(x.amount) })),
@@ -377,22 +401,14 @@ export const progressionService = {
   /**
    * The leaderboard for a mode: players with at least `minGames` rated
    * matchmaking matches in the last 30 days, best conservative rating
-   * (mu − 3 sigma, shown as display Elo) first.
+   * (mu − 3 sigma, as shown) first. `unplaced`: players with fewer, the
+   * ones closest to a place first.
    */
   async leaderboard(
     mode: string,
-    minGames = 10
-  ): Promise<
-    Array<{
-      rank: number;
-      id: string;
-      name: string;
-      elo: number;
-      games: number;
-      wins: number;
-      level: number;
-    }>
-  > {
+    minGames: number
+  ): Promise<{ players: LeaderboardRow[]; unplaced: Array<Omit<LeaderboardRow, 'rank'>> }> {
+    const scale = await ratingScale();
     const since = now() - 30 * 86400;
     const rows = await db.queryAsync<{
       player_id: string;
@@ -402,36 +418,57 @@ export const progressionService = {
       games: number;
       wins: number;
       total_xp: number | null;
+      recent: number | string;
+      recent_wins: number | string;
     }>(
-      `SELECT r.player_id, p.name, r.mu, r.sigma, r.games, r.wins, pp.total_xp
+      `SELECT r.player_id, p.name, r.mu, r.sigma, r.games, r.wins, pp.total_xp, h.recent, h.recent_wins
          FROM mm_ratings r
          JOIN players p ON p.id = r.player_id
+         JOIN (SELECT rh.player_id, COUNT(*) AS recent, COUNT(x.id) AS recent_wins
+                 FROM mm_rating_history rh
+                 LEFT JOIN xp_events x ON x.player_id = rh.player_id
+                      AND x.match_slug = rh.match_slug AND x.reason = 'win'
+                WHERE rh.game = 'cs2' AND rh.mode = ? AND rh.created_at > ?
+                GROUP BY rh.player_id) h
+           ON h.player_id = r.player_id
          LEFT JOIN player_progress pp ON pp.player_id = r.player_id
         WHERE r.game = 'cs2' AND r.mode = ? AND p.deleted_at IS NULL
-          AND (SELECT COUNT(*) FROM mm_rating_history h
-                WHERE h.player_id = r.player_id AND h.mode = r.mode AND h.created_at > ?) >= ?
-        ORDER BY (r.mu - 3 * r.sigma) DESC, r.games DESC
-        LIMIT 100`,
-      [mode, since, minGames]
+        ORDER BY (r.mu - 3 * r.sigma) DESC, r.games DESC`,
+      [mode, since, mode]
     );
-    return rows.map((r, i) => ({
-      rank: i + 1,
+    const row = (r: (typeof rows)[number]) => ({
       id: r.player_id,
       name: r.name || r.player_id,
-      elo: openSkillToDisplayElo(osRating({ mu: Number(r.mu), sigma: Number(r.sigma) })),
+      elo: displayRating({ mu: Number(r.mu), sigma: Number(r.sigma) }, scale),
       games: Number(r.games),
+      recentGames: Number(r.recent),
+      recentWins: Number(r.recent_wins),
       wins: Number(r.wins),
       level: levelFor(Number(r.total_xp ?? 0)).level,
-    }));
+    });
+    return {
+      players: rows
+        .filter((r) => Number(r.recent) >= minGames)
+        .slice(0, 100)
+        .map((r, i) => ({ rank: i + 1, ...row(r) })),
+      unplaced: rows
+        .filter((r) => Number(r.recent) < minGames)
+        .map(row)
+        // A stable sort: the same number of matches keeps the better rating first.
+        .sort((a, b) => b.recentGames - a.recentGames)
+        .slice(0, 100),
+    };
   },
 
   /** A player's matchmaking matches, newest first, with the rating before and after each. */
   async history(
     playerId: string,
-    limit = 20
+    limit = 20,
+    mode: string | null = null
   ): Promise<
     Array<{
       matchSlug: string;
+      mode: string;
       at: number;
       map: string | null;
       own: number | null;
@@ -441,8 +478,10 @@ export const progressionService = {
       eloAfter: number;
     }>
   > {
+    const scale = await ratingScale();
     const rows = await db.queryAsync<{
       match_slug: string;
+      mode: string;
       created_at: number;
       mu_before: number;
       sigma_before: number;
@@ -451,14 +490,14 @@ export const progressionService = {
       team: number | null;
       map: string | null;
     }>(
-      `SELECT h.match_slug, h.created_at, h.mu_before, h.sigma_before, h.mu_after, h.sigma_after, lp.team, l.map
+      `SELECT h.match_slug, h.mode, h.created_at, h.mu_before, h.sigma_before, h.mu_after, h.sigma_after, lp.team, l.map
          FROM mm_rating_history h
          LEFT JOIN mm_lobbies l ON l.match_slug = h.match_slug
          LEFT JOIN mm_lobby_players lp ON lp.lobby_id = l.id AND lp.player_id = h.player_id
-        WHERE h.player_id = ?
+        WHERE h.player_id = ?${mode ? ' AND h.mode = ?' : ''}
         ORDER BY h.created_at DESC, h.id DESC
         LIMIT ?`,
-      [playerId, Math.min(100, Math.max(1, limit))]
+      [playerId, ...(mode ? [mode] : []), Math.min(100, Math.max(1, limit))]
     );
     const out = [];
     for (const r of rows) {
@@ -477,17 +516,14 @@ export const progressionService = {
         own === null || other === null ? null : own > other ? 'win' : own < other ? 'loss' : 'draw';
       out.push({
         matchSlug: r.match_slug,
+        mode: r.mode,
         at: Number(r.created_at),
         map: r.map ?? (await playedMapOf(r.match_slug)),
         own,
         other,
         result,
-        eloBefore: openSkillToDisplayElo(
-          osRating({ mu: Number(r.mu_before), sigma: Number(r.sigma_before) })
-        ),
-        eloAfter: openSkillToDisplayElo(
-          osRating({ mu: Number(r.mu_after), sigma: Number(r.sigma_after) })
-        ),
+        eloBefore: displayRating({ mu: Number(r.mu_before), sigma: Number(r.sigma_before) }, scale),
+        eloAfter: displayRating({ mu: Number(r.mu_after), sigma: Number(r.sigma_after) }, scale),
       });
     }
     return out;

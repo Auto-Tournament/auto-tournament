@@ -751,7 +751,6 @@
       "leaveQueue": "Salir de la cola",
       "level": "Tu nivel",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Recientes",
       "noRecent": "Aún no hay partidos.",
       "result": {
@@ -957,15 +956,19 @@
     "leaderboard": {
       "toLadder": "Clasificación de matchmaking →",
       "title": "Clasificación",
-      "subtitle_one": "Jugadores con {{count}} partido o más en los últimos 30 días.",
-      "subtitle_other": "Jugadores con {{count}} partidos o más en los últimos 30 días.",
       "empty_one": "Aún nadie. Juega {{count}} partido en 30 días para aparecer aquí.",
       "empty_other": "Aún nadie. Juega {{count}} partidos en 30 días para aparecer aquí.",
-      "level": "Nivel",
       "games": "Partidos",
       "winRate": "Ganados",
-      "subtitle_many": "Jugadores con {{count}} partidos o más en los últimos 30 días.",
-      "empty_many": "Aún nadie. Juega {{count}} partidos en 30 días para aparecer aquí."
+      "empty_many": "Aún nadie. Juega {{count}} partidos en 30 días para aparecer aquí.",
+      "heading": "Clasificación de matchmaking",
+      "window": "{{mode}}, los últimos 30 días",
+      "place": "Puesto",
+      "unplaced": "Aún sin puesto",
+      "unplacedHint_one": "Juega {{count}} partido para conseguir un puesto.",
+      "unplacedHint_many": "Juega {{count}} partidos para conseguir un puesto.",
+      "unplacedHint_other": "Juega {{count}} partidos para conseguir un puesto.",
+      "ofNeeded": "{{count}} de {{needed}}"
     },
     "admin": {
       "title": "Cola (administradores)",
@@ -989,6 +992,44 @@
     "roulette": {
       "rolling": "Eligiendo el mapa…",
       "picked": "Mapa: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "El veto de mapas está en marcha",
+        "server": "Tu servidor está arrancando",
+        "join": "Tu servidor está listo",
+        "live": "Tu partido está en directo"
+      },
+      "turn": {
+        "ban": {
+          "own": "Ahora le toca banear a tu equipo",
+          "other": "Ahora le toca banear al otro equipo"
+        },
+        "pick": {
+          "own": "Ahora le toca elegir mapa a tu equipo",
+          "other": "Ahora le toca elegir mapa al otro equipo"
+        },
+        "side_pick": {
+          "own": "Ahora le toca elegir lado a tu equipo",
+          "other": "Ahora le toca elegir lado al otro equipo"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "El mapa es {{map}}",
+      "score": "{{own}} a {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Podrás buscar otro partido cuando termine este.",
+      "goToVote": "Ir al veto"
+    },
+    "rating": {
+      "title": "Rating de matchmaking",
+      "playHint": "Cambia con cada partido que encuentras aquí.",
+      "profileHint": "Cambia con los partidos encontrados en Jugar",
+      "noMatches": "Aún no hay partidos",
+      "record": "{{won}} ganados, {{lost}} perdidos",
+      "none": "Aún sin rating",
+      "noneHint": "Juega un {{mode}} para conseguir uno"
     }
   },
   "chat": {

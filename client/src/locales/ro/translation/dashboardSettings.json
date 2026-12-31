@@ -426,7 +426,44 @@
       "short": "Mereu pornit. Jucătorii caută un meci, intră la coadă și acceptă, apoi joacă pe un server liber.",
       "saved": "Salvat",
       "saveFailed": "Setările de matchmaking nu au putut fi salvate",
-      "loadFailed": "Setările de matchmaking nu au putut fi încărcate"
+      "loadFailed": "Setările de matchmaking nu au putut fi încărcate",
+      "rulesHint": "Pentru fiecare meci de matchmaking, începând cu următorul care pornește.",
+      "accept": {
+        "title": "Acceptarea unui meci",
+        "hint": "Ce se întâmplă între găsirea unui meci și veto-ul hărților.",
+        "time": "Timp de acceptare",
+        "timeHelp": "Cât timp au jucătorii să apese „Acceptă”, de la {{min}} la {{max}} de secunde.",
+        "cooldown": "Pauză de penalizare pentru un meci ratat sau refuzat",
+        "cooldownHelp": "Jucătorii așteaptă înainte să poată căuta din nou. Oprește-o când toată lumea e în aceeași cameră.",
+        "step_ordinal_one": "Abaterea {{count}}",
+        "step_ordinal_two": "Abaterea {{count}}",
+        "step_ordinal_few": "Abaterea {{count}}",
+        "step_ordinal_other": "Abaterea {{count}}",
+        "stepLast_ordinal_one": "Abaterea {{count}} și următoarele",
+        "stepLast_ordinal_two": "Abaterea {{count}} și următoarele",
+        "stepLast_ordinal_few": "Abaterea {{count}} și următoarele",
+        "stepLast_ordinal_other": "Abaterea {{count}} și următoarele",
+        "stepWait": "{{step}}, așteptare",
+        "stepUnit": "{{step}}, unitate",
+        "stepRemove": "Elimină: {{step}}",
+        "stepAdd": "Adaugă un pas",
+        "stepsHelp": "Se numără pe 24 de ore. Ieșirea dintr-un meci început are propria pauză de penalizare.",
+        "minutes": "minute",
+        "hours": "ore"
+      },
+      "rating": {
+        "title": "Rating și clasament",
+        "hint": "Matchmaking-ul are propriul rating, separat de turnee.",
+        "scale": "Scara ratingului",
+        "scaleHelp": "CS2 Premier: jucătorii încep cu ratingul lor Premier, iar fereastra de căutare și punctele pe meci urmează acea scară.",
+        "standard": "Standard, până la 5.000",
+        "premier": "CS2 Premier",
+        "minGames": "Meciuri pentru un loc în clasament",
+        "minGamesHelp": "Jucătorii cu mai puține apar sub ceilalți, fără loc.",
+        "matches_one": "meci",
+        "matches_few": "meciuri",
+        "matches_other": "de meciuri"
+      }
     },
     "groups": {
       "platform": "Platformă"
@@ -1034,5 +1071,18 @@
       "offline": "Offline",
       "unknown": "Stare necunoscută"
     }
+  },
+  "matchRuleFields": {
+    "title": "Regulile meciurilor",
+    "halftime": "Pauza de la jumătate",
+    "halftimeHelp": "Secunde între reprize. {{count}} dacă nu schimbi.",
+    "seconds": "secunde",
+    "teamDamage": "Focul, cuțitele și Zeus-ul rănesc coechipierii",
+    "teamDamageHelp": "Oprit dacă nu schimbi. Pornit folosește setarea din CS2: 40% damage.",
+    "more": "Mai multe setări de server",
+    "moreHelp": "Câte una pe linie, nume și valoare. Pentru tot ce nu acoperă opțiunile de mai sus.",
+    "blocked": "{{name}} nu poate fi schimbat aici.",
+    "format": "Linia {{line}} are nevoie de un nume și o valoare.",
+    "othersFine": "Celelalte linii sunt în regulă."
   }
 }
