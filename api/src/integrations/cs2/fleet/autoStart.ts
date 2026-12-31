@@ -1,7 +1,7 @@
 /**
  * Auto-start (the tournament's `autoStartMinutes`, else the admin setting
- * `at_autostart_after_minutes`): a match loaded on a Ready Up server that is still in warmup N minutes after it loaded goes live,
- * ready or not, through the same `start` command an admin's force start sends.
+ * `at_autostart_after_minutes`): a match loaded on a Ready Up server that is still in warmup N minutes after it loaded starts,
+ * ready or not: with its knife round if the map has one, else live.
  * Players are warned in chat 60 s and 10 s before, and the server gets the time
  * (`rules.auto_start.at_ms`), so its warmup clock counts down to it. 0 = off
  * (the match waits for everyone to ready up, as before).
@@ -149,7 +149,7 @@ async function tick(): Promise<void> {
         );
         continue;
       }
-      const outcome = await runFleetCommand(row.server_id, 'start', {}, ISSUED_BY).catch(
+      const outcome = await runFleetCommand(row.server_id, 'start', { knife: true }, ISSUED_BY).catch(
         (error: unknown) => {
           log.warn(`[AUTOSTART] ${row.slug}: start failed`, { error: String(error) });
           return null;
