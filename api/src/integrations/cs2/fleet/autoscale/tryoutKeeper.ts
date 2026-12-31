@@ -5,13 +5,15 @@
  * create one when no server is on the Skin tryout set. csm creates it, Ready
  * Up enrolls and gets the set from the create's `meta.plugins` (practice +
  * skins, its hub map). It is not linked to the match pool (a different
- * `issued_by` from the scaler's creates). Asked again after RETRY_S at most.
+ * `issued_by` from the scaler's creates). Asked again after RETRY_S at most,
+ * and not while one it had made before stands there without having enrolled.
  */
 import { db } from '../../../../config/database';
 import { log } from '../../../../utils/logger';
 import * as hostRegistry from '../hosts/registry';
-import { sendHostCommand } from '../hosts/service';
+import { hostServers, sendHostCommand } from '../hosts/service';
 import { presetSet } from '../push/pluginSets';
+import { neverJoined, unenrolledServers } from './created';
 
 /** `issued_by` on the tryout server's create. */
 export const TRYOUT_ACTOR = 'tryout';
@@ -19,6 +21,8 @@ export const TRYOUT_ACTOR = 'tryout';
 const RETRY_S = 30 * 60;
 /** Free memory a machine needs for it. */
 const MIN_FREE_MB = 2048;
+/** The last pass held a create back (logged once). */
+let held = false;
 
 /** Skins are on, and the admin wants a tryout server kept (Skins settings). */
 async function wanted(): Promise<boolean> {
@@ -43,6 +47,14 @@ async function haveTryoutServer(): Promise<boolean> {
   });
 }
 
+/** An earlier one is still there and never enrolled: another would not either. */
+async function earlierNeverJoined(now: number): Promise<boolean> {
+  const unenrolled = new Map<string, Set<string>>();
+  for (const host of await hostRegistry.listHosts())
+    unenrolled.set(host.id, unenrolledServers(await hostServers(host.id)));
+  return (await neverJoined(TRYOUT_ACTOR, unenrolled, now)).size > 0;
+}
+
 /** The machine a tryout create went to, or null when none was needed or possible. */
 export async function keepTryoutServer(now: number): Promise<string | null> {
   if (!(await wanted()) || (await haveTryoutServer())) return null;
@@ -52,6 +64,15 @@ export async function keepTryoutServer(now: number): Promise<string | null> {
     [TRYOUT_ACTOR, now - RETRY_S]
   );
   if (Number(recent?.n ?? 0) > 0) return null;
+  if (await earlierNeverJoined(now)) {
+    if (!held)
+      log.warn(
+        '[AUTOSCALE] Skin tryout server: the last one made never connected, so no other is made. Check its Ready Up, or remove it'
+      );
+    held = true;
+    return null;
+  }
+  held = false;
   const hosts = (await hostRegistry.listHosts())
     .filter(
       (h) =>

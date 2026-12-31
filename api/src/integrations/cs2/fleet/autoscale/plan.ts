@@ -345,6 +345,13 @@ export const BOOT_GRACE_SECONDS = 180;
 export const MIN_FREE_RAM_MB = 3072;
 /** …and this much free disk (servers are thin copies of the master install). */
 export const MIN_FREE_DISK_GB = 5;
+/**
+ * A machine with this many servers that run without ever connecting gets no
+ * new one: the next would not connect either (a CS2 update Ready Up does not
+ * work with yet, or the machine cannot reach the platform). One alone may
+ * just be broken, and a match still gets a server.
+ */
+export const MAX_UNREACHABLE_PER_HOST = 2;
 
 export interface ScalerServer {
   fleetServerId: string;
@@ -402,6 +409,8 @@ export interface ScalerHost {
   serverCount: number;
   ramFreeMb: number;
   diskFreeGb: number;
+  /** Servers the scaler had made on it whose Ready Up never enrolled (unset: 0). */
+  neverJoined?: number;
 }
 
 export interface PlanInput {
@@ -449,6 +458,50 @@ export function isWarm(s: ScalerServer, now: number): boolean {
   if (s.pending === 'start') return true;
   if (s.pending === 'stop' || !s.running) return false;
   return s.online || (s.startedAt !== null && now - s.startedAt < BOOT_GRACE_SECONDS);
+}
+
+/** Running past the boot grace, and its Ready Up is not connected. */
+export function isUnreachable(s: ScalerServer, now: number): boolean {
+  return s.running && !s.online && !s.updating && s.pending === null && !isWarm(s, now);
+}
+
+export interface CreatedServers {
+  hostId: string;
+  /** Unix s the create was sent. */
+  createdAt: number;
+  /** What csm called them (server-N); null when it did not say. */
+  servers: readonly string[] | null;
+}
+
+/** A create that named no server is held against its machine this long. */
+export const UNNAMED_CREATE_SECONDS = 24 * 3600;
+
+/**
+ * Per machine: servers our creates made whose Ready Up never enrolled.
+ * `creates`: answered ok, past the wait, no server enrolled with their key.
+ * `unenrolled`: per machine, the servers csm has that are no Ready Up server
+ * of ours (one removed, or enrolled another way since, no longer counts).
+ */
+export function countNeverJoined(
+  creates: readonly CreatedServers[],
+  unenrolled: ReadonlyMap<string, ReadonlySet<string>>,
+  now: number
+): Map<string, number> {
+  const names = new Map<string, Set<string>>();
+  const out = new Map<string, number>();
+  for (const c of creates) {
+    if (c.servers && c.servers.length > 0) {
+      const known = unenrolled.get(c.hostId);
+      const set = names.get(c.hostId) ?? new Set<string>();
+      for (const name of c.servers) if (known?.has(name)) set.add(name);
+      names.set(c.hostId, set);
+    } else if (now - c.createdAt < UNNAMED_CREATE_SECONDS) {
+      out.set(c.hostId, (out.get(c.hostId) ?? 0) + 1);
+    }
+  }
+  for (const [hostId, set] of names)
+    if (set.size > 0) out.set(hostId, (out.get(hostId) ?? 0) + set.size);
+  return out;
 }
 
 function plural(n: number, one: string, many = `${one}es`): string {
@@ -530,12 +583,19 @@ export function planScaling(planInput: PlanInput): ScalePlan {
               a.serverCount - b.serverCount ||
               a.name.localeCompare(b.name)
           );
-        if (room.length > 0) {
+        const unreachable = (h: ScalerHost) =>
+          (h.neverJoined ?? 0) +
+          input.servers.filter((s) => s.hostId === h.id && isUnreachable(s, now)).length;
+        const target = room.find((h) => unreachable(h) < MAX_UNREACHABLE_PER_HOST);
+        if (target) {
           plan.actions.push({
             kind: 'create',
-            hostId: room[0].id,
+            hostId: target.id,
             reason: `${need}: short by ${missing} with every server started`,
           });
+        } else if (room.length > 0) {
+          const where = room.map((h) => `${unreachable(h)} on ${h.name}`).join(', ');
+          plan.note = `Short by ${missing}: no new server, because servers that run never connected (${where}). Check that Ready Up works with this CS2 version, then restart or remove them`;
         } else {
           plan.note = `Short by ${missing}: no machine has room for another server (max ${settings.maxServersPerHost} per machine, ${MIN_FREE_RAM_MB} MB RAM and ${MIN_FREE_DISK_GB} GB disk free)`;
         }

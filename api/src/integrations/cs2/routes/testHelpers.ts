@@ -61,6 +61,7 @@ router.post(
  * POST /api/test/fleet/age-token { serverId, days }   backdate a server's live tokens,
  *   so the next connect (or the hourly job) rotates them
  * POST /api/test/fleet/expire-key { keyId }   make a fleet key's expiry pass
+ * POST /api/test/fleet/age-host-command { commandId, seconds }   backdate a csm command
  */
 router.post('/fleet/reset-enroll-rate-limit', requireAuth, (_req: Request, res: Response): void => {
   if (process.env.NODE_ENV === 'production' && !isE2eTestHelperEnabled()) {
@@ -106,6 +107,26 @@ router.post(
       [Math.floor(Date.now() / 1000) - 1, keyId]
     );
     res.json({ success: true, keys: result.changes });
+  }
+);
+
+router.post(
+  '/fleet/age-host-command',
+  requireAuth,
+  async (req: Request, res: Response): Promise<void> => {
+    if (!fleetTestGuard(res)) return;
+    const { commandId, seconds } = (req.body || {}) as { commandId?: string; seconds?: number };
+    if (!commandId || typeof seconds !== 'number' || seconds <= 0) {
+      res
+        .status(400)
+        .json({ success: false, error: 'commandId and a positive seconds are required' });
+      return;
+    }
+    const result = await db.runAsync(
+      'UPDATE cs2_fleet_host_commands SET created_at = created_at - ? WHERE message_id = ?',
+      [Math.floor(seconds), commandId]
+    );
+    res.json({ success: true, commands: result.changes });
   }
 );
 
