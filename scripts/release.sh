@@ -1157,6 +1157,23 @@ git tag -a "v${NEW_VERSION}" -m "Release v${NEW_VERSION}"
 git push origin "v${NEW_VERSION}"
 echo -e "${GREEN}✅ Tag v${NEW_VERSION} created and pushed${NC}"
 
+# A registry can answer "not found" for something it has. The bump and the tag
+# are already public here, so one such answer must not end the release.
+# Running imagetools create again is safe: it skips what is already copied.
+RETRY_ATTEMPTS="${RETRY_ATTEMPTS:-6}"
+RETRY_DELAY_SECONDS="${RETRY_DELAY_SECONDS:-10}"
+retry() {
+    local attempt=1
+    until "$@"; do
+        if [ "$attempt" -ge "$RETRY_ATTEMPTS" ]; then
+            return 1
+        fi
+        echo -e "${YELLOW}⚠️  Attempt ${attempt} of ${RETRY_ATTEMPTS} failed; trying again in $((RETRY_DELAY_SECONDS * attempt))s${NC}"
+        sleep $((RETRY_DELAY_SECONDS * attempt))
+        attempt=$((attempt + 1))
+    done
+}
+
 # Step 9: Build and push Docker images
 echo ""
 echo -e "${YELLOW}Step 9: Building and pushing Docker images...${NC}"
@@ -1189,7 +1206,7 @@ if [ "$RELEASE_SKIP_DOCKER_BUILD" = "true" ]; then
             echo -e "${BLUE}Creating ${image}:${NEW_VERSION} and :${FLOATING_TAG} from:${NC}"
             for ref in $RELEASE_IMAGE_DIGESTS; do echo "  ${ref}"; done
             # shellcheck disable=SC2086 # one argument per digest
-            if ! docker buildx imagetools create \
+            if ! retry docker buildx imagetools create \
                 --tag "${image}:${NEW_VERSION}" \
                 --tag "${image}:${FLOATING_TAG}" \
                 $RELEASE_IMAGE_DIGESTS; then
@@ -1296,7 +1313,7 @@ fi
 if [ "$VERIFY_IMAGES" = "true" ]; then
     echo ""
     echo -e "${YELLOW}Verifying pushed images...${NC}"
-    docker buildx imagetools inspect "${DOCKER_IMAGE}:${NEW_VERSION}" > /tmp/image_inspect.txt 2>&1
+    retry docker buildx imagetools inspect "${DOCKER_IMAGE}:${NEW_VERSION}" > /tmp/image_inspect.txt 2>&1
     # Check platforms based on what we built
     if [ "$BUILD_PLATFORMS" = "linux/amd64,linux/arm64" ]; then
         if ! grep -q 'linux/amd64' /tmp/image_inspect.txt || ! grep -q 'linux/arm64' /tmp/image_inspect.txt; then
