@@ -418,6 +418,18 @@
             }
           }
         },
+        "auto_start": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "When the platform starts the match, ready or not. The warmup clock counts down to it (warmup_clock.h).",
+          "properties": {
+            "at_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Unix ms; 0 = it waits for everyone"
+            }
+          }
+        },
         "full_team": {
           "type": "object",
           "additionalProperties": false,
