@@ -71,8 +71,10 @@ type ReplayKill struct {
 	RoundEnding bool    `json:"roundEnding,omitempty"`
 }
 
-// Replay is the 2D replay: each player's [x, y, yaw, health, side 2|3, z] every
-// FrameStep ticks, null while not playing.
+// frameRow is a player in one frame: x, y, yaw, health, side (2|3), z, pitch (down is positive).
+type frameRow = [7]float64
+
+// Replay is the 2D replay: each player's frameRow every FrameStep ticks, null while not playing.
 type Replay struct {
 	Map      string         `json:"map"`
 	Tickrate float64        `json:"tickrate"`
@@ -93,8 +95,8 @@ type Replay struct {
 	Blinds [][3]int `json:"blinds"`
 	// The bomb: planted, defused, exploded.
 	Bomb []ReplayBomb `json:"bomb"`
-	// Damage taken: [tick, player index, health lost, 1 for a headshot].
-	Damage [][4]int `json:"damage"`
+	// Damage taken: [tick, player index, health lost, 1 for a headshot, who did it (player index, -1 for the world)].
+	Damage [][5]int `json:"damage"`
 	// Who has which enemy in view: [player index, enemy index, from tick, to tick],
 	// on the frames' FrameStep.
 	Sees [][4]int `json:"sees,omitempty"`
@@ -131,6 +133,7 @@ func (r *Replay) BotFor(playerID string, from, to int) string {
 type rawDamage struct {
 	tick, amount int
 	victim       string
+	attacker     string // empty: the world
 	headshot     bool
 }
 
@@ -369,7 +372,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		bomb      []ReplayBomb
 		equipCT   int
 		equipT    int
-		frames    = map[int]map[string][6]float64{}
+		frames    = map[int]map[string]frameRow{}
 		gear      []rawGear
 		lastGear  = map[string][9]any{}
 		sees      []rawSees
@@ -410,7 +413,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		sides = map[int]map[string]string{}
 		clans = map[int]map[string]string{}
 		shots, hitTicks = map[string][]Shot{}, map[string][]int{}
-		frames = map[int]map[string][6]float64{}
+		frames = map[int]map[string]frameRow{}
 		gear, lastGear, sees, seeing = nil, map[string][9]any{}, nil, map[[2]string]int{}
 		botNames = map[string]string{}
 		spotted = map[[2]int]bool{}
@@ -624,7 +627,8 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	p.RegisterEventHandler(func(e events.PlayerHurt) {
 		key, ok := replayKey(e.Player)
 		if live && inRound && ok && e.HealthDamageTaken > 0 {
-			damage = append(damage, rawDamage{tick: gs.IngameTick(), amount: e.HealthDamageTaken, victim: key, headshot: e.HitGroup == events.HitGroupHead})
+			by, _ := replayKey(e.Attacker)
+			damage = append(damage, rawDamage{tick: gs.IngameTick(), amount: e.HealthDamageTaken, victim: key, attacker: by, headshot: e.HitGroup == events.HitGroupHead})
 		}
 	})
 
@@ -831,7 +835,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		}
 		if tick-lastFrame >= FrameStep {
 			lastFrame = tick
-			f := map[string][6]float64{}
+			f := map[string]frameRow{}
 			inFrame := map[string]*common.Player{}
 			for _, pl := range playing {
 				if human(pl) {
@@ -851,7 +855,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 					botNames[key] = pl.Name
 				}
 				pos := pl.Position()
-				f[key] = [6]float64{math.Round(pos.X), math.Round(pos.Y), math.Round(float64(pl.ViewDirectionX())), float64(pl.Health()), float64(pl.Team), math.Round(pos.Z)}
+				f[key] = frameRow{math.Round(pos.X), math.Round(pos.Y), math.Round(float64(pl.ViewDirectionX())), float64(pl.Health()), float64(pl.Team), math.Round(pos.Z), math.Round(pitchOf(pl)*10) / 10}
 				inFrame[key] = pl
 				if g := gearOf(pl); g != lastGear[key] {
 					lastGear[key] = g
@@ -1013,7 +1017,11 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 			if d.headshot {
 				hs = 1
 			}
-			replay.Damage = append(replay.Damage, [4]int{d.tick, i, d.amount, hs})
+			by, ok := index[d.attacker]
+			if !ok {
+				by = -1
+			}
+			replay.Damage = append(replay.Damage, [5]int{d.tick, i, d.amount, hs, by})
 		}
 	}
 	for _, b := range bomb {
@@ -1151,7 +1159,7 @@ func (r *Replay) PositionAt(playerID string, tick int) ([3]float64, bool) {
 		return [3]float64{}, false
 	}
 	switch v := row[idx].(type) {
-	case [6]float64:
+	case frameRow:
 		return [3]float64{v[0], v[1], v[5]}, true
 	case []any:
 		if len(v) >= 6 {

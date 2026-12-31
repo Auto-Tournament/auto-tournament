@@ -136,7 +136,7 @@ func flicked(rp *Replay, index, tick int) bool {
 		}
 		row, _ := f[1].([]any)
 		if index < len(row) {
-			if v, ok := row[index].([6]float64); ok {
+			if v, ok := row[index].(frameRow); ok {
 				yaws = append(yaws, v[2])
 			}
 		}

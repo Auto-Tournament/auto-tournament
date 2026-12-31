@@ -25,8 +25,8 @@ import { ReplayTimeline, type TimelineMark } from './ReplayTimeline';
 
 const { color } = tokens;
 
-/** [x, y, yaw, health, side (2 T, 3 CT), z]; older replays have no z. */
-type Pos = [number, number, number, number, number, number?];
+/** [x, y, yaw, health, side (2 T, 3 CT), z]; older replays have no z, or no pitch (degrees, down is positive) after it. */
+type Pos = [number, number, number, number, number, number?, number?];
 
 interface Replay {
   map: string;
@@ -57,8 +57,8 @@ interface Replay {
   /** [player index, from tick, to tick] */
   blinds?: Array<[number, number, number]>;
   bomb?: Array<{ tick: number; kind: string; site: string; x: number; y: number }>;
-  /** [tick, player index, health lost, 1 for a headshot] */
-  damage?: Array<[number, number, number, number]>;
+  /** [tick, player index, health lost, 1 for a headshot, who did it: player index or -1 (analyzer v13 on)] */
+  damage?: Array<[number, number, number, number, number?]>;
 }
 
 function arraysOrEmpty(r: Replay): Replay {
