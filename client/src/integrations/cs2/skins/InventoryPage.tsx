@@ -24,7 +24,14 @@ import {
   dialogPaperSx,
 } from '../../../module-sdk';
 import { InspectSkinDialog, SkinCard, SlotTile, VirtualNotice } from './SkinParts';
-import { loadoutSlots, useMySkins, useSkinsEnabled, type OwnedSkin, type Rarity } from './useSkins';
+import {
+  announceChange,
+  loadoutSlots,
+  useMySkins,
+  useSkinsEnabled,
+  type OwnedSkin,
+  type Rarity,
+} from './useSkins';
 import { equippedFor, type LoadoutTeam } from './loadoutSides';
 import { canPick, togglePick } from './tradeUp';
 import { TradeUpPanel } from './TradeUpPanel';
@@ -364,11 +371,12 @@ export function InventoryPage() {
                   setTrading(false);
                   setPicked([]);
                 }}
-                onDone={(skinId) => {
+                onDone={() => {
                   setTrading(false);
                   setPicked([]);
-                  void mine.reload();
-                  setInspect(skinId);
+                  // "New skin acquired" (NewSkinReveal) shows the result. Opening the skin's
+                  // detail as well stacked two dialogs, in whichever order they loaded.
+                  announceChange();
                 }}
               />
             )}

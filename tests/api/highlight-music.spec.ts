@@ -1,9 +1,14 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { expect, test } from '@playwright/test';
 import {
   gainFor,
+  mixInto,
   musicFilter,
   parseMusicSetting,
   rateEnergy,
+  reelMusicArgs,
 } from '../../api/src/services/highlights/music';
 import { MUSIC_SUGGESTIONS } from '../../api/src/services/highlights/musicSuggestions';
 
@@ -46,6 +51,29 @@ test.describe('reel music', () => {
     expect(musicFilter(20, 0, 2.5)).toContain(
       'volume=2.5dB,alimiter=limit=0.891:level=0,volume=0.5,'
     );
+  });
+
+  test("a reel's mix takes only the track's sound, not its cover art", { tag: ['@api'] }, () => {
+    const args = reelMusicArgs('/music/track', 20, 0);
+    expect(args.filter((a) => a === '-map')).toHaveLength(1);
+    expect(args[args.indexOf('-map') + 1]).toBe('0:a:0');
+    // An output option: after the input.
+    expect(args.indexOf('-map')).toBeGreaterThan(args.indexOf('-i'));
+  });
+
+  test('a failed mix leaves no part file behind', { tag: ['@api'] }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mix-'));
+    try {
+      const out = path.join(dir, 'reel.m4a');
+      const tmp = `${out}.part.m4a`;
+      fs.writeFileSync(tmp, ''); // what ffmpeg leaves when it fails after opening its output
+      await expect(
+        mixInto(tmp, out, ['-v', 'error', '-i', path.join(dir, 'missing.mp3')])
+      ).rejects.toThrow();
+      expect(fs.readdirSync(dir)).toEqual([]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   test(

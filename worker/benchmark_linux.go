@@ -126,7 +126,7 @@ func (r *recorder) benchmarkTries(ctx context.Context, mj *mapJob, source *strin
 		p = &mj.Players[0]
 		*source = "match"
 	}
-	name, err := demoName(demoPath, p.PlayerID)
+	name, err := demoName(demoPath, p.PlayerID, p.Moments[0].StartTick)
 	if err != nil {
 		return nil, err
 	}

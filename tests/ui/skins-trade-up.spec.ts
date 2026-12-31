@@ -71,10 +71,11 @@ test(
       await page.getByTestId('trade-up-confirm').click();
       // The new skin opens; the panel is gone.
       await expect(page.getByTestId('trade-up-panel')).toHaveCount(0);
-      // The reveal and the skin's detail both open; whichever renders first is not the point.
+      // The reveal is the only dialog: the skin's detail on top of it hid it.
       const reveal = page.getByRole('dialog').filter({ hasText: 'New skin acquired' });
       await expect(reveal).toBeVisible({ timeout: 15000 });
       await expect(reveal).toContainText('5 × Common');
+      await expect(page.getByRole('dialog', { includeHidden: true })).toHaveCount(1);
     } finally {
       await request.put('/api/skins/admin/config', { headers, data: config });
     }

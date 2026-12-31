@@ -104,6 +104,8 @@ type Replay struct {
 	// Takeovers: kills a player made while controlling a bot (they had died
 	// and took it over). The recorder's camera follows the bot for them.
 	Takeovers []Takeover `json:"-"`
+	// Each player's controller name and since when, for the recorder's camera (NameAt).
+	names map[string][]nameFrom
 }
 
 // Takeover is a kill made through a bot: the killer's SteamID64 and the bot's name in the demo.
@@ -342,6 +344,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		liveTick  int
 		live      bool
 		inRound   bool
+		over      bool // the last round has ended, the next has not started
 		rounds    []Round
 		kills     []Kill
 		players   = map[string]*PlayerStats{}
@@ -371,6 +374,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		lastGear  = map[string][9]any{}
 		sees      []rawSees
 		seeing    = map[[2]string]int{} // viewer, enemy -> since when
+		names     = map[string][]nameFrom{}
 		botNames  = map[string]string{} // replay ids of bots (bot:<name>) -> name
 		takeovers []Takeover
 		lastFrame = -FrameStep
@@ -400,6 +404,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	}
 	reset := func() {
 		liveTick = gs.IngameTick()
+		over = false
 		rounds, kills = nil, nil
 		players = map[string]*PlayerStats{}
 		sides = map[int]map[string]string{}
@@ -422,7 +427,16 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	// recorded from the server's TV often starts when the match already has
 	// (no match start in it): then from its first round outside warmup.
 	p.RegisterEventHandler(func(events.MatchStart) { reset(); live = true })
+	// The server restarts the round some seconds after it ended; until then
+	// the old one is still played.
+	p.RegisterEventHandler(func(events.RoundStart) {
+		if over {
+			rounds[len(rounds)-1].OfficialEndTick = gs.IngameTick()
+			over = false
+		}
+	})
 	p.RegisterEventHandler(func(events.RoundFreezetimeEnd) {
+		over = false // a demo without the round's start in it
 		if !live && !gs.IsWarmupPeriod() {
 			reset()
 			live = true
@@ -450,7 +464,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		if !live || gs.IsWarmupPeriod() {
 			return
 		}
-		inRound = false
+		inRound, over = false, true
 		start := liveTick
 		if len(rounds) > 0 {
 			start = rounds[len(rounds)-1].EndTick
@@ -486,8 +500,6 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 		clans[rd.Number] = map[string]string{"CT": gs.TeamCounterTerrorists().ClanName(), "T": gs.TeamTerrorists().ClanName()}
 	})
 
-	roundNow := func() int { return len(rounds) + 1 }
-
 	p.RegisterEventHandler(func(e events.Kill) {
 		if !live || gs.IsWarmupPeriod() || e.Victim == nil {
 			return
@@ -508,9 +520,11 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 			named(e.Victim)
 			victim = id(e.Victim)
 		}
+		round, after := roundOf(rounds, over, gs.IngameTick())
 		k := Kill{
 			Tick:         gs.IngameTick(),
-			Round:        roundNow(),
+			Round:        round,
+			AfterRound:   after,
 			Victim:       victim,
 			VictimBot:    victimBot,
 			Headshot:     e.IsHeadshot,
@@ -820,6 +834,9 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 			f := map[string][6]float64{}
 			inFrame := map[string]*common.Player{}
 			for _, pl := range playing {
+				if human(pl) {
+					names[id(pl)] = withName(names[id(pl)], tick, controllerName(pl))
+				}
 				if pl == nil || !pl.IsAlive() {
 					continue
 				}
@@ -874,7 +891,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	var counted []Kill
 	var countedFlags []ReplayKill
 	for i, k := range kills {
-		if k.Round <= len(rounds) {
+		if k.Round < len(rounds) || (k.Round == len(rounds) && !k.AfterRound) {
 			counted = append(counted, k)
 			if i < len(killFlags) {
 				countedFlags = append(countedFlags, killFlags[i])
@@ -903,7 +920,7 @@ func Analyze(r io.Reader, mapName string, standIns map[string]string) (*Analysis
 	}
 	sort.Strings(botIDs)
 	ids = append(ids, botIDs...)
-	replay := &Replay{Map: mapName, Tickrate: p.TickRate(), Step: FrameStep, Rounds: rounds, Takeovers: takeovers}
+	replay := &Replay{Map: mapName, Tickrate: p.TickRate(), Step: FrameStep, Rounds: rounds, Takeovers: takeovers, names: names}
 	for _, sid := range ids {
 		var name string
 		if bot, ok := botNames[sid]; ok {

@@ -71,6 +71,8 @@ export interface MomentKill {
   quickScope?: boolean;
   victimDefusing?: boolean;
   opening?: boolean;
+  /** Made after `round` was decided, before the next one started: a kill, but no part of the round's play. */
+  afterRound?: boolean;
   attackerSide?: string | null;
   victimSide?: string | null;
 }
@@ -358,7 +360,7 @@ export function findMoments(
   }
 
   for (const round of rounds) {
-    const roundKills = byRound.get(round.number) ?? [];
+    const roundKills = (byRound.get(round.number) ?? []).filter((k) => !k.afterRound);
     // Ace: five enemies (or more, a 5v5 has five) down to one player.
     const victims = new Map<string, MomentKill[]>();
     for (const k of roundKills) {

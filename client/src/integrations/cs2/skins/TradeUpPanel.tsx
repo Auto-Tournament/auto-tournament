@@ -38,7 +38,7 @@ export function TradeUpPanel({
 }: {
   count: number;
   picked: OwnedSkin[];
-  onDone: (skinId: number) => void;
+  onDone: () => void;
   onCancel: () => void;
 }) {
   const { t } = useModuleTranslation('cs2');
@@ -71,10 +71,10 @@ export function TradeUpPanel({
   const confirm = async () => {
     setBusy(true);
     try {
-      const res = await api.post<{ skinId: number }>('/api/skins/me/trade-up', {
+      await api.post('/api/skins/me/trade-up', {
         skinIds: picked.map((s) => s.id),
       });
-      onDone(res.skinId);
+      onDone();
     } catch (error) {
       showError(error instanceof Error ? error.message : t('skins.tradeUp.failed'));
     } finally {

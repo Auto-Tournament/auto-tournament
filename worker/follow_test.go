@@ -1,6 +1,109 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"testing"
+
+	"github.com/markus-wa/demoinfocs-golang/v5/pkg/demoinfocs/common"
+	st "github.com/markus-wa/demoinfocs-golang/v5/pkg/demoinfocs/sendtables"
+)
+
+// controller is a player controller that knows only its name.
+type controller struct {
+	st.Entity
+	name string
+}
+
+func (c controller) PropertyValue(prop string) (st.PropertyValue, bool) {
+	if prop != "m_iszPlayerName" {
+		return st.PropertyValue{}, false
+	}
+	return st.PropertyValue{Any: c.name}, true
+}
+
+// The server can rename a player: CS2 follows them by the controller's name,
+// not by the Steam name in the demo's user info.
+func TestControllerNameIsNotTheSteamName(t *testing.T) {
+	if got := controllerName(&common.Player{Name: "steam name", Entity: controller{name: "Roster Name"}}); got != "Roster Name" {
+		t.Fatalf("renamed by the server: got %q", got)
+	}
+	if got := controllerName(&common.Player{Name: "steam name", Entity: controller{}}); got != "steam name" {
+		t.Fatalf("a controller without a name yet: got %q", got)
+	}
+	if got := controllerName(&common.Player{Name: "steam name"}); got != "steam name" {
+		t.Fatalf("no controller: got %q", got)
+	}
+}
+
+// A player renamed during the map is followed by the name they had then.
+func TestNameAtTheClipsTick(t *testing.T) {
+	var names []nameFrom
+	for _, n := range []nameFrom{{100, "steam name"}, {116, "steam name"}, {132, ""}, {148, "Roster Name"}, {164, "Roster Name"}} {
+		names = withName(names, n.tick, n.name)
+	}
+	if len(names) != 2 {
+		t.Fatalf("a name kept is not a new one: %v", names)
+	}
+	r := &Replay{names: map[string][]nameFrom{"a": names}}
+	for tick, want := range map[int]string{50: "steam name", 147: "steam name", 148: "Roster Name", 9000: "Roster Name"} {
+		if got := r.NameAt("a", tick); got != want {
+			t.Errorf("at %d: got %q, want %q", tick, got, want)
+		}
+	}
+	if got := r.NameAt("b", 148); got != "" {
+		t.Errorf("a player not in the replay: got %q", got)
+	}
+	if got := (*Replay)(nil).NameAt("a", 148); got != "" {
+		t.Errorf("no replay: got %q", got)
+	}
+}
+
+// analyzeBenchDemo analyzes the demo the recorder ships for its benchmark.
+func analyzeBenchDemo(t *testing.T) (*Analysis, *Replay) {
+	t.Helper()
+	f, err := os.Open("assets/benchmark/bench.dem")
+	if err != nil {
+		t.Skip("no benchmark demo in this checkout")
+	}
+	defer f.Close()
+	a, rp, err := Analyze(f, "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return a, rp
+}
+
+// The analyzer reads each killer's controller name from a real demo.
+func TestAnalyzeKeepsTheNames(t *testing.T) {
+	a, rp := analyzeBenchDemo(t)
+	seen := 0
+	for _, k := range a.Kills {
+		if k.Attacker == nil {
+			continue
+		}
+		seen++
+		if rp.NameAt(*k.Attacker, k.Tick) == "" {
+			t.Fatalf("no name for the killer at tick %d", k.Tick)
+		}
+	}
+	if seen == 0 {
+		t.Fatal("no kills by players in the demo")
+	}
+}
+
+// A name can't end its console argument or start a command of its own.
+func TestConsoleName(t *testing.T) {
+	for name, want := range map[string]string{
+		"Ada; quit":        "Ada; quit", // safe inside the quotes
+		`A"d"a`:            "Ada",
+		"Ada\nquit\r\x00":  "Adaquit",
+		"Ådä 你好 [team] //": "Ådä 你好 [team] //",
+	} {
+		if got := consoleName(name); got != want {
+			t.Errorf("%q: got %q, want %q", name, got, want)
+		}
+	}
+}
 
 // The follow check reads where the demo has the player near a tick.
 func TestReplayPositionAt(t *testing.T) {

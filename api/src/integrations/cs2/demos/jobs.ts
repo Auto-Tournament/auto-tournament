@@ -81,6 +81,8 @@ export interface DemoAnalysisPayload {
     number: number;
     startTick: number;
     endTick: number;
+    /** When the server started the next round (worker/stats.go); absent for the last one. */
+    officialEndTick?: number;
     winner: string | null;
     reason: string | null;
   }>;

@@ -59,3 +59,26 @@ test(
     );
   }
 );
+
+test(
+  'a clip an admin dropped stays dropped when the demo is analysed again',
+  { tag: ['@api'] },
+  async ({ request }) => {
+    expect(await signInViaRequest(request)).toBe(true);
+    const clip = { playerId: '76561198000000042', demoPath: 'a.dem', status: 'skipped' };
+    const res = await request.post('/api/test/highlights/repick', {
+      data: {
+        matchSlug: `dropped-${Date.now()}`,
+        mapNumber: 0,
+        clips: [
+          { ...clip, round: 3, startTick: 1000, review: 'dropped' },
+          { ...clip, round: 4, startTick: 2000 },
+        ],
+        source: { demoPath: 'a.dem', firstRound: 1 },
+      },
+    });
+    expect(res.ok(), await res.text()).toBe(true);
+    const { statuses } = (await res.json()) as { statuses: Record<string, string> };
+    expect(statuses).toEqual({ '1000': 'skipped' });
+  }
+);
