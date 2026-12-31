@@ -295,6 +295,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1798,
@@ -523,6 +524,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1798,
@@ -751,6 +753,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1798,
@@ -979,6 +982,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1798,
@@ -1207,6 +1211,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1798,
@@ -1435,6 +1440,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1284,
@@ -1663,6 +1669,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1284,
@@ -1891,6 +1898,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1284,
@@ -2119,6 +2127,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1284,
@@ -2347,6 +2356,7 @@
           "startingElo": 1500,
           "updatedAt": "<updatedAt>"
         },
+        "ratingChanges": [],
         "ratingHistory": [
           {
             "base_elo_after": 1284,

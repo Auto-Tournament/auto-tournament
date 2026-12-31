@@ -101,6 +101,20 @@ export function seedSkill(t: TournamentStanding | undefined, scale: RatingScale)
   return { mu: t.mu - DEFAULT_MU + PREMIER_MU, sigma: PREMIER_SIGMA };
 }
 
+/** Up to here a rating is as certain on both scales. */
+const SETTLED_SIGMA = 3;
+const SIGMA_STRETCH = (DEFAULT_SIGMA - SETTLED_SIGMA) / (PREMIER_SIGMA - SETTLED_SIGMA);
+
+/**
+ * A certainty moved to the other scale: a new player's on one is a new player's on the other, and
+ * a settled one stays. Nothing is lost, so switching back gives the same ratings again.
+ */
+function convertSigma(sigma: number, to: RatingScale): number {
+  if (sigma <= SETTLED_SIGMA) return sigma;
+  const over = sigma - SETTLED_SIGMA;
+  return SETTLED_SIGMA + (to === 'premier' ? over / SIGMA_STRETCH : over * SIGMA_STRETCH);
+}
+
 /**
  * A stored rating moved to the other scale. `keepNumber`: the player keeps the number they see
  * (it is a Premier rating); otherwise they keep their strength, and the number changes.
@@ -112,7 +126,7 @@ export function convertSkill(
   keepNumber: boolean
 ): Skill {
   if (from === to) return skill;
-  const sigma = to === 'premier' ? Math.min(skill.sigma, PREMIER_SIGMA) : skill.sigma;
+  const sigma = convertSigma(skill.sigma, to);
   if (keepNumber) return skillAt(points(skill, from), to, sigma);
   const shift = DEFAULT_MU - PREMIER_MU;
   return { mu: to === 'premier' ? skill.mu - shift : skill.mu + shift, sigma };

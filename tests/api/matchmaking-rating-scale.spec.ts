@@ -63,7 +63,16 @@ test('switching the scale: a typed number stays, others keep their strength', TA
   const b = convertSkill({ mu: 25, sigma: 3 }, 'standard', 'premier', false);
   expect(a.mu - b.mu).toBeCloseTo(2, 5);
   // And back again.
-  expect(convertSkill(a, 'premier', 'standard', false).mu).toBeCloseTo(27, 5);
+  for (const sigma of [2, 3, 6.5, 8.265, 25 / 3])
+    for (const keep of [true, false]) {
+      const there = convertSkill({ mu: 27, sigma }, 'standard', 'premier', keep);
+      const back = convertSkill(there, 'premier', 'standard', keep);
+      expect(back.mu).toBeCloseTo(27, 5);
+      expect(back.sigma).toBeCloseTo(sigma, 5);
+    }
+  // A player who only started: near the start of the other scale.
+  const fresh = convertSkill({ mu: 25, sigma: 25 / 3 }, 'standard', 'premier', false);
+  expect(Math.abs(displayRating(fresh, 'premier') - 10000)).toBeLessThan(5);
 });
 
 test('the search window follows the scale, the same width in skill', TAGS, () => {
