@@ -106,7 +106,6 @@ type recorder struct {
 	width   int
 	height  int
 	encoder string
-	logo    string // the watermark PNG on disk
 	// icons are the game's kill feed icons (export-hud, from this CS2): with
 	// them the recorder draws its own kill feed and turns CS2's off; without
 	// (an export that failed), CS2's kill feed stays.
@@ -948,7 +947,7 @@ func (r *recorder) encodeMoment(raws []string, frames []frameRef, w, h int, wav 
 		o.feed, o.feedAt, next = next, feed.region, next+1
 	}
 	// The logo is on every video, always.
-	args = append(args, "-loop", "1", "-framerate", fmt.Sprint(outputFPS), "-i", r.logo)
+	args = append(args, markInput()...)
 	o.logo = next
 	focusAt := -1.0
 	if len(o.focus) > 0 {
@@ -977,6 +976,11 @@ func (r *recorder) encodeMoment(raws []string, frames []frameRef, w, h int, wav 
 	ctx, cancel := context.WithTimeout(r.commandContext(), encodeTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "ffmpeg", hwEncode(blurArgs(o.blur, args), r.encoder)...)
+	mark, err := attachMark(cmd)
+	if err != nil {
+		return err
+	}
+	defer mark.Close()
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return err
@@ -1496,14 +1500,6 @@ func newRecorder(c *client) (*recorder, error) {
 	cleanScratch(r.scratch, 6*time.Hour)
 	// A recorder stopped while its CS2 ran left Frame by Frame in gameinfo.gi.
 	fbfRestore(filepath.Join(gameDir, "csgo", "gameinfo.gi"))
-	r.logo = filepath.Join(r.scratch, "at-watermark.png")
-	mark, err := playedOnPNG()
-	if err != nil {
-		return nil, err
-	}
-	if err := os.WriteFile(r.logo, mark, 0o644); err != nil {
-		return nil, err
-	}
 	// The kill feed's icons from this CS2 (AT_KILLFEED=0: CS2's own feed).
 	if env("AT_KILLFEED", "1") != "0" {
 		hud := filepath.Join(r.scratch, "hud")

@@ -101,7 +101,7 @@ func (r *recorder) dress(clean, recipe, out string, alone bool) (float64, error)
 		defer os.Remove(s.pipe)
 	}
 	// The logo is on every video, always.
-	args = append(args, "-loop", "1", "-framerate", fmt.Sprint(outputFPS), "-i", r.logo)
+	args = append(args, markInput()...)
 	ov.logo = next
 	args = append(args, "-filter_complex", videoFilter(ov), "-map", "[v]", "-map", "0:a?")
 	args = append(args, encodeArgs(r.encoder)...)
@@ -112,6 +112,11 @@ func (r *recorder) dress(clean, recipe, out string, alone bool) (float64, error)
 	}
 	args = append(args, "-t", fmt.Sprintf("%.4f", length-start), "-c:a", "copy", "-movflags", "+faststart", out)
 	cmd := exec.CommandContext(r.commandContext(), "ffmpeg", hwEncode(blurArgs(ov.blur, args), r.encoder)...)
+	mark, err := attachMark(cmd)
+	if err != nil {
+		return 0, err
+	}
+	defer mark.Close()
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	if err := cmd.Start(); err != nil {
@@ -234,21 +239,11 @@ func (r *recorder) runRedress(ctx context.Context, j *redressJob) {
 }
 
 // overlayTools makes sure a recorder made without newRecorder (join-reel) has
-// the logo and the kill feed's icons (from AT_CS2_GAME's CS2) to draw with.
+// the kill feed's icons (from AT_CS2_GAME's CS2) to draw with.
 func (r *recorder) overlayTools() error {
 	dir := r.scratch
 	if dir == "" {
 		dir = env("AT_RECORD_DIR", os.TempDir())
-	}
-	if r.logo == "" {
-		r.logo = filepath.Join(dir, "at-watermark.png")
-		mark, err := playedOnPNG()
-		if err != nil {
-			return err
-		}
-		if err := os.WriteFile(r.logo, mark, 0o644); err != nil {
-			return err
-		}
 	}
 	if r.icons == nil {
 		if game := env("AT_CS2_GAME", ""); game != "" {
