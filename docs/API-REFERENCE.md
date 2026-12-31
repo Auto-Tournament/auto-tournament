@@ -11,7 +11,7 @@
 
 # API reference
 
-Every endpoint this API serves — 784 of them, 489 behind auth —
+Every endpoint this API serves — 785 of them, 490 behind auth —
 read directly from the routers rather than written down, so it cannot drift.
 
 For *how* to authenticate a bot or script, and a task-oriented tour of the
@@ -590,6 +590,7 @@ E2E helpers that stand in for a CS2 server. Disabled in production unless ENABLE
 | `POST` | `/api/test/fleet/reset-enroll-rate-limit` | admin |
 | `POST` | `/api/test/fleet/age-token` | admin |
 | `POST` | `/api/test/fleet/expire-key` | admin |
+| `POST` | `/api/test/fleet/age-host-command` | admin |
 | `POST` | `/api/test/fleet/assign` | admin |
 | `POST` | `/api/test/highlights/repick` | admin |
 | `POST` | `/api/test/fleet/snapshot` | admin |

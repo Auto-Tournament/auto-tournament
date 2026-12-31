@@ -16,7 +16,8 @@
  * enabled server row) and so counts toward the license; going over the
  * license's server count is a warning on the license page, nothing more.
  *
- * Safeguards: the on/off setting; a rate limit per machine and per pass
+ * Safeguards: the on/off setting; no new server on a machine whose servers
+ * run without connecting (./plan.ts `MAX_UNREACHABLE_PER_HOST`); a rate limit per machine and per pass
  * (./plan.ts `limitActions`); never a stop for a busy, assigned, updating,
  * failover or spare server, and never a forced one; every command audited
  * (`cs2_fleet_host_commands`, issued_by 'autoscale', meta.reason) and logged
@@ -51,6 +52,7 @@ import {
   holdCreatesWhileLicenseFull,
   LICENSE_FULL_BACKOFF_SECONDS,
 } from './plan';
+import { CREATE_WAIT_S, neverJoined, unenrolledServers } from './created';
 import { configuredReserve, getAutoscaleSettings, type StoredAutoscaleSettings } from './settings';
 import { fleetChanged } from '../adminTopics';
 import { notForMatches } from '../setupRuns';
@@ -61,8 +63,6 @@ export const AUTOSCALE_ACTOR = 'autoscale';
 const DEFAULT_INTERVAL_MS = 15_000;
 /** Pending host commands older than this no longer count as in flight. */
 const PENDING_WINDOW_S = 30 * 60;
-/** A create whose server has not joined the pool after this is not waited for any more. */
-const CREATE_WAIT_S = 15 * 60;
 /** csm's inventory may lag a start / stop answered a moment ago. */
 const RECENT_ACTION_S = 60;
 const KEEP_EVENTS = 500;
@@ -371,6 +371,7 @@ export async function gatherInputs(settings: StoredAutoscaleSettings): Promise<G
   const hostNames = new Map<string, string>();
   const servers: ScalerServer[] = [];
   const seen = new Set<string>();
+  const unenrolled = new Map<string, Set<string>>();
   for (const host of await hostRegistry.listHosts()) {
     if (host.status !== 'enrolled' || host.tenantId !== FLEET_TENANT) continue;
     hostNames.set(host.id, host.name);
@@ -387,6 +388,7 @@ export async function gatherInputs(settings: StoredAutoscaleSettings): Promise<G
     });
     if (!inv) continue;
     const views = await hostServers(host.id);
+    unenrolled.set(host.id, unenrolledServers(views));
     const hostPending = pendingRows.filter((p) => p.host_id === host.id);
     for (const v of views) {
       const fid = v.fleetServer?.id;
@@ -463,6 +465,8 @@ export async function gatherInputs(settings: StoredAutoscaleSettings): Promise<G
   for (const fid of [...busyWithMatch]) if (!seen.has(fid)) busyWithMatch.delete(fid);
   for (const fid of [...idleAfterMatch]) if (!seen.has(fid)) idleAfterMatch.delete(fid);
   const inFlight = await createInFlight(now, seen);
+  const stuck = await neverJoined(AUTOSCALE_ACTOR, unenrolled, now);
+  for (const h of hosts) h.neverJoined = stuck.get(h.id) ?? 0;
 
   return {
     input: { now, settings, demand, reserveConfigured, servers, hosts, createInFlight: inFlight },

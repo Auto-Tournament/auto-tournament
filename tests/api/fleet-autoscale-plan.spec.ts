@@ -5,6 +5,7 @@ import {
   ROUND_SECONDS,
   MAP_SETUP_SECONDS,
   computeDemand,
+  countNeverJoined,
   estimateSecondsLeft,
   normalizeAutoscaleSettings,
   planScaling,
@@ -15,6 +16,8 @@ import {
   MAX_COMMANDS_PER_HOST,
   MAX_STARTS_PER_PASS,
   MAX_STOPS_PER_PASS,
+  MAX_UNREACHABLE_PER_HOST,
+  UNNAMED_CREATE_SECONDS,
   RATE_WINDOW_SECONDS,
   validateAutoscalePatch,
   type AutoscaleSettings,
@@ -564,6 +567,82 @@ test.describe('Autoscale: plan', () => {
         hosts: [host({ serverCount: 4 })],
       }).actions
     ).toEqual([expect.objectContaining({ kind: 'create' })]);
+  });
+
+  // When Ready Up cannot connect (say, right after a CS2 update), a new server
+  // cannot either: the scaler must not keep making them.
+  test('no create on a machine whose servers run without connecting', () => {
+    const dead = (n: number, over: Partial<ScalerServer> = {}) =>
+      server(n, { running: true, startedAt: NOW - BOOT_GRACE_SECONDS - 1, ...over });
+    const kinds = (over: Partial<PlanInput>) =>
+      plan({ demand: demand(0, 1), reserveConfigured: 0, ...over }).actions.map((a) => a.kind);
+
+    expect(MAX_UNREACHABLE_PER_HOST).toBe(2);
+    const held = plan({
+      demand: demand(0, 1),
+      reserveConfigured: 0,
+      servers: [dead(1), dead(2)],
+    });
+    expect(held.actions).toEqual([]);
+    expect(held.note).toContain('never connected (2 on rack-1)');
+    // The failover spare alone asks for none either.
+    expect(plan({ servers: [dead(1), dead(2)] })).toMatchObject({ desired: 1, actions: [] });
+
+    // One broken server does not keep a match from getting another.
+    expect(kinds({ servers: [dead(1)] })).toEqual(['create']);
+    // Booting, updating or connected servers are not held against it.
+    expect(kinds({ servers: [dead(1), dead(2, { updating: true })] })).toEqual(['create']);
+    expect(kinds({ demand: demand(1, 1), servers: [dead(1), warmBusy(2)] })).toEqual(['create']);
+    // A stopped one is still started first.
+    expect(kinds({ servers: [dead(1), dead(2), server(3)] })).toEqual(['start']);
+
+    // Servers the scaler made that never enrolled count too: they are not in the pool.
+    expect(kinds({ hosts: [host({ neverJoined: 1 })] })).toEqual(['create']);
+    expect(kinds({ hosts: [host({ neverJoined: 2 })] })).toEqual([]);
+    expect(kinds({ servers: [dead(1)], hosts: [host({ neverJoined: 1 })] })).toEqual([]);
+
+    // Another machine still gets one.
+    expect(
+      plan({
+        demand: demand(0, 1),
+        reserveConfigured: 0,
+        servers: [dead(1), dead(2)],
+        hosts: [host(), host({ id: 'h2', name: 'rack-2', ramFreeMb: 8000 })],
+      }).actions
+    ).toEqual([expect.objectContaining({ kind: 'create', hostId: 'h2' })]);
+  });
+
+  test('which created servers never joined', () => {
+    const at = NOW - 3600;
+    const count = (
+      creates: Parameters<typeof countNeverJoined>[0],
+      unenrolled: Record<string, string[]>
+    ) =>
+      Object.fromEntries(
+        countNeverJoined(
+          creates,
+          new Map(Object.entries(unenrolled).map(([id, names]) => [id, new Set(names)])),
+          NOW
+        )
+      );
+    const made = (hostId: string, name: string) => ({ hostId, createdAt: at, servers: [name] });
+    expect(
+      count([made('h1', 'server-1'), made('h1', 'server-2')], { h1: ['server-1', 'server-2'] })
+    ).toEqual({ h1: 2 });
+    // Removed from the machine, or enrolled some other way since: not counted.
+    expect(count([made('h1', 'server-1'), made('h1', 'server-2')], { h1: ['server-2'] })).toEqual({
+      h1: 1,
+    });
+    expect(count([made('h1', 'server-1')], {})).toEqual({});
+    // Made twice under the same name (removed in between): one server.
+    expect(count([made('h1', 'server-1'), made('h1', 'server-1')], { h1: ['server-1'] })).toEqual({
+      h1: 1,
+    });
+    // No name from csm: held against the machine for a day.
+    expect(count([{ hostId: 'h2', createdAt: at, servers: null }], {})).toEqual({ h2: 1 });
+    expect(
+      count([{ hostId: 'h2', createdAt: NOW - UNNAMED_CREATE_SECONDS, servers: null }], {})
+    ).toEqual({});
   });
 
   test('off: nothing is done', () => {

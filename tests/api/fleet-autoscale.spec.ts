@@ -612,6 +612,68 @@ test.describe.serial('Fleet autoscale (csm)', () => {
       disable: ['practice', 'whitelist', 'retakes', 'movement'],
     });
   });
+
+  test('servers that never connect: two at most are created, then none', async ({ request }) => {
+    test.setTimeout(90_000);
+    const m = await machine(request, 'scale-broken');
+    cleanup.push(() => m.csm.close());
+    const slug = `scale-broken-${Date.now()}`;
+    await createMatch(request, slug);
+    cleanup.push(() => request.delete(`/api/matches/${slug}`, { headers: getAuthHeader() }));
+
+    // csm made them and they run, but no Ready Up ever enrolls.
+    const servers: HostInventoryServer[] = [];
+    const report = async () => {
+      m.csm.sendEphemeral('host.inventory', inventory(m.hostId, servers));
+      await expect
+        .poll(
+          async () =>
+            (await (await request.get(`/api/fleet/hosts/${m.hostId}`)).json()).host.inventory
+              ?.servers.length
+        )
+        .toBe(servers.length);
+    };
+    await report();
+    for (const name of ['server-1', 'server-2']) {
+      await run(request);
+      const create = await m.csm.nextCommand('server.create');
+      const result = m.csm.sendReliable(
+        'host.result',
+        { status: 'ok', output: `created ${name}` },
+        { ref: create.id }
+      );
+      await m.csm.acked(result.seq as number);
+      const install = await m.csm.nextCommand('host.update_plugins');
+      const installed = m.csm.sendReliable(
+        'host.result',
+        { status: 'ok', output: `Ready Up on ${name}` },
+        { ref: install.id }
+      );
+      await m.csm.acked(installed.seq as number);
+      servers.push(csmServer(name, null));
+      await report();
+      // Past the wait for it to join.
+      const aged = await request.post('/api/test/fleet/age-host-command', {
+        headers: getAuthHeader(),
+        data: { commandId: create.id, seconds: 16 * 60 },
+      });
+      expect(await aged.json()).toMatchObject({ success: true, commands: 1 });
+    }
+
+    const pass = await run(request);
+    expect(
+      pass.actions.filter((a: { action: { kind: string } }) => a.action.kind === 'create')
+    ).toEqual([]);
+    await noCommand(m.csm, 'server.create');
+    expect((await status(request)).note).toContain('never connected (2 on scale-broken)');
+
+    // One removed from the machine: room for a try again.
+    servers.pop();
+    await report();
+    await run(request);
+    await m.csm.nextCommand('server.create');
+  });
+
   test('skins on: one Skin tryout server is created, not linked to the match pool', async ({
     request,
   }) => {
