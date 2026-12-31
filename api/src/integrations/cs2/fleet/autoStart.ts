@@ -149,12 +149,15 @@ async function tick(): Promise<void> {
         );
         continue;
       }
-      const outcome = await runFleetCommand(row.server_id, 'start', { knife: true }, ISSUED_BY).catch(
-        (error: unknown) => {
-          log.warn(`[AUTOSTART] ${row.slug}: start failed`, { error: String(error) });
-          return null;
-        }
-      );
+      const outcome = await runFleetCommand(
+        row.server_id,
+        'start',
+        { knife: true },
+        ISSUED_BY
+      ).catch((error: unknown) => {
+        log.warn(`[AUTOSTART] ${row.slug}: start failed`, { error: String(error) });
+        return null;
+      });
       log.info(
         `[AUTOSTART] ${row.slug}: ${minutes} min in warmup, started (${outcome?.status ?? 'error'})`
       );
