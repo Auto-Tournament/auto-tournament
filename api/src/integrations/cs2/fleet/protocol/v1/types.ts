@@ -235,6 +235,11 @@ export interface MatchRules {
   simulation?: { timescale?: number };
   bot_fill?: { players_per_team: number };
   /**
+   * When the match starts, ready or not (../../autoStart.ts); Unix ms, 0 = it
+   * waits for everyone. The warmup clock on the server counts down to it.
+   */
+  auto_start?: { at_ms: number };
+  /**
    * The full-team timer (services/walkoverOffers.ts): a full team on the server
    * by `deadline_ms` (Unix ms, 0 = no timer); then, with one team short, the
    * full team's open walkover choice. `walkover: null` in a set_rules patch
