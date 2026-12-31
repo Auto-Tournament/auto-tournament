@@ -201,10 +201,7 @@
     "resolving": "Slår opp …",
     "playerNameLabel": "Spillernavn",
     "playerNamePlaceholder": "Spiller",
-    "eloLabelNew": "Start-ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "La feltet stå tomt for å bruke standardverdien (1500).",
-    "eloHelperEdit": "Hvis du endrer ELO, tilbakestilles spillerens rating og statistikk. Dette kan ikke angres.",
     "isAdminLabel": "Admin – styrer dette nettstedet. Spillmoduler kan også gi administratorer rettigheter i spillet.",
     "currentElo": "Nåværende ELO: {{value}}",
     "startingElo": "Start-ELO: {{value}}",
@@ -239,7 +236,15 @@
     "discordIdHelper": "Valgfritt. 17–20 sifre. Lar arrangørene nå denne spilleren på Discord. Vises aldri offentlig.",
     "accountLabel": "{{account}}-konto (valgfritt)",
     "accountHelper": "For {{games}}. Konto-ID-en. Den som logger inn med denne {{account}}-kontoen, blir denne spilleren.",
-    "accountVerified": "Koblet: spilleren har logget inn med {{account}} og endrer den selv."
+    "accountVerified": "Koblet: spilleren har logget inn med {{account}} og endrer den selv.",
+    "ratingHelper": "En CS2 Premier-rating kan brukes her.",
+    "matchmaking": {
+      "label": "Bruk også til matchmaking",
+      "now": "Nå {{list}}.",
+      "inMode": "{{rating}} i {{mode}}",
+      "noneIn": "ingen i {{mode}}",
+      "after": "Alle tre blir {{rating}}."
+    }
   },
   "matchDetailsModal": {
     "delete": {

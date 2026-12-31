@@ -444,6 +444,7 @@ interface Me {
     total: number;
     youAccepted: boolean;
     team: number;
+    match: { phase: string; yourTurn: boolean | null; action: string | null } | null;
   } | null;
   cooldownUntil: number | null;
   rating: { elo: number; games: number; wins: number } | null;
@@ -613,6 +614,29 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     ).toBe(true);
   });
 
+  test(
+    'admins set the match rules; a server setting that cannot be used is refused',
+    TAGS,
+    async () => {
+      const save = (matchRules: unknown) =>
+        admin.put('/api/matchmaking/admin/settings', { data: { matchRules } });
+      const refused = await save({ serverSettings: 'mp_freezetime 12\nsv_cheats 1' });
+      expect(refused.status()).toBe(400);
+      expect((await refused.json()).lines).toEqual([
+        { line: 2, name: 'sv_cheats', reason: 'blocked' },
+      ]);
+      const rules = { halftimeSeconds: 30, teamDamage: true, serverSettings: 'mp_freezetime 12' };
+      try {
+        expect(await (await save(rules)).json()).toMatchObject({ matchRules: rules });
+        expect((await (await admin.get('/api/matchmaking/status')).json()).matchRules).toEqual(
+          rules
+        );
+      } finally {
+        expect((await save({})).ok()).toBe(true);
+      }
+    }
+  );
+
   test('matchmaking is open to players by default; an admin can close it', TAGS, async () => {
     const p = await player();
     contexts.push(p.ctx);
@@ -694,7 +718,15 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
       view.teams
         .find((t) => t.team === team)!
         .players.map((member) => players.find((p) => p.id === member.id)!.ctx);
+    // "Back to your match" knows where the match is: one team's turn in the vote.
+    const turns = await Promise.all(
+      [1, 2].map(async (team) => (await me(ctxOfTeam(team)[0])).lobby!.match)
+    );
+    expect(turns.map((m) => m?.phase)).toEqual(['vote', 'vote']);
+    expect(turns.map((m) => m?.action)).toEqual(['ban', 'ban']);
+    expect(turns.filter((m) => m?.yourTurn)).toHaveLength(1);
     const vetoed = await runVeto(view.matchSlug, ctxOfTeam(1), ctxOfTeam(2), admin);
+    expect((await me(leader.ctx)).lobby!.match).toMatchObject({ phase: 'server', yourTurn: null });
     await expect
       .poll(
         async () =>
@@ -739,13 +771,14 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
       return (await res.json()).result as {
         xp: Array<{ reason: string; amount: number }>;
         progress: { level: number; totalXp: number };
-        rating: { before: number; after: number } | null;
+        rating: { before: number; after: number; eloBefore: number; eloAfter: number } | null;
       };
     };
     const winnerResult = await result(ctxOf(winnerId));
     expect(winnerResult.xp.map((x) => x.reason).sort()).toEqual(['completed', 'first_win', 'win']);
     expect(winnerResult.progress.totalXp).toBe(250);
     expect(winnerResult.rating!.after).toBeGreaterThan(winnerResult.rating!.before);
+    expect(winnerResult.rating!.eloAfter).toBe(won.elo);
     expect((await result(ctxOf(loserId))).progress.totalXp).toBe(100);
     expect(
       (await outsider.ctx.get(`/api/matchmaking/matches/${view.matchSlug}/result`)).status()
@@ -800,7 +833,68 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     // signed in only until it is made public.
     const board = await leader.ctx.get('/api/matchmaking/leaderboard?mode=5v5');
     expect(board.ok(), await board.text()).toBe(true);
-    expect((await board.json()).players.some((p: { id: string }) => p.id === winnerId)).toBe(false);
+    const ladder = await board.json();
+    expect(ladder.minGames).toBe(10);
+    expect(ladder.players.some((p: { id: string }) => p.id === winnerId)).toBe(false);
+    expect(ladder.unplaced.find((p: { id: string }) => p.id === winnerId)).toMatchObject({
+      recentGames: 1,
+      recentWins: 1,
+      elo: won.elo,
+    });
+
+    // Per mode: a rating in 5v5 only, and history for one mode.
+    const ratingsOf = async (id: string) =>
+      (await (await admin.get(`/api/matchmaking/players/${id}/ratings`)).json()) as {
+        scale: string;
+        ratings: Record<string, { elo: number; games: number; wins: number } | null>;
+      };
+    expect(await ratingsOf(winnerId)).toMatchObject({
+      scale: 'standard',
+      ratings: { '5v5': { elo: won.elo, games: 1, wins: 1 }, '2v2': null, '1v1': null },
+    });
+    const duels = await admin.get(`/api/matchmaking/players/${winnerId}/history?mode=1v1`);
+    expect((await duels.json()).matches).toEqual([]);
+
+    const save = (data: unknown) => admin.put('/api/matchmaking/admin/settings', { data });
+    for (const bad of [
+      { leaderboardMinGames: 0 },
+      { leaderboardMinGames: '5' },
+      { ratingScale: 'faceit' },
+    ])
+      expect((await save(bad)).status()).toBe(400);
+    try {
+      // One match is enough for a place now.
+      expect((await save({ leaderboardMinGames: 1 })).ok()).toBe(true);
+      const open = await (await leader.ctx.get('/api/matchmaking/leaderboard?mode=5v5')).json();
+      expect(open.minGames).toBe(1);
+      expect(open.players.some((p: { id: string }) => p.id === winnerId)).toBe(true);
+
+      // On the Premier scale everyone moves: near 10,000, the winner still above the loser.
+      const premier = await save({ ratingScale: 'premier' });
+      expect(premier.ok(), await premier.text()).toBe(true);
+      expect(await premier.json()).toMatchObject({
+        ratingScale: 'premier',
+        searchWindow: { start: 350, step: 175, cap: 1400 },
+      });
+      const up = (await ratingsOf(winnerId)).ratings['5v5']!.elo;
+      const down = (await ratingsOf(loserId)).ratings['5v5']!.elo;
+      expect(up).toBeGreaterThan(9000);
+      expect(up).toBeGreaterThan(down);
+
+      // An admin's number, in every mode.
+      const typed = await admin.put(`/api/players/${loserId}`, {
+        data: { elo: 14200, matchmakingElo: 14200 },
+      });
+      expect(typed.ok(), await typed.text()).toBe(true);
+      const set = (await ratingsOf(loserId)).ratings;
+      expect(['5v5', '2v2', '1v1'].map((m) => set[m]?.elo)).toEqual([14200, 14200, 14200]);
+      const summary = await (await admin.get(`/api/players/${loserId}/summary`)).json();
+      expect(summary.ratingChanges[0]).toMatchObject({ game: 'cs2', elo_after: 14200 });
+    } finally {
+      expect((await save({ leaderboardMinGames: 10, ratingScale: 'standard' })).ok()).toBe(true);
+    }
+    // Back on the standard scale the winner has the number from before.
+    expect(Math.abs((await ratingsOf(winnerId)).ratings['5v5']!.elo - won.elo)).toBeLessThan(2);
     const anon = await playwrightRequest.newContext({ baseURL: BASE_URL });
     expect((await anon.get('/api/matchmaking/leaderboard')).status()).toBe(401);
     expect(

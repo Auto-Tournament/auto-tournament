@@ -417,7 +417,43 @@
       "short": "항상 켜져 있어요. 플레이어가 경기를 찾아 대기열에 들어가 수락한 뒤 빈 서버에서 경기해요.",
       "saved": "저장했어요",
       "saveFailed": "매치메이킹 설정을 저장하지 못했어요",
-      "loadFailed": "매치메이킹 설정을 불러오지 못했어요"
+      "loadFailed": "매치메이킹 설정을 불러오지 못했어요",
+      "rulesHint": "다음에 시작하는 경기부터 모든 매치메이킹 경기에 적용돼요.",
+      "accept": {
+        "title": "경기 수락",
+        "hint": "경기가 잡힌 뒤 맵 밴/픽 전까지의 과정이에요.",
+        "time": "수락 시간",
+        "timeHelp": "플레이어가 수락을 누를 수 있는 시간이에요. {{min}}초부터 {{max}}초까지예요.",
+        "cooldown": "경기를 놓치거나 거절했을 때의 쿨다운",
+        "cooldownHelp": "플레이어는 기다린 뒤에야 다시 찾을 수 있어요. 모두 같은 방에 있다면 끄세요.",
+        "step_ordinal_one": "{{count}}번째",
+        "step_ordinal_two": "{{count}}번째",
+        "step_ordinal_few": "{{count}}번째",
+        "step_ordinal_other": "{{count}}번째",
+        "stepLast_ordinal_one": "{{count}}번째부터",
+        "stepLast_ordinal_two": "{{count}}번째부터",
+        "stepLast_ordinal_few": "{{count}}번째부터",
+        "stepLast_ordinal_other": "{{count}}번째부터",
+        "stepWait": "{{step}}, 대기 시간",
+        "stepUnit": "{{step}}, 단위",
+        "stepRemove": "{{step}} 삭제",
+        "stepAdd": "단계 추가",
+        "stepsHelp": "24시간 기준으로 세요. 시작된 경기에서 나가면 별도의 쿨다운이 적용돼요.",
+        "minutes": "분",
+        "hours": "시간"
+      },
+      "rating": {
+        "title": "레이팅과 랭킹",
+        "hint": "매치메이킹에는 토너먼트와 별개인 자체 레이팅이 있어요.",
+        "scale": "레이팅 기준",
+        "scaleHelp": "CS2 Premier: 플레이어는 자신의 Premier 레이팅으로 시작하고, 검색 범위와 경기당 점수도 그 기준을 따라요.",
+        "standard": "표준, 최대 5,000",
+        "premier": "CS2 Premier",
+        "minGames": "랭킹 순위를 받기 위한 경기 수",
+        "minGamesHelp": "경기 수가 부족한 플레이어는 순위 없이 다른 플레이어 아래에 표시돼요.",
+        "matches_one": "경기",
+        "matches_other": "경기"
+      }
     },
     "groups": {
       "platform": "플랫폼"
@@ -1022,5 +1058,18 @@
       "offline": "오프라인",
       "unknown": "상태 알 수 없음"
     }
+  },
+  "matchRuleFields": {
+    "title": "경기 규칙",
+    "halftime": "하프타임",
+    "halftimeHelp": "전반과 후반 사이의 시간(초)이에요. 바꾸지 않으면 {{count}}초예요.",
+    "seconds": "초",
+    "teamDamage": "불, 칼, Zeus가 팀원에게도 피해를 줌",
+    "teamDamageHelp": "바꾸지 않으면 꺼져 있어요. 켜면 CS2 기본 설정인 피해 40%가 적용돼요.",
+    "more": "서버 설정 더 보기",
+    "moreHelp": "한 줄에 하나씩, 이름과 값을 적으세요. 위 옵션에 없는 설정에 써요.",
+    "blocked": "{{name}}은(는) 여기서 바꿀 수 없어요.",
+    "format": "{{line}}번째 줄에 이름과 값이 필요해요.",
+    "othersFine": "다른 줄은 괜찮아요."
   }
 }

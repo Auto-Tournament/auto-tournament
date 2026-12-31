@@ -2401,6 +2401,14 @@
       "auto": "Båda (rekommenderas per spelare)",
       "lan": "Bara LAN",
       "public": "Bara internet"
+    },
+    "ownRules": {
+      "title": "Matchregler",
+      "help": "För alla matcher i den här turneringen som inte har startat än.",
+      "use": "Använd",
+      "same": "Samma som matchmaking",
+      "own": "Egna regler för den här turneringen",
+      "invalid": "Kontrollera matchreglerna: en halvtid eller en serverinställning är inte giltig."
     }
   },
   "library": {

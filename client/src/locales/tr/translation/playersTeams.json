@@ -69,7 +69,6 @@
       "lastN": "Son {{count}}"
     },
     "stats": {
-      "rating": "PUAN",
       "matches": "MAÇ",
       "winRate": "KAZANMA ORANI",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Puan",
       "noHistory": "Eğilim grafiği için henüz yeterli maç yok",
-      "ariaLabel": "Puan eğilimi, {{from}} → {{to}}",
-      "window": "son {{count}} maç"
+      "ariaLabel": "Puan eğilimi, {{from}} → {{to}}"
     },
     "recentMatches": {
       "title": "Son maçlar",
@@ -154,6 +152,15 @@
       "loss": "Mağlubiyet",
       "range": "{{total}} içinden {{from}}–{{to}}",
       "pages": "Maç sayfaları"
+    },
+    "tournamentRating": {
+      "title": "Turnuva puanı",
+      "hint": "Yalnızca turnuva maçlarıyla değişir",
+      "inLast_one": "son maçta",
+      "inLast_other": "son {{count}} maçta",
+      "adminChange": "Kesik çizgi, bir yöneticinin {{date}} tarihinde yaptığı değişikliği gösterir.",
+      "adminChanges": "Kesik çizgiler, yöneticilerin yaptığı değişiklikleri gösterir.",
+      "notCounted": "{{change}} puana dahil değil."
     }
   },
   "teamPage": {

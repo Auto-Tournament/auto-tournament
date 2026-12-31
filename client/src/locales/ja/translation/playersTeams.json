@@ -69,7 +69,6 @@
       "lastN": "直近 {{count}}"
     },
     "stats": {
-      "rating": "レーティング",
       "matches": "試合数",
       "winRate": "勝率",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "レーティング",
       "noHistory": "推移を表示するにはまだ試合が足りません",
-      "ariaLabel": "レーティング推移:{{from}} → {{to}}",
-      "window": "直近 {{count}} 試合"
+      "ariaLabel": "レーティング推移:{{from}} → {{to}}"
     },
     "recentMatches": {
       "title": "最近の試合",
@@ -154,6 +152,15 @@
       "loss": "敗北",
       "range": "{{total}}件中 {{from}}–{{to}}",
       "pages": "試合のページ"
+    },
+    "tournamentRating": {
+      "title": "トーナメントのレーティング",
+      "hint": "トーナメントの試合だけで変わります",
+      "inLast_one": "直近の試合",
+      "inLast_other": "直近 {{count}} 試合",
+      "adminChange": "破線は {{date}} に管理者が行った変更です。",
+      "adminChanges": "破線は管理者が行った変更です。",
+      "notCounted": "{{change}} には含まれません。"
     }
   },
   "teamPage": {

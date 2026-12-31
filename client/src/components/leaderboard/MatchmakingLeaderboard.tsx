@@ -1,7 +1,7 @@
 /**
  * The matchmaking ladder, on Leaderboards' Matchmaking mode: players with
- * enough rated matches in the last 30 days, best rating first. Was its own
- * page at /play/leaderboard.
+ * enough rated matches in the last 30 days, best rating first, and under it
+ * the ones who still need matches for a place.
  */
 import { useEffect, useState } from 'react';
 import {
@@ -17,21 +17,87 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Panel } from '../common/ui';
 import { PlayerChip } from '../player/PlayerChip';
+import { textSize } from '../../theme/tokens';
+import { fmtNum, fmtShare } from '../../utils/number';
 
 interface Row {
-  rank: number;
+  /** Only a placed player has one. */
+  rank?: number;
   id: string;
   name: string;
   elo: number;
-  games: number;
-  wins: number;
-  level: number;
+  /** Rated matches in the last 30 days, and the ones won. */
+  recentGames: number;
+  recentWins: number;
+}
+
+interface Board {
+  players: Row[];
+  unplaced: Row[];
+  minGames: number;
+}
+
+/** `needed`: the rows have no place yet, and show how many matches they have of it. */
+function LadderTable({
+  rows,
+  label,
+  needed,
+  testId,
+}: {
+  rows: Row[];
+  label: string;
+  needed?: number;
+  testId: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ overflowX: 'auto' }}>
+      <Table
+        size="small"
+        aria-label={label}
+        data-testid={testId}
+        sx={{ '& .MuiTableCell-root': { px: { xs: 0.75, sm: 2 } } }}
+      >
+        <TableHead>
+          <TableRow>
+            <TableCell sx={{ width: { xs: 48, sm: 80 } }}>
+              {t('matchmaking.leaderboard.place')}
+            </TableCell>
+            <TableCell>{t('matchmaking.result.player')}</TableCell>
+            <TableCell align="right">{t('matchmaking.result.rating')}</TableCell>
+            <TableCell align="right">{t('matchmaking.leaderboard.games')}</TableCell>
+            <TableCell align="right">{t('matchmaking.leaderboard.winRate')}</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((r) => (
+            <TableRow key={r.id}>
+              <TableCell>{r.rank ?? ''}</TableCell>
+              <TableCell component="th" scope="row">
+                <PlayerChip id={r.id} name={r.name} />
+              </TableCell>
+              <TableCell align="right" sx={{ fontWeight: 700 }}>
+                {fmtNum(r.elo)}
+              </TableCell>
+              <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                {needed
+                  ? t('matchmaking.leaderboard.ofNeeded', { count: r.recentGames, needed })
+                  : r.recentGames}
+              </TableCell>
+              <TableCell align="right">
+                {fmtShare(r.recentGames ? r.recentWins / r.recentGames : 0)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Box>
+  );
 }
 
 export function MatchmakingLeaderboard() {
   const { t } = useTranslation();
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [minGames, setMinGames] = useState(10);
+  const [board, setBoard] = useState<Board | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -43,9 +109,8 @@ export function MatchmakingLeaderboard() {
           setFailed(true);
           return;
         }
-        const body = (await res.json()) as { players: Row[]; minGames: number };
-        setRows(body.players);
-        setMinGames(body.minGames);
+        const body = (await res.json()) as Board;
+        setBoard({ ...body, unplaced: body.unplaced ?? [] });
       })
       .catch(() => setFailed(true));
     return () => {
@@ -60,14 +125,15 @@ export function MatchmakingLeaderboard() {
       </Panel>
     );
   }
-  if (!rows) {
+  if (!board) {
     return (
       <Box display="flex" justifyContent="center" py={10}>
         <CircularProgress />
       </Box>
     );
   }
-  if (rows.length === 0) {
+  const { players, unplaced, minGames } = board;
+  if (players.length === 0 && unplaced.length === 0) {
     return (
       <Panel sx={{ p: 3 }} data-testid="mm-leaderboard-empty">
         <Typography>{t('matchmaking.leaderboard.empty', { count: minGames })}</Typography>
@@ -75,46 +141,36 @@ export function MatchmakingLeaderboard() {
     );
   }
   return (
-    <>
-      <Typography sx={{ color: 'text.secondary', mb: 2 }}>
-        {t('matchmaking.leaderboard.subtitle', { count: minGames })}
+    <Panel component="section" aria-labelledby="mm-ladder" sx={{ p: { xs: 2, sm: 3 } }}>
+      <Typography id="mm-ladder" component="h2" sx={{ fontSize: textSize.lg, fontWeight: 600 }}>
+        {t('matchmaking.leaderboard.heading')}
       </Typography>
-      <Panel sx={{ p: { xs: 1, sm: 2 }, overflowX: 'auto' }}>
-        <Table
-          size="small"
-          aria-label={t('matchmaking.leaderboard.title')}
-          data-testid="mm-leaderboard"
-        >
-          <TableHead>
-            <TableRow>
-              <TableCell>#</TableCell>
-              <TableCell>{t('matchmaking.result.player')}</TableCell>
-              <TableCell align="right">{t('matchmaking.leaderboard.level')}</TableCell>
-              <TableCell align="right">{t('matchmaking.result.rating')}</TableCell>
-              <TableCell align="right">{t('matchmaking.leaderboard.games')}</TableCell>
-              <TableCell align="right">{t('matchmaking.leaderboard.winRate')}</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((r) => (
-              <TableRow key={r.id}>
-                <TableCell>{r.rank}</TableCell>
-                <TableCell>
-                  <PlayerChip id={r.id} name={r.name} />
-                </TableCell>
-                <TableCell align="right">{r.level}</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 700 }}>
-                  {r.elo}
-                </TableCell>
-                <TableCell align="right">{r.games}</TableCell>
-                <TableCell align="right">
-                  {r.games ? Math.round((r.wins / r.games) * 100) : 0}%
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Panel>
-    </>
+      <Typography sx={{ color: 'text.secondary', fontSize: textSize.sm, mb: 2 }}>
+        {t('matchmaking.leaderboard.window', { mode: '5v5' })}
+      </Typography>
+      {players.length > 0 && (
+        <LadderTable
+          rows={players}
+          label={t('matchmaking.leaderboard.heading')}
+          testId="mm-leaderboard"
+        />
+      )}
+      {unplaced.length > 0 && (
+        <Box sx={{ mt: players.length > 0 ? 4 : 0 }}>
+          <Typography component="h3" sx={{ fontWeight: 600 }}>
+            {t('matchmaking.leaderboard.unplaced')}
+          </Typography>
+          <Typography sx={{ color: 'text.secondary', fontSize: textSize.sm, mb: 1 }}>
+            {t('matchmaking.leaderboard.unplacedHint', { count: minGames })}
+          </Typography>
+          <LadderTable
+            rows={unplaced}
+            label={t('matchmaking.leaderboard.unplaced')}
+            needed={minGames}
+            testId="mm-leaderboard-unplaced"
+          />
+        </Box>
+      )}
+    </Panel>
   );
 }

@@ -7,11 +7,21 @@ import { matchPagePath } from '../../../paths';
 import { mono, textSize, tokens } from '../../../theme/tokens';
 import { mapLabel, type ProfileMatch } from './profileMatch';
 
+/** A rating an admin set by hand: no match, so the line jumps there. */
+export interface RatingChange {
+  at: number;
+  eloBefore: number;
+  eloAfter: number;
+}
+
 export interface ProfileRatingChartProps {
   /** Rated matches, oldest first (the last N the chart plots). */
   matches: ProfileMatch[];
+  /** Changes made by an admin since the first of them, oldest first: a dashed line each. */
+  changes?: RatingChange[];
 }
 
+const NO_CHANGES: RatingChange[] = [];
 const HEIGHT = 230;
 /** The plot keeps 2% clear at each side, so the first and last points are not cut. */
 const PAD = 2;
@@ -21,9 +31,10 @@ const PAD = 2;
  * of results above it (a filled dot a win, a ring a loss). Pointing anywhere
  * over it opens the card of the match whose column is nearest; a click keeps
  * that card open (a second click lets go), and the card links to the match.
+ * A rating an admin set by hand is a dashed step between two matches.
  * Keyboard: every point is a button, focus opens its card.
  */
-export function ProfileRatingChart({ matches }: ProfileRatingChartProps) {
+export function ProfileRatingChart({ matches, changes = NO_CHANGES }: ProfileRatingChartProps) {
   const { t, i18n } = useTranslation();
   const [hover, setHover] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
@@ -31,14 +42,41 @@ export function ProfileRatingChart({ matches }: ProfileRatingChartProps) {
 
   const n = matches.length;
   const geometry = useMemo(() => {
-    const elos = matches.map((m) => m.eloAfter ?? 0);
+    const elos = [
+      ...matches.map((m) => m.eloAfter ?? 0),
+      ...changes.flatMap((c) => [c.eloBefore, c.eloAfter]),
+    ];
     const lo = Math.min(...elos) - 40;
     const hi = Math.max(...elos) + 40;
     const x = (i: number) => (n <= 1 ? 50 : PAD + (i / (n - 1)) * (100 - 2 * PAD));
     const y = (e: number) => (hi === lo ? 50 : 100 - ((e - lo) / (hi - lo)) * 100);
-    const pts = matches.map((m, i) => `${x(i)},${y(m.eloAfter ?? 0)}`).join(' ');
-    return { x, y, line: pts, area: `${x(0)},100 ${pts} ${x(n - 1)},100` };
-  }, [matches, n]);
+    // The line in pieces: an admin's change ends one and starts the next, halfway
+    // to the next match (or at the edge after the last one).
+    const lines: string[][] = [[]];
+    const jumps: Array<{ x: number; from: number; to: number }> = [];
+    const edge = n <= 1 ? 100 - PAD : 100;
+    matches.forEach((m, i) => {
+      lines[lines.length - 1].push(`${x(i)},${y(m.eloAfter ?? 0)}`);
+      const until = i < n - 1 ? matches[i + 1].at : Infinity;
+      const between = changes.filter((c) => c.at >= m.at && c.at < until);
+      between.forEach((c, k) => {
+        const end = i < n - 1 ? x(i + 1) : edge;
+        const at = x(i) + ((end - x(i)) * (k + 1)) / (between.length + (i < n - 1 ? 1 : 0));
+        lines[lines.length - 1].push(`${at},${y(c.eloBefore)}`);
+        lines.push([`${at},${y(c.eloAfter)}`]);
+        jumps.push({ x: at, from: y(c.eloBefore), to: y(c.eloAfter) });
+      });
+    });
+    const pts = lines.flat();
+    const lastX = pts.length > 0 ? pts[pts.length - 1].split(',')[0] : 0;
+    return {
+      x,
+      y,
+      lines: lines.filter((l) => l.length > 1).map((l) => l.join(' ')),
+      jumps,
+      area: `${x(0)},100 ${pts.join(' ')} ${lastX},100`,
+    };
+  }, [matches, changes, n]);
 
   if (n === 0) return null;
 
@@ -141,14 +179,31 @@ export function ProfileRatingChart({ matches }: ProfileRatingChartProps) {
           }}
         >
           <polygon points={geometry.area} fill={tokens.color.accent} fillOpacity={0.12} />
-          <polyline
-            points={geometry.line}
-            fill="none"
-            stroke={tokens.color.accent}
-            strokeWidth={2}
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
+          {geometry.lines.map((points) => (
+            <polyline
+              key={points}
+              points={points}
+              fill="none"
+              stroke={tokens.color.accent}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          {geometry.jumps.map((j) => (
+            <line
+              key={j.x}
+              data-testid="profile-rating-change"
+              x1={j.x}
+              x2={j.x}
+              y1={j.from}
+              y2={j.to}
+              stroke={tokens.color.muted}
+              strokeWidth={2}
+              strokeDasharray="4 4"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
           {shown !== null && (
             <line
               x1={cardX}

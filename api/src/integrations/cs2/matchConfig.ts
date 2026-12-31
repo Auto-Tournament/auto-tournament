@@ -1,5 +1,10 @@
 import { gotvCvars } from './gotv';
-import { storedCs2Settings, tournamentMatchRules } from './tournamentSettings';
+import {
+  storedCs2Settings,
+  tournamentMatchRules,
+  type Cs2TournamentSettings,
+} from './tournamentSettings';
+import { MM_MATCH_RULES, matchRuleCvars, parseMatchRules } from './matchRules';
 import { db } from '../../config/database';
 import type { DbTeamRow, DbMatchRow } from '../../types/database.types';
 import type { TournamentResponse } from '../../types/tournament.types';
@@ -339,6 +344,8 @@ export const generateMatchConfig = async (
   const atEnhancedCvars = await pluginConfigService.generateAtEnhancedCvars(tournament.type);
 
   const cvars: Record<string, string | number> = {
+    // The match rules first: what the tournament decides elsewhere wins over a line in them.
+    ...(await tournamentRuleCvars(storedCs2Settings(tournament.settings))),
     mp_maxrounds: maxRounds,
     // Add MatchZy Enhanced cvars
     ...atEnhancedCvars,
@@ -598,6 +605,15 @@ async function generateShuffleMatchConfig(
   return config;
 }
 
+/** The tournament's own match rules, else matchmaking's, as cvars. */
+async function tournamentRuleCvars(
+  cs2: Cs2TournamentSettings | undefined
+): Promise<Record<string, string | number>> {
+  return matchRuleCvars(
+    parseMatchRules(cs2?.matchRules ?? (await db.getAppSettingAsync(MM_MATCH_RULES)))
+  );
+}
+
 /**
  * The rules every match of a shuffle tournament plays by, generated or made by
  * hand (`POST /api/tournament/:id/manual-matches`): the round limit, overtime,
@@ -626,6 +642,7 @@ async function shuffleRules(
     wingman: cs2?.mapMode === 'wingman',
     // Overtime goes in the fields below, not as mp_overtime_* cvars.
     cvars: {
+      ...(await tournamentRuleCvars(cs2)),
       mp_maxrounds: maxRounds,
       ...(await pluginConfigService.generateAtEnhancedCvars('shuffle')),
       // Simulated matches: short SourceTV delay so the demo stops and uploads quickly.

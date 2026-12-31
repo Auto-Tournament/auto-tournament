@@ -69,7 +69,6 @@
       "lastN": "Posledních {{count}}"
     },
     "stats": {
-      "rating": "HODNOCENÍ",
       "matches": "ZÁPASY",
       "winRate": "ÚSPĚŠNOST",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Hodnocení",
       "noHistory": "Zatím málo zápasů na graf vývoje",
-      "ariaLabel": "Vývoj hodnocení, od {{from}} do {{to}}",
-      "window": "posledních {{count}} zápasů"
+      "ariaLabel": "Vývoj hodnocení, od {{from}} do {{to}}"
     },
     "recentMatches": {
       "title": "Poslední zápasy",
@@ -154,6 +152,17 @@
       "loss": "Prohra",
       "range": "{{from}}–{{to}} z {{total}}",
       "pages": "Stránky zápasů"
+    },
+    "tournamentRating": {
+      "title": "Turnajové hodnocení",
+      "hint": "Mění se jen s turnajovými zápasy",
+      "inLast_one": "v posledním zápase",
+      "inLast_few": "v posledních {{count}} zápasech",
+      "inLast_many": "v posledních {{count}} zápasech",
+      "inLast_other": "v posledních {{count}} zápasech",
+      "adminChange": "Přerušovaná čára je změna, kterou {{date}} provedl správce.",
+      "adminChanges": "Přerušované čáry jsou změny, které provedl správce.",
+      "notCounted": "Nezapočítává se do {{change}}."
     }
   },
   "teamPage": {

@@ -2401,6 +2401,14 @@
       "auto": "Keduanya (disarankan per pemain)",
       "lan": "Hanya LAN",
       "public": "Hanya internet"
+    },
+    "ownRules": {
+      "title": "Aturan pertandingan",
+      "help": "Untuk setiap pertandingan di turnamen ini yang belum dimulai.",
+      "use": "Gunakan",
+      "same": "Sama seperti matchmaking",
+      "own": "Aturan sendiri untuk turnamen ini",
+      "invalid": "Periksa aturan pertandingan: jeda antarbabak atau pengaturan server tidak valid."
     }
   },
   "library": {

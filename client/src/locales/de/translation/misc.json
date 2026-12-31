@@ -743,7 +743,6 @@
       "leaveQueue": "Warteschlange verlassen",
       "level": "Dein Level",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Zuletzt",
       "noRecent": "Noch keine Matches.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Matchmaking-Rangliste →",
       "title": "Rangliste",
-      "subtitle_one": "Spieler mit {{count}} oder mehr Matches in den letzten 30 Tagen.",
-      "subtitle_other": "Spieler mit {{count}} oder mehr Matches in den letzten 30 Tagen.",
       "empty_one": "Noch niemand. Spiel {{count}} Match in 30 Tagen, um hier zu erscheinen.",
       "empty_other": "Noch niemand. Spiel {{count}} Matches in 30 Tagen, um hier zu erscheinen.",
-      "level": "Level",
       "games": "Matches",
-      "winRate": "Gewonnen"
+      "winRate": "Gewonnen",
+      "heading": "Matchmaking-Rangliste",
+      "window": "{{mode}}, die letzten 30 Tage",
+      "place": "Platz",
+      "unplaced": "Noch nicht platziert",
+      "unplacedHint_one": "Spiel {{count}} Match, um einen Platz zu bekommen.",
+      "unplacedHint_other": "Spiel {{count}} Matches, um einen Platz zu bekommen.",
+      "ofNeeded": "{{count}} von {{needed}}"
     },
     "admin": {
       "title": "Warteschlange (Admins)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Karte wird gewählt …",
       "picked": "Karte: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Das Karten-Veto läuft",
+        "server": "Dein Server startet",
+        "join": "Dein Server ist bereit",
+        "live": "Dein Match läuft"
+      },
+      "turn": {
+        "ban": {
+          "own": "Dein Team bannt als Nächstes",
+          "other": "Das andere Team bannt als Nächstes"
+        },
+        "pick": {
+          "own": "Dein Team pickt als Nächstes",
+          "other": "Das andere Team pickt als Nächstes"
+        },
+        "side_pick": {
+          "own": "Dein Team wählt als Nächstes die Seite",
+          "other": "Das andere Team wählt als Nächstes die Seite"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Die Karte ist {{map}}",
+      "score": "{{own}}:{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Du kannst ein neues Match suchen, wenn dieses vorbei ist.",
+      "goToVote": "Zum Veto"
+    },
+    "rating": {
+      "title": "Matchmaking-Rating",
+      "playHint": "Ändert sich mit jedem Match, das du hier findest.",
+      "profileHint": "Ändert sich mit Matches, die unter „Spielen“ gefunden wurden",
+      "noMatches": "Noch keine Matches",
+      "record": "{{won}} gewonnen, {{lost}} verloren",
+      "none": "Noch kein Rating",
+      "noneHint": "Spiel ein {{mode}}, um eins zu bekommen"
     }
   },
   "chat": {

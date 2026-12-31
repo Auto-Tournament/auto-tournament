@@ -18,6 +18,8 @@ export interface GameRating {
   sigma: number;
   /** Rated matches in this game. */
   matchCount: number;
+  /** What an admin or an import gave them (`players.starting_elo`). */
+  startingElo: number;
   /** False while the player has no rated match or set rating in this game: the seed. */
   rated: boolean;
 }
@@ -30,7 +32,14 @@ export function ratingGame(game: string | null | undefined): string {
 
 function seedRating(startingElo: number): GameRating {
   const skill = eloToOpenSkill(startingElo, 0);
-  return { elo: startingElo, mu: skill.mu, sigma: skill.sigma, matchCount: 0, rated: false };
+  return {
+    elo: startingElo,
+    mu: skill.mu,
+    sigma: skill.sigma,
+    matchCount: 0,
+    startingElo,
+    rated: false,
+  };
 }
 
 /**
@@ -52,7 +61,10 @@ export const MAIN_RATING_SQL = `(SELECT g.current_elo FROM player_game_ratings g
     ORDER BY g.match_count DESC, g.updated_at DESC LIMIT 1) AS main_game`;
 
 /** Each player's rating in `game` (players that do not exist are left out). */
-export async function getGameRatings(playerIds: string[], game: string | null | undefined): Promise<Map<string, GameRating>> {
+export async function getGameRatings(
+  playerIds: string[],
+  game: string | null | undefined
+): Promise<Map<string, GameRating>> {
   const out = new Map<string, GameRating>();
   if (playerIds.length === 0) return out;
   const rows = await db.queryAsync<{
@@ -79,6 +91,7 @@ export async function getGameRatings(playerIds: string[], game: string | null | 
             mu: Number(r.openskill_mu),
             sigma: Number(r.openskill_sigma),
             matchCount: Number(r.match_count ?? 0),
+            startingElo: Number(r.starting_elo),
             rated: true,
           }
     );
@@ -87,7 +100,10 @@ export async function getGameRatings(playerIds: string[], game: string | null | 
 }
 
 /** One player's rating in `game`, or null when there is no such player. */
-export async function getGameRating(playerId: string, game: string | null | undefined): Promise<GameRating | null> {
+export async function getGameRating(
+  playerId: string,
+  game: string | null | undefined
+): Promise<GameRating | null> {
   return (await getGameRatings([playerId], game)).get(playerId) ?? null;
 }
 
@@ -104,7 +120,15 @@ export async function setGameRating(
        SET current_elo = EXCLUDED.current_elo, openskill_mu = EXCLUDED.openskill_mu,
            openskill_sigma = EXCLUDED.openskill_sigma, match_count = EXCLUDED.match_count,
            updated_at = EXCLUDED.updated_at`,
-    [playerId, ratingGame(game), Math.round(value.elo), value.mu, value.sigma, Math.max(0, value.matchCount), Math.floor(Date.now() / 1000)]
+    [
+      playerId,
+      ratingGame(game),
+      Math.round(value.elo),
+      value.mu,
+      value.sigma,
+      Math.max(0, value.matchCount),
+      Math.floor(Date.now() / 1000),
+    ]
   );
 }
 
@@ -117,5 +141,9 @@ export async function getPlayerGameRatings(
       WHERE player_id = ? ORDER BY match_count DESC, updated_at DESC`,
     [playerId]
   );
-  return rows.map((r) => ({ game: r.game, elo: Number(r.current_elo), matchCount: Number(r.match_count) }));
+  return rows.map((r) => ({
+    game: r.game,
+    elo: Number(r.current_elo),
+    matchCount: Number(r.match_count),
+  }));
 }

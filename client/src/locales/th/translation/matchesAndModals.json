@@ -320,10 +320,7 @@
     "resolving": "กำลังค้นหา...",
     "playerNameLabel": "ชื่อผู้เล่น",
     "playerNamePlaceholder": "ผู้เล่น",
-    "eloLabelNew": "ELO เริ่มต้น",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "เว้นว่างไว้เพื่อใช้ค่าเริ่มต้น (เรตติ้ง 1500)",
-    "eloHelperEdit": "การเปลี่ยน ELO จะรีเซ็ตเรตติ้งและสถิติของผู้เล่น การกระทำนี้ย้อนกลับไม่ได้",
     "isAdminLabel": "เป็นผู้ดูแล (จัดการเว็บไซต์นี้ โมดูลเกมอาจให้สิทธิ์ในเกมแก่ผู้ดูแลด้วย)",
     "currentElo": "ELO ปัจจุบัน: {{value}}",
     "startingElo": "ELO เริ่มต้น: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "ไม่บังคับ ตัวเลข 17–20 หลัก ให้ผู้จัดติดต่อผู้เล่นนี้ทาง Discord ได้ ไม่แสดงต่อสาธารณะ",
     "accountLabel": "บัญชี {{account}} (ไม่บังคับ)",
     "accountHelper": "สำหรับ {{games}} ID ของบัญชี เมื่อเขาเข้าสู่ระบบด้วย {{account}} เขาจะกลายเป็นผู้เล่นคนนี้",
-    "accountVerified": "เชื่อมแล้ว: เขาเข้าสู่ระบบด้วย {{account}} แล้ว เขาเปลี่ยนเองได้"
+    "accountVerified": "เชื่อมแล้ว: เขาเข้าสู่ระบบด้วย {{account}} แล้ว เขาเปลี่ยนเองได้",
+    "ratingHelper": "ใช้เรตติ้ง CS2 Premier ที่นี่ได้",
+    "matchmaking": {
+      "label": "ใช้กับแมตช์เมกกิ้งด้วย",
+      "now": "ตอนนี้ {{list}}",
+      "inMode": "{{rating}} ใน {{mode}}",
+      "noneIn": "ไม่มีใน {{mode}}",
+      "after": "ทั้งสามโหมดจะเป็น {{rating}}"
+    }
   },
   "teamImportModal": {
     "title": "นำเข้าทีมจาก JSON",

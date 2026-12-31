@@ -743,7 +743,6 @@
       "leaveQueue": "Keluar dari antrean",
       "level": "Level Anda",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Terbaru",
       "noRecent": "Belum ada pertandingan.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Peringkat matchmaking →",
       "title": "Papan peringkat",
-      "subtitle_one": "Pemain dengan {{count}} pertandingan atau lebih dalam 30 hari terakhir.",
-      "subtitle_other": "Pemain dengan {{count}} pertandingan atau lebih dalam 30 hari terakhir.",
       "empty_one": "Belum ada. Mainkan {{count}} pertandingan dalam 30 hari untuk muncul di sini.",
       "empty_other": "Belum ada. Mainkan {{count}} pertandingan dalam 30 hari untuk muncul di sini.",
-      "level": "Level",
       "games": "Pertandingan",
-      "winRate": "Menang"
+      "winRate": "Menang",
+      "heading": "Papan peringkat matchmaking",
+      "window": "{{mode}}, 30 hari terakhir",
+      "place": "Peringkat",
+      "unplaced": "Belum masuk peringkat",
+      "unplacedHint_one": "Mainkan {{count}} pertandingan untuk masuk peringkat.",
+      "unplacedHint_other": "Mainkan {{count}} pertandingan untuk masuk peringkat.",
+      "ofNeeded": "{{count}} dari {{needed}}"
     },
     "admin": {
       "title": "Antrean (admin)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Memilih peta…",
       "picked": "Peta: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Veto peta sedang berlangsung",
+        "server": "Server Anda sedang dinyalakan",
+        "join": "Server Anda sudah siap",
+        "live": "Pertandingan Anda sedang live"
+      },
+      "turn": {
+        "ban": {
+          "own": "Giliran tim Anda mem-ban",
+          "other": "Giliran tim lawan mem-ban"
+        },
+        "pick": {
+          "own": "Giliran tim Anda memilih peta",
+          "other": "Giliran tim lawan memilih peta"
+        },
+        "side_pick": {
+          "own": "Giliran tim Anda memilih sisi",
+          "other": "Giliran tim lawan memilih sisi"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Petanya {{map}}",
+      "score": "{{own}} - {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Anda bisa mencari pertandingan baru setelah yang ini selesai.",
+      "goToVote": "Ke veto"
+    },
+    "rating": {
+      "title": "Rating matchmaking",
+      "playHint": "Berubah setiap kali Anda memainkan pertandingan yang ditemukan di sini.",
+      "profileHint": "Berubah dari pertandingan yang ditemukan di Main",
+      "noMatches": "Belum ada pertandingan",
+      "record": "{{won}} menang, {{lost}} kalah",
+      "none": "Belum ada rating",
+      "noneHint": "Mainkan satu {{mode}} untuk mendapatkannya"
     }
   },
   "chat": {

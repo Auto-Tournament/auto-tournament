@@ -90,6 +90,39 @@ test.describe.serial('CS2 settings in the tournament setup', () => {
     }
   );
 
+  test("match rules: same as matchmaking, or this tournament's own", async ({ page, request }) => {
+    const teams = await createTestTeams(request, 'own-rules-ui');
+    expect(teams).toBeTruthy();
+    expect(
+      await createTournament(request, {
+        name: `Own rules UI ${Date.now()}`,
+        type: 'single_elimination',
+        format: 'bo1',
+        maps: ACTIVE_DUTY,
+        teamIds: teams!.map((team) => team.id),
+      })
+    ).toBeTruthy();
+    const rules = async () => (await tournamentOf(request))?.settings?.cs2?.matchRules ?? null;
+    const saveSettings = async () => {
+      await page.getByTestId('tournament-setup-step-review').click();
+      await page.getByTestId('tournament-save-button').click();
+    };
+    await page.goto('/manage/tournament');
+    await page.getByTestId('tournament-setup-step-extras').click();
+    await expect(page.getByTestId('tournament-rules-same').getByRole('radio')).toBeChecked();
+    await page.getByTestId('tournament-rules-own').getByRole('radio').check();
+    await page.getByTestId('tournament-rules-halftime').fill('45');
+    await saveSettings();
+    await expect.poll(rules).toEqual({ halftimeSeconds: 45 });
+
+    await page.reload();
+    await page.getByTestId('tournament-setup-step-extras').click();
+    await expect(page.getByTestId('tournament-rules-halftime')).toHaveValue('45');
+    await page.getByTestId('tournament-rules-same').getByRole('radio').check();
+    await saveSettings();
+    await expect.poll(rules).toBeNull();
+  });
+
   test('bot fill saves and can be disabled without changing round rules', async ({
     page,
     request,

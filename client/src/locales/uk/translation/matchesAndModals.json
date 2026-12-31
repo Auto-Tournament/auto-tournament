@@ -338,10 +338,7 @@
     "resolving": "Визначення…",
     "playerNameLabel": "Ім’я гравця",
     "playerNamePlaceholder": "Гравець",
-    "eloLabelNew": "Початковий ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Залиш порожнім, щоб використати стандартне значення (1500 Skill Rating).",
-    "eloHelperEdit": "Зміна ELO скине рейтинг і статистику гравця. Цю дію неможливо скасувати.",
     "isAdminLabel": "Адміністратор (керує цим сайтом; ігрові модулі можуть також давати адміністраторам права в грі)",
     "currentElo": "Поточний ELO: {{value}}",
     "startingElo": "Початковий ELO: {{value}}",
@@ -376,7 +373,15 @@
     "discordIdHelper": "Необов’язково. 17–20 цифр. Дає організаторам змогу зв’язатися з гравцем у Discord. Публічно ніколи не показується.",
     "accountLabel": "Акаунт {{account}} (необов’язково)",
     "accountHelper": "Для {{games}}. ID акаунта; коли людина увійде через {{account}}, вона стане цим гравцем.",
-    "accountVerified": "Прив’язано: вхід через {{account}} виконано. Змінити це може лише сам гравець."
+    "accountVerified": "Прив’язано: вхід через {{account}} виконано. Змінити це може лише сам гравець.",
+    "ratingHelper": "Сюди можна вписати й рейтинг CS2 Premier.",
+    "matchmaking": {
+      "label": "Використовувати й для матчмейкінгу",
+      "now": "Зараз: {{list}}.",
+      "inMode": "{{rating}} у {{mode}}",
+      "noneIn": "немає в {{mode}}",
+      "after": "Усі три стануть {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Імпорт команд із JSON",

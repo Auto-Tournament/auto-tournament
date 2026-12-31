@@ -69,7 +69,6 @@
       "lastN": "Последние {{count}}"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "МАТЧИ",
       "winRate": "ДОЛЯ ПОБЕД",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Пока мало матчей, чтобы показать тренд",
-      "ariaLabel": "Тренд Rating, от {{from}} до {{to}}",
-      "window": "последние матчи: {{count}}"
+      "ariaLabel": "Тренд Rating, от {{from}} до {{to}}"
     },
     "recentMatches": {
       "title": "Последние матчи",
@@ -154,6 +152,17 @@
       "loss": "Поражение",
       "range": "{{from}}–{{to}} из {{total}}",
       "pages": "Страницы матчей"
+    },
+    "tournamentRating": {
+      "title": "Турнирный рейтинг",
+      "hint": "Меняется только после турнирных матчей",
+      "inLast_one": "за последний {{count}} матч",
+      "inLast_few": "за последние {{count}} матча",
+      "inLast_many": "за последние {{count}} матчей",
+      "inLast_other": "за последние {{count}} матча",
+      "adminChange": "Пунктирная линия: изменение, которое внёс администратор {{date}}.",
+      "adminChanges": "Пунктирные линии: изменения, которые внёс администратор.",
+      "notCounted": "Не входит в {{change}}."
     }
   },
   "teamPage": {

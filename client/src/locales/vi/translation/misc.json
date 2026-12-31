@@ -743,7 +743,6 @@
       "leaveQueue": "Rời hàng chờ",
       "level": "Cấp của bạn",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Điểm",
       "recent": "Gần đây",
       "noRecent": "Chưa có trận.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Bảng xếp hạng đấu xếp trận →",
       "title": "Bảng xếp hạng",
-      "subtitle_one": "Người chơi có từ {{count}} trận trở lên trong 30 ngày qua.",
-      "subtitle_other": "Người chơi có từ {{count}} trận trở lên trong 30 ngày qua.",
       "empty_one": "Chưa có ai. Chơi {{count}} trận trong 30 ngày để xuất hiện ở đây.",
       "empty_other": "Chưa có ai. Chơi {{count}} trận trong 30 ngày để xuất hiện ở đây.",
-      "level": "Cấp",
       "games": "Trận",
-      "winRate": "Thắng"
+      "winRate": "Thắng",
+      "heading": "Bảng xếp hạng đấu xếp trận",
+      "window": "{{mode}}, 30 ngày qua",
+      "place": "Hạng",
+      "unplaced": "Chưa có hạng",
+      "unplacedHint_one": "Chơi {{count}} trận để có hạng.",
+      "unplacedHint_other": "Chơi {{count}} trận để có hạng.",
+      "ofNeeded": "{{count}} trên {{needed}}"
     },
     "admin": {
       "title": "Hàng chờ (quản trị)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Đang chọn bản đồ…",
       "picked": "Bản đồ: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Đang veto bản đồ",
+        "server": "Máy chủ của bạn đang khởi động",
+        "join": "Máy chủ của bạn đã sẵn sàng",
+        "live": "Trận của bạn đang diễn ra"
+      },
+      "turn": {
+        "ban": {
+          "own": "Đến lượt đội bạn cấm",
+          "other": "Đến lượt đội kia cấm"
+        },
+        "pick": {
+          "own": "Đến lượt đội bạn chọn bản đồ",
+          "other": "Đến lượt đội kia chọn bản đồ"
+        },
+        "side_pick": {
+          "own": "Đến lượt đội bạn chọn bên",
+          "other": "Đến lượt đội kia chọn bên"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Bản đồ là {{map}}",
+      "score": "{{own}} - {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Bạn có thể tìm trận mới khi trận này kết thúc.",
+      "goToVote": "Đến veto"
+    },
+    "rating": {
+      "title": "Điểm đấu xếp trận",
+      "playHint": "Thay đổi sau mỗi trận bạn tìm được ở đây.",
+      "profileHint": "Thay đổi theo các trận tìm được ở mục Chơi",
+      "noMatches": "Chưa có trận",
+      "record": "Thắng {{won}}, thua {{lost}}",
+      "none": "Chưa có điểm",
+      "noneHint": "Chơi một trận {{mode}} để có điểm"
     }
   },
   "chat": {

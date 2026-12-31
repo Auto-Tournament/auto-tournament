@@ -751,7 +751,6 @@
       "leaveQueue": "Quitter la file",
       "level": "Votre niveau",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Récents",
       "noRecent": "Pas encore de matchs.",
       "result": {
@@ -957,15 +956,19 @@
     "leaderboard": {
       "toLadder": "Classement du matchmaking →",
       "title": "Classement",
-      "subtitle_one": "Joueurs avec {{count}} match ou plus sur les 30 derniers jours.",
-      "subtitle_other": "Joueurs avec {{count}} matchs ou plus sur les 30 derniers jours.",
       "empty_one": "Personne pour l’instant. Jouez {{count}} match en 30 jours pour apparaître ici.",
       "empty_other": "Personne pour l’instant. Jouez {{count}} matchs en 30 jours pour apparaître ici.",
-      "level": "Niveau",
       "games": "Matchs",
       "winRate": "Gagnés",
-      "subtitle_many": "Joueurs avec {{count}} matchs ou plus sur les 30 derniers jours.",
-      "empty_many": "Personne pour l’instant. Jouez {{count}} matchs en 30 jours pour apparaître ici."
+      "empty_many": "Personne pour l’instant. Jouez {{count}} matchs en 30 jours pour apparaître ici.",
+      "heading": "Classement du matchmaking",
+      "window": "{{mode}}, les 30 derniers jours",
+      "place": "Place",
+      "unplaced": "Pas encore classés",
+      "unplacedHint_one": "Jouez {{count}} match pour avoir une place.",
+      "unplacedHint_many": "Jouez {{count}} matchs pour avoir une place.",
+      "unplacedHint_other": "Jouez {{count}} matchs pour avoir une place.",
+      "ofNeeded": "{{count}} sur {{needed}}"
     },
     "admin": {
       "title": "File (admins)",
@@ -989,6 +992,44 @@
     "roulette": {
       "rolling": "Choix de la carte…",
       "picked": "Carte : {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Le veto des cartes est en cours",
+        "server": "Votre serveur démarre",
+        "join": "Votre serveur est prêt",
+        "live": "Votre match est en direct"
+      },
+      "turn": {
+        "ban": {
+          "own": "C’est à votre équipe de bannir",
+          "other": "C’est à l’autre équipe de bannir"
+        },
+        "pick": {
+          "own": "C’est à votre équipe de choisir une carte",
+          "other": "C’est à l’autre équipe de choisir une carte"
+        },
+        "side_pick": {
+          "own": "C’est à votre équipe de choisir un camp",
+          "other": "C’est à l’autre équipe de choisir un camp"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "La carte est {{map}}",
+      "score": "{{own}} à {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Vous pourrez chercher un nouveau match quand celui-ci sera terminé.",
+      "goToVote": "Aller au veto"
+    },
+    "rating": {
+      "title": "Rating de matchmaking",
+      "playHint": "Change à chaque match que vous trouvez ici.",
+      "profileHint": "Change avec les matchs trouvés sur Jouer",
+      "noMatches": "Pas encore de matchs",
+      "record": "{{won}} gagnés, {{lost}} perdus",
+      "none": "Pas encore de rating",
+      "noneHint": "Jouez un {{mode}} pour en avoir un"
     }
   },
   "chat": {

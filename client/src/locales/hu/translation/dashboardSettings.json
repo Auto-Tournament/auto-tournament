@@ -417,7 +417,43 @@
       "short": "Mindig be van kapcsolva. A játékosok meccset keresnek, sorba állnak, elfogadják, majd egy szabad szerveren játszanak.",
       "saved": "Mentve",
       "saveFailed": "Nem sikerült menteni a matchmaking-beállításokat",
-      "loadFailed": "Nem sikerült betölteni a matchmaking-beállításokat"
+      "loadFailed": "Nem sikerült betölteni a matchmaking-beállításokat",
+      "rulesHint": "Minden matchmaking-meccsre, a következő induló meccstől.",
+      "accept": {
+        "title": "Meccs elfogadása",
+        "hint": "Mi történik a meccs megtalálása és a pályaveto között.",
+        "time": "Idő az elfogadásra",
+        "timeHelp": "Mennyi idejük van a játékosoknak megnyomni az Elfogadás gombot, {{min}} és {{max}} másodperc között.",
+        "cooldown": "Várakozási idő lekésett vagy elutasított meccs után",
+        "cooldownHelp": "A játékosok várnak, mielőtt újra kereshetnek. Kapcsold ki, ha mindenki egy teremben ül.",
+        "step_ordinal_one": "{{count}}. alkalom",
+        "step_ordinal_two": "{{count}}. alkalom",
+        "step_ordinal_few": "{{count}}. alkalom",
+        "step_ordinal_other": "{{count}}. alkalom",
+        "stepLast_ordinal_one": "{{count}}. és minden további alkalom",
+        "stepLast_ordinal_two": "{{count}}. és minden további alkalom",
+        "stepLast_ordinal_few": "{{count}}. és minden további alkalom",
+        "stepLast_ordinal_other": "{{count}}. és minden további alkalom",
+        "stepWait": "{{step}}, várakozás",
+        "stepUnit": "{{step}}, mértékegység",
+        "stepRemove": "Eltávolítás: {{step}}",
+        "stepAdd": "Lépés hozzáadása",
+        "stepsHelp": "24 órára visszamenőleg számolva. Az elkezdett meccs elhagyásának külön várakozási ideje van.",
+        "minutes": "perc",
+        "hours": "óra"
+      },
+      "rating": {
+        "title": "Értékelés és ranglista",
+        "hint": "A matchmakingnek saját értékelése van, a versenyektől külön.",
+        "scale": "Értékelési skála",
+        "scaleHelp": "CS2 Premier: a játékosok a Premier-értékelésükkel kezdenek, a keresési tartomány és a meccsenkénti pontok pedig ezt a skálát követik.",
+        "standard": "Normál, legfeljebb 5000",
+        "premier": "CS2 Premier",
+        "minGames": "Meccsek a ranglistás helyezéshez",
+        "minGamesHelp": "Akinek kevesebb van, a többiek alatt szerepel, helyezés nélkül.",
+        "matches_one": "meccs",
+        "matches_other": "meccs"
+      }
     },
     "groups": {
       "platform": "Platform"
@@ -1022,5 +1058,18 @@
       "offline": "Offline",
       "unknown": "Ismeretlen állapot"
     }
+  },
+  "matchRuleFields": {
+    "title": "Meccsszabályok",
+    "halftime": "Félidő",
+    "halftimeHelp": "Másodpercek a félidők között. {{count}}, ha nem módosítod.",
+    "seconds": "másodperc",
+    "teamDamage": "A tűz, a kés és a Zeus sebzi a csapattársakat",
+    "teamDamageHelp": "Ki, ha nem módosítod. Bekapcsolva a CS2 saját beállítása érvényes, 40% sebzés.",
+    "more": "További szerverbeállítások",
+    "moreHelp": "Soronként egy, név és érték. Mindenre, amit a fenti lehetőségek nem fednek le.",
+    "blocked": "Itt nem módosítható: {{name}}.",
+    "format": "{{line}}. sor: név és érték is kell.",
+    "othersFine": "A többi sor rendben van."
   }
 }

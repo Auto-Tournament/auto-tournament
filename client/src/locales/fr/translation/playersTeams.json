@@ -64,7 +64,6 @@
       "lastN": "{{count}} derniers"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "MATCHS",
       "winRate": "% DE VICTOIRES",
       "adr": "ADR",
@@ -75,8 +74,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Pas encore assez de matchs pour tracer une tendance",
-      "ariaLabel": "Évolution du rating, de {{from}} à {{to}}",
-      "window": "{{count}} derniers matchs"
+      "ariaLabel": "Évolution du rating, de {{from}} à {{to}}"
     },
     "recentMatches": {
       "title": "Matchs récents",
@@ -154,6 +152,16 @@
       "loss": "Défaite",
       "range": "{{from}}–{{to}} sur {{total}}",
       "pages": "Pages de matchs"
+    },
+    "tournamentRating": {
+      "title": "Rating de tournoi",
+      "hint": "Change uniquement avec les matchs de tournoi",
+      "inLast_one": "sur le dernier match",
+      "inLast_many": "sur les {{count}} derniers matchs",
+      "inLast_other": "sur les {{count}} derniers matchs",
+      "adminChange": "La ligne en pointillés est un changement fait par un admin le {{date}}.",
+      "adminChanges": "Les lignes en pointillés sont des changements faits par un admin.",
+      "notCounted": "Non compté dans {{change}}."
     }
   },
   "teamPage": {

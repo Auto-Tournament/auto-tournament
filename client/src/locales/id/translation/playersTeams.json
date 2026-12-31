@@ -69,7 +69,6 @@
       "lastN": "{{count}} terakhir"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "PERTANDINGAN",
       "winRate": "RASIO MENANG",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Belum cukup pertandingan untuk menampilkan tren",
-      "ariaLabel": "Tren rating, dari {{from}} ke {{to}}",
-      "window": "{{count}} pertandingan terakhir"
+      "ariaLabel": "Tren rating, dari {{from}} ke {{to}}"
     },
     "recentMatches": {
       "title": "Pertandingan terbaru",
@@ -154,6 +152,15 @@
       "loss": "Kalah",
       "range": "{{from}}–{{to}} dari {{total}}",
       "pages": "Halaman pertandingan"
+    },
+    "tournamentRating": {
+      "title": "Rating turnamen",
+      "hint": "Hanya berubah dari pertandingan turnamen",
+      "inLast_one": "di pertandingan terakhir",
+      "inLast_other": "di {{count}} pertandingan terakhir",
+      "adminChange": "Garis putus-putus adalah perubahan oleh admin pada {{date}}.",
+      "adminChanges": "Garis putus-putus adalah perubahan oleh admin.",
+      "notCounted": "Tidak dihitung dalam {{change}}."
     }
   },
   "teamPage": {

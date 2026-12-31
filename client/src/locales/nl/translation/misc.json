@@ -743,7 +743,6 @@
       "leaveQueue": "De wachtrij verlaten",
       "level": "Je level",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Recent",
       "noRecent": "Nog geen wedstrijden.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Matchmaking-ranglijst →",
       "title": "Ranglijst",
-      "subtitle_one": "Spelers met {{count}} of meer wedstrijden in de afgelopen 30 dagen.",
-      "subtitle_other": "Spelers met {{count}} of meer wedstrijden in de afgelopen 30 dagen.",
       "empty_one": "Nog niemand. Speel {{count}} wedstrijd in 30 dagen om hier te verschijnen.",
       "empty_other": "Nog niemand. Speel {{count}} wedstrijden in 30 dagen om hier te verschijnen.",
-      "level": "Level",
       "games": "Wedstrijden",
-      "winRate": "Gewonnen"
+      "winRate": "Gewonnen",
+      "heading": "Matchmaking-ranglijst",
+      "window": "{{mode}}, de laatste 30 dagen",
+      "place": "Plaats",
+      "unplaced": "Nog niet geplaatst",
+      "unplacedHint_one": "Speel {{count}} wedstrijd om een plaats te krijgen.",
+      "unplacedHint_other": "Speel {{count}} wedstrijden om een plaats te krijgen.",
+      "ofNeeded": "{{count}} van {{needed}}"
     },
     "admin": {
       "title": "Wachtrij (admins)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "De map wordt gekozen…",
       "picked": "Map: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Het mapveto is bezig",
+        "server": "Je server start op",
+        "join": "Je server is klaar",
+        "live": "Je wedstrijd is live"
+      },
+      "turn": {
+        "ban": {
+          "own": "Je team bant als volgende",
+          "other": "Het andere team bant als volgende"
+        },
+        "pick": {
+          "own": "Je team kiest als volgende een map",
+          "other": "Het andere team kiest als volgende een map"
+        },
+        "side_pick": {
+          "own": "Je team kiest als volgende een kant",
+          "other": "Het andere team kiest als volgende een kant"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "De map is {{map}}",
+      "score": "{{own}}-{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Je kunt een nieuwe wedstrijd zoeken als deze voorbij is.",
+      "goToVote": "Naar het veto"
+    },
+    "rating": {
+      "title": "Matchmaking-rating",
+      "playHint": "Verandert met elke wedstrijd die je hier vindt.",
+      "profileHint": "Verandert met wedstrijden die via Spelen zijn gevonden",
+      "noMatches": "Nog geen wedstrijden",
+      "record": "{{won}} gewonnen, {{lost}} verloren",
+      "none": "Nog geen rating",
+      "noneHint": "Speel een {{mode}} om er een te krijgen"
     }
   },
   "chat": {

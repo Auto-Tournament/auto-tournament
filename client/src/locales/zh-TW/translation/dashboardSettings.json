@@ -417,7 +417,43 @@
       "short": "始終開啟。玩家尋找比賽、排隊並接受，然後在空閒伺服器上比賽。",
       "saved": "已儲存",
       "saveFailed": "無法儲存配對設定",
-      "loadFailed": "無法載入配對設定"
+      "loadFailed": "無法載入配對設定",
+      "rulesHint": "適用於每場配對比賽，從下一場開始的比賽起生效。",
+      "accept": {
+        "title": "接受比賽",
+        "hint": "從找到比賽到地圖禁選之間的流程。",
+        "time": "接受時間",
+        "timeHelp": "玩家有多長時間點選「接受」，{{min}} 到 {{max}} 秒。",
+        "cooldown": "錯過或拒絕比賽的冷卻",
+        "cooldownHelp": "玩家需要等待一段時間才能再次搜尋。所有人都在同一個房間時可以關閉。",
+        "step_ordinal_one": "第 {{count}} 次",
+        "step_ordinal_two": "第 {{count}} 次",
+        "step_ordinal_few": "第 {{count}} 次",
+        "step_ordinal_other": "第 {{count}} 次",
+        "stepLast_ordinal_one": "第 {{count}} 次及以後",
+        "stepLast_ordinal_two": "第 {{count}} 次及以後",
+        "stepLast_ordinal_few": "第 {{count}} 次及以後",
+        "stepLast_ordinal_other": "第 {{count}} 次及以後",
+        "stepWait": "{{step}}，等待時間",
+        "stepUnit": "{{step}}，單位",
+        "stepRemove": "移除{{step}}",
+        "stepAdd": "新增一級",
+        "stepsHelp": "按 24 小時內的次數計算。離開已經開始的比賽有單獨的冷卻。",
+        "minutes": "分鐘",
+        "hours": "小時"
+      },
+      "rating": {
+        "title": "Rating 和排行榜",
+        "hint": "配對有自己的 Rating，與賽事分開。",
+        "scale": "Rating 標準",
+        "scaleHelp": "CS2 Premier：玩家以自己的 Premier Rating 起步，搜尋範圍和每場比賽的分數也按該標準計算。",
+        "standard": "標準，最高 5,000",
+        "premier": "CS2 Premier",
+        "minGames": "獲得排行榜排名所需的比賽場數",
+        "minGamesHelp": "場數不足的玩家列在其他人下方，沒有排名。",
+        "matches_one": "場",
+        "matches_other": "場"
+      }
     },
     "groups": {
       "platform": "平台"
@@ -1022,5 +1058,18 @@
       "offline": "離線",
       "unknown": "狀態未知"
     }
+  },
+  "matchRuleFields": {
+    "title": "比賽規則",
+    "halftime": "半場休息",
+    "halftimeHelp": "上下半場之間的秒數。不更改則為 {{count}} 秒。",
+    "seconds": "秒",
+    "teamDamage": "火焰、刀和 Zeus 會傷害隊友",
+    "teamDamageHelp": "不更改則為關閉。開啟後使用 CS2 內建的設定，即 40% 傷害。",
+    "more": "更多伺服器設定",
+    "moreHelp": "每行一項，填寫名稱和值。用於上面選項沒有涵蓋的設定。",
+    "blocked": "{{name}} 不能在這裡更改。",
+    "format": "第 {{line}} 行需要名稱和值。",
+    "othersFine": "其他行沒有問題。"
   }
 }

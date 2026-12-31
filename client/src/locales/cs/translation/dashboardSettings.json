@@ -441,7 +441,45 @@
       "short": "Vždy zapnutý. Hráči najdou zápas, zařadí se do fronty a přijmou ho, pak hrají na volném serveru.",
       "saved": "Uloženo",
       "saveFailed": "Nastavení matchmakingu se nepodařilo uložit",
-      "loadFailed": "Nastavení matchmakingu se nepodařilo načíst"
+      "loadFailed": "Nastavení matchmakingu se nepodařilo načíst",
+      "rulesHint": "Pro každý zápas v matchmakingu, od dalšího, který začne.",
+      "accept": {
+        "title": "Přijetí zápasu",
+        "hint": "Co se děje mezi nalezením zápasu a vetem map.",
+        "time": "Čas na přijetí",
+        "timeHelp": "Jak dlouho mají hráči na stisknutí „Přijmout“, od {{min}} do {{max}} sekund.",
+        "cooldown": "Trest za propásnutý nebo odmítnutý zápas",
+        "cooldownHelp": "Hráči musí počkat, než můžou znovu hledat. Vypni to, když všichni sedí v jedné místnosti.",
+        "step_ordinal_one": "{{count}}. případ",
+        "step_ordinal_two": "{{count}}. případ",
+        "step_ordinal_few": "{{count}}. případ",
+        "step_ordinal_other": "{{count}}. případ",
+        "stepLast_ordinal_one": "{{count}}. případ a další",
+        "stepLast_ordinal_two": "{{count}}. případ a další",
+        "stepLast_ordinal_few": "{{count}}. případ a další",
+        "stepLast_ordinal_other": "{{count}}. případ a další",
+        "stepWait": "{{step}}, čekání",
+        "stepUnit": "{{step}}, jednotka",
+        "stepRemove": "Odebrat: {{step}}",
+        "stepAdd": "Přidat krok",
+        "stepsHelp": "Počítá se za 24 hodin. Odchod z rozehraného zápasu má vlastní trest.",
+        "minutes": "minuty",
+        "hours": "hodiny"
+      },
+      "rating": {
+        "title": "Hodnocení a žebříček",
+        "hint": "Matchmaking má vlastní hodnocení, oddělené od turnajů.",
+        "scale": "Stupnice hodnocení",
+        "scaleHelp": "CS2 Premier: hráči začínají se svým hodnocením z Premier a podle téhle stupnice se řídí okno hledání i body za zápas.",
+        "standard": "Standardní, do 5 000",
+        "premier": "CS2 Premier",
+        "minGames": "Zápasy potřebné pro umístění v žebříčku",
+        "minGamesHelp": "Hráči, kteří jich mají méně, jsou pod ostatními a bez umístění.",
+        "matches_one": "zápas",
+        "matches_few": "zápasy",
+        "matches_many": "zápasů",
+        "matches_other": "zápasů"
+      }
     },
     "groups": {
       "platform": "Platforma"
@@ -1052,5 +1090,18 @@
       "offline": "Offline",
       "unknown": "Stav neznámý"
     }
+  },
+  "matchRuleFields": {
+    "title": "Pravidla zápasu",
+    "halftime": "Poločas",
+    "halftimeHelp": "Počet sekund mezi poločasy. Pokud to nezměníš, je to {{count}}.",
+    "seconds": "sekund",
+    "teamDamage": "Oheň, nože a Zeus zraňují spoluhráče",
+    "teamDamageHelp": "Vypnuto, pokud to nezměníš. Po zapnutí platí vlastní nastavení CS2, 40 % poškození.",
+    "more": "Další nastavení serveru",
+    "moreHelp": "Jedno na řádek, název a hodnota. Pro všechno, co možnosti výše nepokrývají.",
+    "blocked": "{{name}} tady změnit nejde.",
+    "format": "Na řádku {{line}} musí být název a hodnota.",
+    "othersFine": "Ostatní řádky jsou v pořádku."
   }
 }

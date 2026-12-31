@@ -759,7 +759,6 @@
       "leaveQueue": "Opuść kolejkę",
       "level": "Twój poziom",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Ostatnie",
       "noRecent": "Brak meczów.",
       "result": {
@@ -976,17 +975,21 @@
     "leaderboard": {
       "toLadder": "Ranking matchmakingu →",
       "title": "Ranking",
-      "subtitle_one": "Gracze z co najmniej {{count}} meczem w ostatnich 30 dniach.",
-      "subtitle_other": "Gracze z co najmniej {{count}} meczami w ostatnich 30 dniach.",
       "empty_one": "Jeszcze nikogo. Zagraj {{count}} mecz w 30 dni, aby się tu pojawić.",
       "empty_other": "Jeszcze nikogo. Zagraj {{count}} meczu w 30 dni, aby się tu pojawić.",
-      "level": "Poziom",
       "games": "Mecze",
       "winRate": "Wygrane",
-      "subtitle_few": "Gracze z co najmniej {{count}} meczami w ostatnich 30 dniach.",
-      "subtitle_many": "Gracze z co najmniej {{count}} meczami w ostatnich 30 dniach.",
       "empty_few": "Jeszcze nikogo. Zagraj {{count}} mecze w 30 dni, aby się tu pojawić.",
-      "empty_many": "Jeszcze nikogo. Zagraj {{count}} meczów w 30 dni, aby się tu pojawić."
+      "empty_many": "Jeszcze nikogo. Zagraj {{count}} meczów w 30 dni, aby się tu pojawić.",
+      "heading": "Ranking matchmakingu",
+      "window": "{{mode}}, ostatnie 30 dni",
+      "place": "Miejsce",
+      "unplaced": "Jeszcze bez miejsca",
+      "unplacedHint_one": "Zagraj {{count}} mecz, aby zdobyć miejsce.",
+      "unplacedHint_few": "Zagraj {{count}} mecze, aby zdobyć miejsce.",
+      "unplacedHint_many": "Zagraj {{count}} meczów, aby zdobyć miejsce.",
+      "unplacedHint_other": "Zagraj {{count}} meczu, aby zdobyć miejsce.",
+      "ofNeeded": "{{count}} z {{needed}}"
     },
     "admin": {
       "title": "Kolejka (admini)",
@@ -1011,6 +1014,44 @@
     "roulette": {
       "rolling": "Wybieranie mapy…",
       "picked": "Mapa: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Trwa weto map",
+        "server": "Twój serwer się uruchamia",
+        "join": "Twój serwer jest gotowy",
+        "live": "Twój mecz trwa"
+      },
+      "turn": {
+        "ban": {
+          "own": "Teraz banuje twoja drużyna",
+          "other": "Teraz banuje druga drużyna"
+        },
+        "pick": {
+          "own": "Teraz mapę wybiera twoja drużyna",
+          "other": "Teraz mapę wybiera druga drużyna"
+        },
+        "side_pick": {
+          "own": "Teraz stronę wybiera twoja drużyna",
+          "other": "Teraz stronę wybiera druga drużyna"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Mapa to {{map}}",
+      "score": "{{own}}:{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Nowego meczu możesz szukać, gdy ten się skończy.",
+      "goToVote": "Przejdź do weta"
+    },
+    "rating": {
+      "title": "Rating w matchmakingu",
+      "playHint": "Zmienia się z każdym meczem, który tu znajdziesz.",
+      "profileHint": "Zmienia się po meczach znalezionych w Graj",
+      "noMatches": "Brak meczów",
+      "record": "Wygrane: {{won}}, przegrane: {{lost}}",
+      "none": "Brak ratingu",
+      "noneHint": "Zagraj {{mode}}, aby go zdobyć"
     }
   },
   "chat": {

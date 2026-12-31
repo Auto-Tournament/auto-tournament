@@ -2461,6 +2461,14 @@
       "auto": "Les deux (recommandée par joueur)",
       "lan": "LAN seulement",
       "public": "Internet seulement"
+    },
+    "ownRules": {
+      "title": "Règles de match",
+      "help": "Pour tous les matchs de ce tournoi qui n’ont pas encore commencé.",
+      "use": "Utiliser",
+      "same": "Les mêmes que le matchmaking",
+      "own": "Règles propres à ce tournoi",
+      "invalid": "Vérifiez les règles de match : une mi-temps ou un paramètre du serveur n’est pas valide."
     }
   },
   "library": {

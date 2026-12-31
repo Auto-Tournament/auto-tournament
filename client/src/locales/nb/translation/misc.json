@@ -743,7 +743,6 @@
       "leaveQueue": "Forlat køen",
       "level": "Nivået ditt",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Siste",
       "noRecent": "Ingen kamper ennå.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Matchmaking-stigen →",
       "title": "Toppliste",
-      "subtitle_one": "Spillere med {{count}} eller flere kamper de siste 30 dagene.",
-      "subtitle_other": "Spillere med {{count}} eller flere kamper de siste 30 dagene.",
       "empty_one": "Ingen ennå. Spill {{count}} kamp på 30 dager for å komme med her.",
       "empty_other": "Ingen ennå. Spill {{count}} kamper på 30 dager for å komme med her.",
-      "level": "Nivå",
       "games": "Kamper",
-      "winRate": "Vunnet"
+      "winRate": "Vunnet",
+      "heading": "Matchmaking-toppliste",
+      "window": "{{mode}}, de siste 30 dagene",
+      "place": "Plass",
+      "unplaced": "Ikke plassert ennå",
+      "unplacedHint_one": "Spill {{count}} kamp for å få en plass.",
+      "unplacedHint_other": "Spill {{count}} kamper for å få en plass.",
+      "ofNeeded": "{{count}} av {{needed}}"
     },
     "admin": {
       "title": "Kø (administratorer)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Velger kart …",
       "picked": "Kart: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Kartvetoen er i gang",
+        "server": "Serveren din starter",
+        "join": "Serveren din er klar",
+        "live": "Kampen din er i gang"
+      },
+      "turn": {
+        "ban": {
+          "own": "Laget ditt fjerner neste kart",
+          "other": "Det andre laget fjerner neste kart"
+        },
+        "pick": {
+          "own": "Laget ditt velger neste kart",
+          "other": "Det andre laget velger neste kart"
+        },
+        "side_pick": {
+          "own": "Laget ditt skal velge side nå",
+          "other": "Det andre laget skal velge side nå"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Kartet er {{map}}",
+      "score": "{{own}}-{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Du kan søke etter en ny kamp når denne er ferdig.",
+      "goToVote": "Gå til vetoen"
+    },
+    "rating": {
+      "title": "Matchmaking-rating",
+      "playHint": "Endrer seg med hver kamp du finner her.",
+      "profileHint": "Endrer seg med kamper funnet under Spill",
+      "noMatches": "Ingen kamper ennå",
+      "record": "{{won}} vunnet, {{lost}} tapt",
+      "none": "Ingen rating ennå",
+      "noneHint": "Spill en {{mode}} for å få en"
     }
   },
   "chat": {

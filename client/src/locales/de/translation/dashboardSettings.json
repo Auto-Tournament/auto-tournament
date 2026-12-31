@@ -267,7 +267,43 @@
       "short": "Immer an. Spieler reihen sich ein, nehmen das gefundene Match an und spielen auf einem freien Server.",
       "saved": "Gespeichert",
       "saveFailed": "Die Matchmaking-Einstellungen konnten nicht gespeichert werden",
-      "loadFailed": "Die Matchmaking-Einstellungen konnten nicht geladen werden"
+      "loadFailed": "Die Matchmaking-Einstellungen konnten nicht geladen werden",
+      "rulesHint": "Für jedes Matchmaking-Match, ab dem nächsten, das startet.",
+      "accept": {
+        "title": "Match annehmen",
+        "hint": "Was zwischen einem gefundenen Match und dem Karten-Veto passiert.",
+        "time": "Zeit zum Annehmen",
+        "timeHelp": "Wie lange Spieler Zeit haben, auf „Annehmen“ zu drücken, von {{min}} bis {{max}} Sekunden.",
+        "cooldown": "Sperrzeit für ein verpasstes oder abgelehntes Match",
+        "cooldownHelp": "Spieler warten, bevor sie wieder suchen können. Schalte es aus, wenn alle im selben Raum sitzen.",
+        "step_ordinal_one": "{{count}}. Mal",
+        "step_ordinal_two": "{{count}}. Mal",
+        "step_ordinal_few": "{{count}}. Mal",
+        "step_ordinal_other": "{{count}}. Mal",
+        "stepLast_ordinal_one": "{{count}}. Mal und danach",
+        "stepLast_ordinal_two": "{{count}}. Mal und danach",
+        "stepLast_ordinal_few": "{{count}}. Mal und danach",
+        "stepLast_ordinal_other": "{{count}}. Mal und danach",
+        "stepWait": "{{step}}, Wartezeit",
+        "stepUnit": "{{step}}, Einheit",
+        "stepRemove": "{{step}} entfernen",
+        "stepAdd": "Schritt hinzufügen",
+        "stepsHelp": "Gezählt über 24 Stunden. Für das Verlassen eines laufenden Matches gilt eine eigene Sperrzeit.",
+        "minutes": "Minuten",
+        "hours": "Stunden"
+      },
+      "rating": {
+        "title": "Rating und Rangliste",
+        "hint": "Matchmaking hat ein eigenes Rating, getrennt von Turnieren.",
+        "scale": "Rating-Skala",
+        "scaleHelp": "CS2 Premier: Spieler starten mit ihrem Premier-Rating, und Suchfenster und Punkte pro Match folgen dieser Skala.",
+        "standard": "Standard, bis 5.000",
+        "premier": "CS2 Premier",
+        "minGames": "Matches für einen Platz in der Rangliste",
+        "minGamesHelp": "Spieler mit weniger Matches stehen unter den anderen, ohne Platz.",
+        "matches_one": "Match",
+        "matches_other": "Matches"
+      }
     },
     "groups": {
       "platform": "Plattform"
@@ -1022,5 +1058,18 @@
       "offline": "Offline",
       "unknown": "Status unbekannt"
     }
+  },
+  "matchRuleFields": {
+    "title": "Matchregeln",
+    "halftime": "Halbzeit",
+    "halftimeHelp": "Sekunden zwischen den Hälften. {{count}}, wenn du nichts änderst.",
+    "seconds": "Sekunden",
+    "teamDamage": "Feuer, Messer und die Zeus verletzen Teamkollegen",
+    "teamDamageHelp": "Aus, wenn du nichts änderst. An nutzt die Einstellung von CS2 selbst, 40 % Schaden.",
+    "more": "Weitere Servereinstellungen",
+    "moreHelp": "Eine pro Zeile, Name und Wert. Für alles, was die Optionen oben nicht abdecken.",
+    "blocked": "{{name}} kann hier nicht geändert werden.",
+    "format": "Zeile {{line}} braucht einen Namen und einen Wert.",
+    "othersFine": "Die anderen Zeilen sind in Ordnung."
   }
 }

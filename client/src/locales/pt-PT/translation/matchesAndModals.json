@@ -329,10 +329,7 @@
     "resolving": "A resolver...",
     "playerNameLabel": "Nome do jogador",
     "playerNamePlaceholder": "Jogador",
-    "eloLabelNew": "ELO inicial",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Deixe em branco para usar a predefinição (1500 Skill Rating).",
-    "eloHelperEdit": "Alterar o ELO irá repor o rating e as estatísticas do jogador. Esta ação não pode ser anulada.",
     "isAdminLabel": "Admin (tem direitos de admin no jogo para todos os jogos)",
     "currentElo": "ELO atual: {{value}}",
     "startingElo": "ELO inicial: {{value}}",
@@ -367,7 +364,15 @@
     "discordIdHelper": "Opcional. 17–20 dígitos. Permite que os organizadores contactem este jogador no Discord. Nunca é mostrado publicamente.",
     "accountLabel": "Conta {{account}} (opcional)",
     "accountHelper": "Para {{games}}. O id da conta; quando iniciar sessão com {{account}}, passa a ser este jogador.",
-    "accountVerified": "Ligada: iniciou sessão com {{account}}. É o próprio que a altera."
+    "accountVerified": "Ligada: iniciou sessão com {{account}}. É o próprio que a altera.",
+    "ratingHelper": "Um rating do CS2 Premier funciona aqui.",
+    "matchmaking": {
+      "label": "Usar também no matchmaking",
+      "now": "Agora {{list}}.",
+      "inMode": "{{rating}} em {{mode}}",
+      "noneIn": "nenhum em {{mode}}",
+      "after": "Os três passam para {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Importar equipas de JSON",

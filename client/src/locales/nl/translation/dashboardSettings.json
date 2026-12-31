@@ -267,7 +267,43 @@
       "short": "Altijd aan. Spelers zoeken een wedstrijd, gaan in de wachtrij en accepteren, en spelen dan op een vrije server.",
       "saved": "Opgeslagen",
       "saveFailed": "Kan de matchmaking-instellingen niet opslaan",
-      "loadFailed": "Kan de matchmaking-instellingen niet laden"
+      "loadFailed": "Kan de matchmaking-instellingen niet laden",
+      "rulesHint": "Voor elke matchmaking-wedstrijd, vanaf de volgende die start.",
+      "accept": {
+        "title": "Een wedstrijd accepteren",
+        "hint": "Wat er gebeurt tussen een gevonden wedstrijd en het mapveto.",
+        "time": "Tijd om te accepteren",
+        "timeHelp": "Hoelang spelers hebben om op Accepteren te drukken, van {{min}} tot {{max}} seconden.",
+        "cooldown": "Wachttijd na een gemiste of geweigerde wedstrijd",
+        "cooldownHelp": "Spelers wachten voordat ze weer kunnen zoeken. Zet het uit als iedereen in dezelfde ruimte zit.",
+        "step_ordinal_one": "{{count}}e keer",
+        "step_ordinal_two": "{{count}}e keer",
+        "step_ordinal_few": "{{count}}e keer",
+        "step_ordinal_other": "{{count}}e keer",
+        "stepLast_ordinal_one": "{{count}}e keer en later",
+        "stepLast_ordinal_two": "{{count}}e keer en later",
+        "stepLast_ordinal_few": "{{count}}e keer en later",
+        "stepLast_ordinal_other": "{{count}}e keer en later",
+        "stepWait": "{{step}}, wachttijd",
+        "stepUnit": "{{step}}, eenheid",
+        "stepRemove": "{{step}} verwijderen",
+        "stepAdd": "Stap toevoegen",
+        "stepsHelp": "Geteld over 24 uur. Een wedstrijd verlaten die al is begonnen heeft een eigen wachttijd.",
+        "minutes": "minuten",
+        "hours": "uur"
+      },
+      "rating": {
+        "title": "Rating en ranglijst",
+        "hint": "Matchmaking heeft een eigen rating, los van toernooien.",
+        "scale": "Ratingschaal",
+        "scaleHelp": "CS2 Premier: spelers beginnen met hun Premier-rating, en het zoekbereik en de punten per wedstrijd volgen die schaal.",
+        "standard": "Standaard, tot 5.000",
+        "premier": "CS2 Premier",
+        "minGames": "Wedstrijden voor een plaats op de ranglijst",
+        "minGamesHelp": "Spelers met minder staan onder de anderen, zonder plaats.",
+        "matches_one": "wedstrijd",
+        "matches_other": "wedstrijden"
+      }
     },
     "groups": {
       "platform": "Platform"
@@ -1022,5 +1058,18 @@
       "offline": "Offline",
       "unknown": "Status onbekend"
     }
+  },
+  "matchRuleFields": {
+    "title": "Wedstrijdregels",
+    "halftime": "Rust",
+    "halftimeHelp": "Seconden tussen de helften. {{count}} als je niets verandert.",
+    "seconds": "seconden",
+    "teamDamage": "Vuur, messen en de Zeus doen schade aan teamgenoten",
+    "teamDamageHelp": "Uit als je niets verandert. Aan gebruikt de eigen instelling van CS2, 40% schade.",
+    "more": "Meer serverinstellingen",
+    "moreHelp": "Eén per regel, naam en waarde. Voor alles wat de opties hierboven niet dekken.",
+    "blocked": "{{name}} kan hier niet worden gewijzigd.",
+    "format": "Regel {{line}} heeft een naam en een waarde nodig.",
+    "othersFine": "De andere regels zijn in orde."
   }
 }

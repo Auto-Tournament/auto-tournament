@@ -37,7 +37,7 @@ import { Cs2RosterSteamStatus } from './roster/Cs2RosterSteamStatus';
 import { Cs2MatchSettings } from './setup/Cs2MatchSettings';
 import { Cs2TournamentMapsStep } from './setup/Cs2TournamentMapsStep';
 import { Cs2TournamentReview } from './setup/Cs2TournamentReview';
-import { cs2TournamentSetup } from './setup/cs2TournamentSettings';
+import { tournamentSetup } from './setup/tournamentSetup';
 import { CreateManualMatchModal } from './standalone/CreateManualMatchModal';
 import { TournamentResultsSections } from './global/TournamentResultsSections';
 import { Cs2Overlays } from './global/Cs2Overlays';
@@ -252,7 +252,7 @@ export const cs2ClientIntegration: ClientGameIntegration = {
     content: Cs2TournamentMapsStep,
     review: Cs2TournamentReview,
   },
-  tournamentSetup: cs2TournamentSetup,
+  tournamentSetup,
 
   // A match outside the bracket: the whole form is CS2's, core only opens it.
   standaloneMatch: CreateManualMatchModal,

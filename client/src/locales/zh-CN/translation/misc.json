@@ -743,7 +743,6 @@
       "leaveQueue": "离开队列",
       "level": "你的等级",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "最近",
       "noRecent": "还没有比赛。",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "匹配天梯 →",
       "title": "排行榜",
-      "subtitle_one": "过去 30 天内至少打了 {{count}} 场比赛的玩家。",
-      "subtitle_other": "过去 30 天内至少打了 {{count}} 场比赛的玩家。",
       "empty_one": "还没有人。30 天内打 {{count}} 场比赛就能上榜。",
       "empty_other": "还没有人。30 天内打 {{count}} 场比赛就能上榜。",
-      "level": "等级",
       "games": "比赛",
-      "winRate": "胜率"
+      "winRate": "胜率",
+      "heading": "匹配排行榜",
+      "window": "{{mode}}，最近 30 天",
+      "place": "排名",
+      "unplaced": "还没有排名",
+      "unplacedHint_one": "打 {{count}} 场比赛就能获得排名。",
+      "unplacedHint_other": "打 {{count}} 场比赛就能获得排名。",
+      "ofNeeded": "{{count}}/{{needed}}"
     },
     "admin": {
       "title": "队列（管理员）",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "正在选择地图…",
       "picked": "地图：{{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "地图禁选正在进行",
+        "server": "你的服务器正在启动",
+        "join": "你的服务器已就绪",
+        "live": "你的比赛正在进行"
+      },
+      "turn": {
+        "ban": {
+          "own": "轮到你的队伍禁用地图",
+          "other": "轮到对方队伍禁用地图"
+        },
+        "pick": {
+          "own": "轮到你的队伍选择地图",
+          "other": "轮到对方队伍选择地图"
+        },
+        "side_pick": {
+          "own": "轮到你的队伍选边",
+          "other": "轮到对方队伍选边"
+        }
+      },
+      "modeLine": "{{title}}，{{mode}}",
+      "mapIs": "地图是 {{map}}",
+      "score": "{{own}} 比 {{other}}",
+      "mapScore": "{{map}}，{{score}}",
+      "sentence": "{{text}}。",
+      "searchAfter": "这场比赛结束后，你可以搜索新的比赛。",
+      "goToVote": "前往禁选"
+    },
+    "rating": {
+      "title": "匹配 Rating",
+      "playHint": "你在这里找到的每场比赛都会改变它。",
+      "profileHint": "随“开始游戏”中找到的比赛变化",
+      "noMatches": "还没有比赛",
+      "record": "胜 {{won}} 场，负 {{lost}} 场",
+      "none": "还没有 Rating",
+      "noneHint": "打一场 {{mode}} 就会有"
     }
   },
   "chat": {

@@ -12,6 +12,7 @@
  * beside them under its own name; the viewer's own lines sit on the right, a
  * solid accent bubble with their picture (draft: Auto Tournament Features, chat).
  */
+import { useLocation } from 'react-router-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { fmtTime } from '../../utils/time';
 import { AvatarPresence } from '../social/PresenceDot';
@@ -35,6 +36,7 @@ import {
   refreshMatchmaking,
   useMatchmaking,
 } from '../matchmaking/matchmakingStore';
+import { hasMatchBar } from '../matchmaking/MatchStatus';
 import { paths, playerProfilePath } from '../../paths';
 import { fontDisplay, radii, textSize, tokens, withAlpha } from '../../theme/tokens';
 import {
@@ -906,6 +908,11 @@ export function ChatDock() {
   const { playerSteamId, isAuthenticated: isAdmin } = useAuth();
   const { channels, open, peek } = useChat({ steamId: playerSteamId ?? null, isAdmin });
   const { me } = useMatchmaking();
+  const { pathname } = useLocation();
+  // Above matchmaking's bar: searching, or a match is on.
+  const matchBar = phone ? 88 : 72;
+  const onBar = hasMatchBar(me?.lobby, pathname) ? matchBar : 0;
+  const lift = me?.queue ? 56 : onBar;
   const social = useSocial(Boolean(playerSteamId));
   const unread = channels.reduce((n, c) => n + c.unread, 0);
   const ring = withAlpha(color.accent, 0.35);
@@ -916,7 +923,7 @@ export function ChatDock() {
     return () => clearTimeout(id);
   }, [peek]);
 
-  if (open) return <Panel phone={phone} wide={!phone} lift={me?.queue ? 56 : 0} />;
+  if (open) return <Panel phone={phone} wide={!phone} lift={lift} />;
   // Admins always get the launcher: a call or a match they open lands here. A player with
   // friends gets it too: the dock is where they write to them.
   if (channels.length === 0 && !isAdmin && social.friends.length === 0) return null;
@@ -943,8 +950,7 @@ export function ChatDock() {
       sx={(th) => ({
         position: 'fixed',
         right: phone ? 16 : 32,
-        // Above matchmaking's queue bar while searching.
-        bottom: (phone ? 16 : 32) + (me?.queue ? 56 : 0),
+        bottom: (phone ? 16 : 32) + lift,
         zIndex: th.zIndex.snackbar - 2,
         display: 'flex',
         flexDirection: 'column',

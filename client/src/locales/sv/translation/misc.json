@@ -743,7 +743,6 @@
       "leaveQueue": "Lämna kön",
       "level": "Din nivå",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Senaste",
       "noRecent": "Inga matcher än.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Matchmaking-stege →",
       "title": "Topplista",
-      "subtitle_one": "Spelare med {{count}} eller fler matcher de senaste 30 dagarna.",
-      "subtitle_other": "Spelare med {{count}} eller fler matcher de senaste 30 dagarna.",
       "empty_one": "Ingen än. Spela {{count}} match på 30 dagar för att synas här.",
       "empty_other": "Ingen än. Spela {{count}} matcher på 30 dagar för att synas här.",
-      "level": "Nivå",
       "games": "Matcher",
-      "winRate": "Vunna"
+      "winRate": "Vunna",
+      "heading": "Matchmaking-topplista",
+      "window": "{{mode}}, de senaste 30 dagarna",
+      "place": "Plats",
+      "unplaced": "Inte placerade än",
+      "unplacedHint_one": "Spela {{count}} match för att få en plats.",
+      "unplacedHint_other": "Spela {{count}} matcher för att få en plats.",
+      "ofNeeded": "{{count}} av {{needed}}"
     },
     "admin": {
       "title": "Kö (admins)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Väljer kartan…",
       "picked": "Karta: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Kartvetot pågår",
+        "server": "Din server startar",
+        "join": "Din server är redo",
+        "live": "Din match är live"
+      },
+      "turn": {
+        "ban": {
+          "own": "Ditt lag bannar härnäst",
+          "other": "Det andra laget bannar härnäst"
+        },
+        "pick": {
+          "own": "Ditt lag pickar härnäst",
+          "other": "Det andra laget pickar härnäst"
+        },
+        "side_pick": {
+          "own": "Ditt lag väljer sida härnäst",
+          "other": "Det andra laget väljer sida härnäst"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Kartan är {{map}}",
+      "score": "{{own}}-{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Du kan söka efter en ny match när den här är slut.",
+      "goToVote": "Gå till vetot"
+    },
+    "rating": {
+      "title": "Matchmaking-rating",
+      "playHint": "Ändras med varje match du hittar här.",
+      "profileHint": "Ändras med matcher som hittas under Spela",
+      "noMatches": "Inga matcher än",
+      "record": "{{won}} vunna, {{lost}} förlorade",
+      "none": "Ingen rating än",
+      "noneHint": "Spela en {{mode}} för att få en"
     }
   },
   "chat": {

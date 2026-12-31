@@ -2456,6 +2456,14 @@
       "auto": "Ambas (recomendada por jugador)",
       "lan": "Solo LAN",
       "public": "Solo internet"
+    },
+    "ownRules": {
+      "title": "Reglas de partido",
+      "help": "Para todos los partidos de este torneo que aún no hayan empezado.",
+      "use": "Usar",
+      "same": "Las mismas que en matchmaking",
+      "own": "Reglas propias para este torneo",
+      "invalid": "Revisa las reglas de partido: un descanso o un ajuste del servidor no es válido."
     }
   },
   "library": {

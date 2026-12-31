@@ -2406,6 +2406,14 @@
       "auto": "Beides (pro Spieler empfohlen)",
       "lan": "Nur LAN",
       "public": "Nur Internet"
+    },
+    "ownRules": {
+      "title": "Matchregeln",
+      "help": "Für jedes Match in diesem Turnier, das noch nicht gestartet ist.",
+      "use": "Verwenden",
+      "same": "Wie beim Matchmaking",
+      "own": "Eigene Regeln für dieses Turnier",
+      "invalid": "Prüf die Matchregeln: Eine Halbzeit oder eine Servereinstellung ist ungültig."
     }
   },
   "library": {

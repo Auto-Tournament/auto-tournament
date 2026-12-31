@@ -6,7 +6,7 @@
  * Live: one socket for the whole app joins the player's room
  * (`player:subscribe`), and every `mm:changed` reads /me again at once. A
  * poll stays as the fallback: every 5 s while searching or answering, every
- * 30 s while idle, and every minute while matchmaking is not available to
+ * 10 s with a match on, every 30 s while idle, and every minute while matchmaking is not available to
  * this player, so turning it on shows up without a reload.
  */
 import { useEffect, useSyncExternalStore } from 'react';
@@ -69,6 +69,8 @@ export interface MatchmakingMe {
     total: number;
     youAccepted: boolean;
     team: number;
+    /** Where the match is once everyone accepted (older APIs: missing). */
+    match?: LobbyMatch | null;
   } | null;
   cooldownUntil: number | null;
   /** 5v5 matchmaking rating (display Elo), once the player has played. */
@@ -79,6 +81,17 @@ export interface MatchmakingMe {
   acceptSeconds?: number;
   /** A rematch someone asked for after the player's last match (`room`); null when none (older APIs: missing). */
   rematch?: (RematchView & { room: string }) | null;
+}
+
+/** A found match on its way: the map vote, a server starting, a server to join, or live. */
+export interface LobbyMatch {
+  phase: 'vote' | 'server' | 'join' | 'live';
+  /** In the vote: whether your team is up, and to do what. */
+  yourTurn: boolean | null;
+  action: 'ban' | 'pick' | 'side_pick' | null;
+  /** Live: rounds won by your team and the other one. */
+  own: number | null;
+  other: number | null;
 }
 
 /** A finished match's rematch as one of its players sees it. */
@@ -125,6 +138,12 @@ function openSocket() {
     void refreshMatchmaking();
   });
   on('mm:changed', () => void refreshMatchmaking());
+  // Your own match moved on (a ban, a server, the score): the match bar says so.
+  const own = (slug: Untrusted) => {
+    if (slug && slug === state.me?.lobby?.matchSlug) void refreshMatchmaking();
+  };
+  on('veto:update', (e: Untrusted) => own((e as { matchSlug?: Untrusted } | null)?.matchSlug));
+  on('match:update', (e: Untrusted) => own((e as { slug?: Untrusted } | null)?.slug));
   stopSocket = listenShared(handlers);
 }
 
@@ -141,7 +160,8 @@ function emit(next: State) {
 function nextDelay(): number {
   if (!state.available) return 60_000;
   const me = state.me;
-  return me?.queue || me?.lobby?.status === 'accepting' || me?.rematch?.open ? 5_000 : 30_000;
+  if (me?.queue || me?.lobby?.status === 'accepting' || me?.rematch?.open) return 5_000;
+  return me?.lobby ? 10_000 : 30_000;
 }
 
 /** Fetch now; reschedule the next poll. */

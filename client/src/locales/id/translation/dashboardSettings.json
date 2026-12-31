@@ -417,7 +417,43 @@
       "short": "Selalu aktif. Pemain mencari pertandingan, mengantre dan menerima, lalu bermain di server yang kosong.",
       "saved": "Tersimpan",
       "saveFailed": "Tidak dapat menyimpan pengaturan matchmaking",
-      "loadFailed": "Tidak dapat memuat pengaturan matchmaking"
+      "loadFailed": "Tidak dapat memuat pengaturan matchmaking",
+      "rulesHint": "Untuk setiap pertandingan matchmaking, mulai dari yang berikutnya.",
+      "accept": {
+        "title": "Menerima pertandingan",
+        "hint": "Yang terjadi antara pertandingan ditemukan dan veto peta.",
+        "time": "Waktu untuk menerima",
+        "timeHelp": "Berapa lama pemain punya waktu untuk menekan Terima, dari {{min}} sampai {{max}} detik.",
+        "cooldown": "Cooldown untuk pertandingan yang dilewatkan atau ditolak",
+        "cooldownHelp": "Pemain harus menunggu sebelum bisa mencari lagi. Nonaktifkan jika semua orang duduk di ruangan yang sama.",
+        "step_ordinal_one": "Kali ke-{{count}}",
+        "step_ordinal_two": "Kali ke-{{count}}",
+        "step_ordinal_few": "Kali ke-{{count}}",
+        "step_ordinal_other": "Kali ke-{{count}}",
+        "stepLast_ordinal_one": "Kali ke-{{count}} dan seterusnya",
+        "stepLast_ordinal_two": "Kali ke-{{count}} dan seterusnya",
+        "stepLast_ordinal_few": "Kali ke-{{count}} dan seterusnya",
+        "stepLast_ordinal_other": "Kali ke-{{count}} dan seterusnya",
+        "stepWait": "{{step}}, waktu tunggu",
+        "stepUnit": "{{step}}, satuan",
+        "stepRemove": "Hapus {{step}}",
+        "stepAdd": "Tambah langkah",
+        "stepsHelp": "Dihitung selama 24 jam. Meninggalkan pertandingan yang sudah dimulai punya cooldown sendiri.",
+        "minutes": "menit",
+        "hours": "jam"
+      },
+      "rating": {
+        "title": "Rating dan papan peringkat",
+        "hint": "Matchmaking punya rating sendiri, terpisah dari turnamen.",
+        "scale": "Skala rating",
+        "scaleHelp": "CS2 Premier: pemain mulai dengan rating Premier mereka, dan rentang pencarian serta poin per pertandingan mengikuti skala itu.",
+        "standard": "Standar, hingga 5.000",
+        "premier": "CS2 Premier",
+        "minGames": "Pertandingan untuk masuk papan peringkat",
+        "minGamesHelp": "Pemain yang belum mencapainya ditampilkan di bawah yang lain, tanpa peringkat.",
+        "matches_one": "pertandingan",
+        "matches_other": "pertandingan"
+      }
     },
     "groups": {
       "platform": "Platform"
@@ -1022,5 +1058,18 @@
       "offline": "Offline",
       "unknown": "Status tidak diketahui"
     }
+  },
+  "matchRuleFields": {
+    "title": "Aturan pertandingan",
+    "halftime": "Jeda antarbabak",
+    "halftimeHelp": "Jumlah detik di antara dua babak. {{count}} kecuali Anda mengubahnya.",
+    "seconds": "detik",
+    "teamDamage": "Api, pisau, dan Zeus melukai rekan setim",
+    "teamDamageHelp": "Nonaktif kecuali Anda mengubahnya. Jika aktif, memakai setelan CS2 sendiri, yaitu damage 40%.",
+    "more": "Pengaturan server lainnya",
+    "moreHelp": "Satu per baris, nama dan nilai. Untuk hal yang tidak dicakup opsi di atas.",
+    "blocked": "{{name}} tidak bisa diubah di sini.",
+    "format": "Baris {{line}} perlu nama dan nilai.",
+    "othersFine": "Baris lainnya sudah benar."
   }
 }

@@ -19,7 +19,18 @@ import { hasIntegration, getIntegration } from '../../integrations/registry';
 import { matchService } from '../matchService';
 import { configuredPublicOrigin } from '../../utils/publicOrigin';
 import { rating as osRating, rate as osRate } from 'openskill';
-import { DEFAULT_SIGMA, openSkillToDisplayElo } from '../../utils/ratingMath';
+import {
+  convertSkill,
+  displayRating,
+  isTypedRating,
+  parseRatingScale,
+  seedSkill,
+  skillAt,
+  typedSigma,
+  type RatingScale,
+} from './ratingScale';
+import { matchLiveStatsService } from '../matchLiveStatsService';
+import type { DbMatchRow } from '../../types/database.types';
 import { progressionService } from './progressionService';
 import { playerConnectionService } from '../playerConnectionService';
 import {
@@ -60,6 +71,7 @@ import {
   splitBotFill,
   rematchOpen,
   rematchOutcome,
+  rescaleSearchWindow,
   REMATCH_ANSWER_SECONDS,
   REMATCH_SECONDS,
 } from './rules';
@@ -137,6 +149,18 @@ export interface RematchView {
 /** The notice of an invite to a party (one per party per player). */
 const inviteKey = (partyId: string) => `party_invite:${partyId}`;
 
+/** A ready lobby's match, for "Back to your match" on every page. */
+export interface LobbyMatchState {
+  /** `vote`: the map vote runs. `server`: it waits for a server. `join`: players can connect. */
+  phase: 'vote' | 'server' | 'join' | 'live';
+  /** In the vote: whether it is the caller's team's turn, and to do what. */
+  yourTurn: boolean | null;
+  action: 'ban' | 'pick' | 'side_pick' | null;
+  /** Live: rounds won by the caller's team and the other one. */
+  own: number | null;
+  other: number | null;
+}
+
 export interface MatchmakingMe {
   party: {
     id: string;
@@ -178,6 +202,8 @@ export interface MatchmakingMe {
     total: number;
     youAccepted: boolean;
     team: number;
+    /** Where the match is, once every player accepted; null before that. */
+    match: LobbyMatchState | null;
   } | null;
   cooldownUntil: number | null;
   /** The caller's matchmaking rating in their party's mode (5v5 by default), once they have played (display Elo). */
@@ -231,6 +257,46 @@ export function matchmakingSides(mode: MatchmakingMode): {
   const sides = { map_sides: [randomInt(2) === 0 ? 'team1_ct' : 'team2_ct'] };
   return mode === '1v1' ? { ...sides, cvars: { mp_give_player_c4: 0 } } : sides;
 }
+
+/** Run `fn` in one database transaction: all of it, or nothing. */
+async function inTransaction(
+  fn: (client: Parameters<Parameters<typeof db.withClient>[0]>[0]) => Promise<void>
+): Promise<void> {
+  await db.withClient(async (client) => {
+    await client.query('BEGIN');
+    try {
+      await fn(client);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    }
+  });
+}
+
+/** Whether a match picks its map by veto and that is not done. */
+function vetoOpen(match: DbMatchRow): boolean {
+  try {
+    const config = JSON.parse(match.config || '{}') as { vetoDisabled?: boolean };
+    const veto = JSON.parse(match.veto_state || '{}') as { status?: string };
+    return config.vetoDisabled === false && veto.status !== 'completed';
+  } catch {
+    return false;
+  }
+}
+
+/** What the team whose turn it is does; every veto opens with a ban. */
+function vetoAction(match: DbMatchRow): LobbyMatchState['action'] {
+  try {
+    const veto = JSON.parse(match.veto_state || '{}') as { currentAction?: string };
+    if (veto.currentAction === 'pick' || veto.currentAction === 'side_pick')
+      return veto.currentAction;
+  } catch {
+    // An unreadable state: the veto starts over.
+  }
+  return 'ban';
+}
+
 /** Fewer found matches than this in the last week says nothing about the wait. */
 const MIN_WAIT_SAMPLES = 3;
 
@@ -254,8 +320,11 @@ export const MM_ACCEPT_SECONDS = 'mm_accept_seconds';
 /** Setting: the cooldown for a decline or no-show (JSON, `rules.parseDeclineCooldown`). */
 export const MM_DECLINE_COOLDOWN = 'mm_decline_cooldown';
 
-/** A first matchmaking game starts this uncertain at least, so it settles fast. */
-const SEED_SIGMA = 6.5;
+/** Setting: the scale matchmaking ratings are shown on ('premier', else standard; `ratingScale`). */
+export const MM_RATING_SCALE = 'mm_rating_scale';
+
+/** Setting: the game's own rules for matchmaking matches (JSON; `matchmakingRules` of the module). */
+export const MM_MATCH_RULES = 'mm_match_rules';
 
 interface RatingRow {
   player_id: string;
@@ -842,6 +911,11 @@ export class MatchmakingService {
     return parseEnabledModes(await db.getAppSettingAsync(MM_MODES));
   }
 
+  /** The scale matchmaking ratings are shown on. */
+  async ratingScale(): Promise<RatingScale> {
+    return parseRatingScale(await db.getAppSettingAsync(MM_RATING_SCALE));
+  }
+
   /** Seconds players have to accept a found match. */
   async acceptSeconds(): Promise<number> {
     return parseAcceptSeconds(await db.getAppSettingAsync(MM_ACCEPT_SECONDS));
@@ -881,7 +955,10 @@ export class MatchmakingService {
     );
     const parties: QueuedParty[] = [];
     const now = this.clock();
-    const window = parseSearchWindow(await db.getAppSettingAsync(MM_SEARCH_WINDOW));
+    const window = parseSearchWindow(
+      await db.getAppSettingAsync(MM_SEARCH_WINDOW),
+      await this.ratingScale()
+    );
     for (const e of entries) {
       const players = await this.members(e.party_id);
       // Never put anyone in a second match, however they got into the first.
@@ -1092,6 +1169,7 @@ export class MatchmakingService {
     const slug = `mm-${lobby.id.slice(0, 8)}`;
     const mode = lobby.mode as MatchmakingMode;
     const teamSize = TEAM_SIZE[mode];
+    const sides = matchmakingSides(mode);
     await matchService.createMatch(
       {
         slug,
@@ -1108,7 +1186,14 @@ export class MatchmakingService {
           // The mode's own rules, never a tournament's: a 1v1 played the
           // running tournament's MR6 (2026-10-12).
           maxRounds: MODE_MAX_ROUNDS[mode],
-          ...matchmakingSides(mode),
+          ...sides,
+          // The admin's match rules; the mode's own settings win.
+          cvars: {
+            ...getIntegration('cs2').matchmakingRules?.cvars(
+              await db.getAppSettingAsync(MM_MATCH_RULES)
+            ),
+            ...sides.cvars,
+          },
           ...(lobby.bot_fill ? { bot_fill: true } : {}),
         },
       },
@@ -1479,8 +1564,8 @@ export class MatchmakingService {
 
   /**
    * Each player's matchmaking rating for `mode`. A player without one gets a
-   * seed (not stored until their first rated match): their tournament rating's
-   * mu, with a sigma of at least SEED_SIGMA.
+   * seed (not stored until their first rated match) from their tournament
+   * rating (ratingScale.seedSkill).
    */
   private async ratingsFor(
     players: string[],
@@ -1504,12 +1589,8 @@ export class MatchmakingService {
     if (missing.length > 0) {
       // Seeded from the player's CS2 tournament rating.
       const byId = await getGameRatings(missing, 'cs2');
-      for (const p of missing) {
-        const b = byId.get(p);
-        const mu = b ? b.mu : 25;
-        const sigma = Math.max(SEED_SIGMA, b ? b.sigma : DEFAULT_SIGMA);
-        out.set(p, { mu, sigma, games: 0, wins: 0 });
-      }
+      const scale = await this.ratingScale();
+      for (const p of missing) out.set(p, { ...seedSkill(byId.get(p), scale), games: 0, wins: 0 });
     }
     return out;
   }
@@ -1715,6 +1796,7 @@ export class MatchmakingService {
         total: Number(counts?.total ?? 0),
         youAccepted: lobbyRow.accepted_at !== null,
         team: Number(lobbyRow.team),
+        match: await this.matchState(lobbyRow, Number(lobbyRow.team)),
       };
     }
     return {
@@ -1765,9 +1847,54 @@ export class MatchmakingService {
     };
   }
 
+  /** Where a ready lobby's match is: the map vote, a server on its way, joining, or live. */
+  private async matchState(
+    lobby: LobbyRow & { match_slug?: string | null },
+    team: number
+  ): Promise<LobbyMatchState | null> {
+    if (lobby.status !== 'ready') return null;
+    const state: LobbyMatchState = {
+      phase: 'server',
+      yourTurn: null,
+      action: null,
+      own: null,
+      other: null,
+    };
+    const match = lobby.match_slug
+      ? await db.queryOneAsync<DbMatchRow>('SELECT * FROM matches WHERE slug = ?', [
+          lobby.match_slug,
+        ])
+      : undefined;
+    if (!match) return state;
+    const status: string = match.status;
+    if (status === 'live') {
+      const live = matchLiveStatsService.getStats(match.slug);
+      const rounds = live && live.status !== 'warmup' && live.status !== 'knife' ? live : null;
+      return {
+        ...state,
+        phase: 'live',
+        own: rounds ? (team === 1 ? rounds.team1Score : rounds.team2Score) : null,
+        other: rounds ? (team === 1 ? rounds.team2Score : rounds.team1Score) : null,
+      };
+    }
+    if (status === 'loaded') return { ...state, phase: 'join' };
+    if (!vetoOpen(match)) return state;
+    const turn = (await getIntegration('cs2').preMatchTurn?.(match)) ?? null;
+    if (!turn) return state;
+    return {
+      ...state,
+      phase: 'vote',
+      yourTurn: turn === `team${team}`,
+      action: vetoAction(match),
+    };
+  }
+
   /** The admin's search window, for the queue screen (Infinity sent as null). */
   private async searchWindowSettings(): Promise<MatchmakingMe['searchWindow']> {
-    const w = parseSearchWindow(await db.getAppSettingAsync(MM_SEARCH_WINDOW));
+    const w = parseSearchWindow(
+      await db.getAppSettingAsync(MM_SEARCH_WINDOW),
+      await this.ratingScale()
+    );
     return {
       start: w.start,
       step: w.step,
@@ -1854,16 +1981,111 @@ export class MatchmakingService {
   }
 
   private async ratingSummary(playerId: string, mode: string): Promise<MatchmakingMe['rating']> {
-    const row = await db.queryOneAsync<RatingRow>(
-      "SELECT player_id, mu, sigma, games, wins FROM mm_ratings WHERE player_id = ? AND game = 'cs2' AND mode = ?",
-      [playerId, mode]
+    return (await this.playerRatings(playerId)).ratings[mode as MatchmakingMode] ?? null;
+  }
+
+  /** A player's matchmaking rating in every mode; null where they have none yet. */
+  async playerRatings(playerId: string): Promise<{
+    game: 'cs2';
+    scale: RatingScale;
+    ratings: Record<MatchmakingMode, { elo: number; games: number; wins: number } | null>;
+  }> {
+    const scale = await this.ratingScale();
+    const rows = await db.queryAsync<RatingRow & { mode: string }>(
+      "SELECT mode, mu, sigma, games, wins FROM mm_ratings WHERE player_id = ? AND game = 'cs2'",
+      [playerId]
     );
-    if (!row) return null;
-    return {
-      elo: openSkillToDisplayElo(osRating({ mu: Number(row.mu), sigma: Number(row.sigma) })),
-      games: Number(row.games),
-      wins: Number(row.wins),
+    const of = (mode: MatchmakingMode) => {
+      const row = rows.find((r) => r.mode === mode);
+      if (!row) return null;
+      return {
+        elo: displayRating({ mu: Number(row.mu), sigma: Number(row.sigma) }, scale),
+        games: Number(row.games),
+        wins: Number(row.wins),
+      };
     };
+    return {
+      game: 'cs2',
+      scale,
+      ratings: { '5v5': of('5v5'), '2v2': of('2v2'), '1v1': of('1v1') },
+    };
+  }
+
+  /** An admin sets a player's matchmaking rating, the same number in every mode. */
+  setPlayerRating(playerId: string, elo: number): Promise<void> {
+    return this.locked(async () => {
+      const scale = await this.ratingScale();
+      const { mu, sigma } = skillAt(elo, scale, typedSigma(scale));
+      for (const mode of MODES) {
+        await db.runAsync(
+          `INSERT INTO mm_ratings (player_id, game, mode, mu, sigma, games, wins, updated_at)
+           VALUES (?, 'cs2', ?, ?, ?, 0, 0, ?)
+           ON CONFLICT (player_id, game, mode) DO UPDATE SET mu = EXCLUDED.mu,
+             sigma = EXCLUDED.sigma, updated_at = EXCLUDED.updated_at`,
+          [playerId, mode, mu, sigma, this.clock()]
+        );
+      }
+      this.touch(playerId);
+    });
+  }
+
+  /**
+   * Change the rating scale: every stored rating, its history and the search window move with it
+   * (ratingScale.convertSkill). Players whose rating is a number an admin gave them keep it.
+   */
+  setRatingScale(to: RatingScale): Promise<boolean> {
+    return this.locked(async () => {
+      const from = await this.ratingScale();
+      if (from === to) return false;
+      const ratings = await db.queryAsync<RatingRow & { mode: string }>(
+        "SELECT player_id, mode, mu, sigma, games, wins FROM mm_ratings WHERE game = 'cs2'"
+      );
+      const history = await db.queryAsync<{
+        id: number;
+        player_id: string;
+        mu_before: number;
+        sigma_before: number;
+        mu_after: number;
+        sigma_after: number;
+      }>(
+        "SELECT id, player_id, mu_before, sigma_before, mu_after, sigma_after FROM mm_rating_history WHERE game = 'cs2'"
+      );
+      const window = await db.getAppSettingAsync(MM_SEARCH_WINDOW);
+      const ids = [...new Set([...ratings, ...history].map((r) => r.player_id))];
+      const tournament = await getGameRatings(ids, 'cs2');
+      const typed = new Set(
+        ids.filter((id) => {
+          const t = tournament.get(id);
+          return t !== undefined && isTypedRating(t);
+        })
+      );
+      const convert = (id: string, mu: number, sigma: number) =>
+        convertSkill({ mu: Number(mu), sigma: Number(sigma) }, from, to, typed.has(id));
+      const setting =
+        'INSERT INTO app_settings (key, value, updated_at) VALUES ($1, $2, $3) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at';
+      // The setting in the same transaction: ratings are never on another scale than it says.
+      await inTransaction(async (client) => {
+        for (const r of ratings) {
+          const s = convert(r.player_id, r.mu, r.sigma);
+          await client.query(
+            "UPDATE mm_ratings SET mu = $1, sigma = $2 WHERE player_id = $3 AND game = 'cs2' AND mode = $4",
+            [s.mu, s.sigma, r.player_id, r.mode]
+          );
+        }
+        for (const h of history) {
+          const before = convert(h.player_id, h.mu_before, h.sigma_before);
+          const after = convert(h.player_id, h.mu_after, h.sigma_after);
+          await client.query(
+            'UPDATE mm_rating_history SET mu_before = $1, sigma_before = $2, mu_after = $3, sigma_after = $4 WHERE id = $5',
+            [before.mu, before.sigma, after.mu, after.sigma, h.id]
+          );
+        }
+        const rescaled = rescaleSearchWindow(window, from, to);
+        if (rescaled) await client.query(setting, [MM_SEARCH_WINDOW, rescaled, this.clock()]);
+        await client.query(setting, [MM_RATING_SCALE, to, this.clock()]);
+      });
+      return true;
+    });
   }
 
   /** The match room: teams with names, map and the match, for a player in the lobby. */

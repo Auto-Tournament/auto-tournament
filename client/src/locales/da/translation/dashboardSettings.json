@@ -417,7 +417,43 @@
       "short": "Altid til. Spillerne finder en kamp, stiller sig i kø, accepterer og spiller så på en ledig server.",
       "saved": "Gemt",
       "saveFailed": "Matchmaking-indstillingerne kunne ikke gemmes",
-      "loadFailed": "Matchmaking-indstillingerne kunne ikke indlæses"
+      "loadFailed": "Matchmaking-indstillingerne kunne ikke indlæses",
+      "rulesHint": "For alle matchmaking-kampe, fra den næste, der starter.",
+      "accept": {
+        "title": "Accept af en kamp",
+        "hint": "Hvad der sker, fra en kamp er fundet, til banevetoet.",
+        "time": "Tid til at acceptere",
+        "timeHelp": "Hvor længe spillerne har til at trykke på Acceptér, fra {{min}} til {{max}} sekunder.",
+        "cooldown": "Karantæne for en misset eller afvist kamp",
+        "cooldownHelp": "Spillerne venter, før de kan søge igen. Slå det fra, når alle sidder i samme lokale.",
+        "step_ordinal_one": "{{count}}. gang",
+        "step_ordinal_two": "{{count}}. gang",
+        "step_ordinal_few": "{{count}}. gang",
+        "step_ordinal_other": "{{count}}. gang",
+        "stepLast_ordinal_one": "{{count}}. gang og derefter",
+        "stepLast_ordinal_two": "{{count}}. gang og derefter",
+        "stepLast_ordinal_few": "{{count}}. gang og derefter",
+        "stepLast_ordinal_other": "{{count}}. gang og derefter",
+        "stepWait": "{{step}}, ventetid",
+        "stepUnit": "{{step}}, enhed",
+        "stepRemove": "Fjern {{step}}",
+        "stepAdd": "Tilføj et trin",
+        "stepsHelp": "Tælles over 24 timer. At forlade en kamp, der er startet, har sin egen karantæne.",
+        "minutes": "minutter",
+        "hours": "timer"
+      },
+      "rating": {
+        "title": "Rating og rangliste",
+        "hint": "Matchmaking har sin egen rating, adskilt fra turneringer.",
+        "scale": "Ratingskala",
+        "scaleHelp": "CS2 Premier: spillerne starter med deres Premier-rating, og søgevinduet og point pr. kamp følger den skala.",
+        "standard": "Standard, op til 5.000",
+        "premier": "CS2 Premier",
+        "minGames": "Kampe for at få en plads på ranglisten",
+        "minGamesHelp": "Spillere med færre står under de andre, uden plads.",
+        "matches_one": "kamp",
+        "matches_other": "kampe"
+      }
     },
     "groups": {
       "platform": "Platform"
@@ -1022,5 +1058,18 @@
       "offline": "Offline",
       "unknown": "Status ukendt"
     }
+  },
+  "matchRuleFields": {
+    "title": "Kampregler",
+    "halftime": "Halvleg",
+    "halftimeHelp": "Sekunder mellem halvlegene. {{count}}, hvis du ikke ændrer det.",
+    "seconds": "sekunder",
+    "teamDamage": "Ild, knive og Zeus skader holdkammerater",
+    "teamDamageHelp": "Fra, hvis du ikke ændrer det. Til bruger CS2's egen indstilling, 40 % skade.",
+    "more": "Flere serverindstillinger",
+    "moreHelp": "Én pr. linje, navn og værdi. Til alt, som mulighederne ovenfor ikke dækker.",
+    "blocked": "{{name}} kan ikke ændres her.",
+    "format": "Linje {{line}} skal have et navn og en værdi.",
+    "othersFine": "De andre linjer er fine."
   }
 }

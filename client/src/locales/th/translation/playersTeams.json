@@ -69,7 +69,6 @@
       "lastN": "{{count}} ล่าสุด"
     },
     "stats": {
-      "rating": "เรตติ้ง",
       "matches": "แมตช์",
       "winRate": "อัตราชนะ",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "เรตติ้ง",
       "noHistory": "แมตช์ยังไม่พอสำหรับแสดงแนวโน้ม",
-      "ariaLabel": "แนวโน้มเรตติ้ง จาก {{from}} ถึง {{to}}",
-      "window": "{{count}} แมตช์ล่าสุด"
+      "ariaLabel": "แนวโน้มเรตติ้ง จาก {{from}} ถึง {{to}}"
     },
     "recentMatches": {
       "title": "แมตช์ล่าสุด",
@@ -154,6 +152,15 @@
       "loss": "แพ้",
       "range": "{{from}}–{{to}} จาก {{total}}",
       "pages": "หน้าแมตช์"
+    },
+    "tournamentRating": {
+      "title": "เรตติ้งทัวร์นาเมนต์",
+      "hint": "เปลี่ยนตามแมตช์ทัวร์นาเมนต์เท่านั้น",
+      "inLast_one": "ในแมตช์ล่าสุด",
+      "inLast_other": "ใน {{count}} แมตช์ล่าสุด",
+      "adminChange": "เส้นประคือการเปลี่ยนแปลงโดยผู้ดูแลเมื่อ {{date}}",
+      "adminChanges": "เส้นประคือการเปลี่ยนแปลงโดยผู้ดูแล",
+      "notCounted": "ไม่นับรวมใน {{change}}"
     }
   },
   "teamPage": {

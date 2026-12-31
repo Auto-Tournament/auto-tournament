@@ -743,7 +743,6 @@
       "leaveQueue": "Leave the queue",
       "level": "Your level",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Recent",
       "noRecent": "No matches yet.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Matchmaking ladder →",
       "title": "Leaderboard",
-      "subtitle_one": "Players with {{count}} or more matches in the last 30 days.",
-      "subtitle_other": "Players with {{count}} or more matches in the last 30 days.",
       "empty_one": "Nobody yet. Play {{count}} match in 30 days to show up here.",
       "empty_other": "Nobody yet. Play {{count}} matches in 30 days to show up here.",
-      "level": "Level",
       "games": "Matches",
-      "winRate": "Won"
+      "winRate": "Won",
+      "heading": "Matchmaking leaderboard",
+      "window": "{{mode}}, the last 30 days",
+      "place": "Place",
+      "unplaced": "Not placed yet",
+      "unplacedHint_one": "Play {{count}} match to get a place.",
+      "unplacedHint_other": "Play {{count}} matches to get a place.",
+      "ofNeeded": "{{count}} of {{needed}}"
     },
     "admin": {
       "title": "Queue (admins)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Picking the map…",
       "picked": "Map: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "The map vote is running",
+        "server": "Your server is starting",
+        "join": "Your server is ready",
+        "live": "Your match is live"
+      },
+      "turn": {
+        "ban": {
+          "own": "Your team bans next",
+          "other": "The other team bans next"
+        },
+        "pick": {
+          "own": "Your team picks next",
+          "other": "The other team picks next"
+        },
+        "side_pick": {
+          "own": "Your team picks a side next",
+          "other": "The other team picks a side next"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "The map is {{map}}",
+      "score": "{{own}} to {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "You can search for a new match when this one is over.",
+      "goToVote": "Go to the vote"
+    },
+    "rating": {
+      "title": "Matchmaking rating",
+      "playHint": "Changes with every match you find here.",
+      "profileHint": "Changes with matches found on Play",
+      "noMatches": "No matches yet",
+      "record": "{{won}} won, {{lost}} lost",
+      "none": "No rating yet",
+      "noneHint": "Play a {{mode}} to get one"
     }
   },
   "chat": {

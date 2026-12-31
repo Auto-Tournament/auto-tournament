@@ -417,7 +417,43 @@
       "short": "Alltid på. Spelare hittar en match, köar och accepterar och spelar sedan på en ledig server.",
       "saved": "Sparat",
       "saveFailed": "Matchmaking-inställningarna kunde inte sparas",
-      "loadFailed": "Matchmaking-inställningarna kunde inte laddas"
+      "loadFailed": "Matchmaking-inställningarna kunde inte laddas",
+      "rulesHint": "För alla matchmaking-matcher, från och med nästa som startar.",
+      "accept": {
+        "title": "Acceptera en match",
+        "hint": "Vad som händer mellan att en match hittas och kartvetot.",
+        "time": "Tid att acceptera",
+        "timeHelp": "Hur lång tid spelarna har på sig att trycka på Acceptera, från {{min}} till {{max}} sekunder.",
+        "cooldown": "Avstängning för en missad eller avböjd match",
+        "cooldownHelp": "Spelarna får vänta innan de kan söka igen. Stäng av det när alla sitter i samma rum.",
+        "step_ordinal_one": "{{count}}:a gången",
+        "step_ordinal_two": "{{count}}:a gången",
+        "step_ordinal_few": "{{count}}:e gången",
+        "step_ordinal_other": "{{count}}:e gången",
+        "stepLast_ordinal_one": "{{count}}:a gången och senare",
+        "stepLast_ordinal_two": "{{count}}:a gången och senare",
+        "stepLast_ordinal_few": "{{count}}:e gången och senare",
+        "stepLast_ordinal_other": "{{count}}:e gången och senare",
+        "stepWait": "{{step}}, väntetid",
+        "stepUnit": "{{step}}, enhet",
+        "stepRemove": "Ta bort {{step}}",
+        "stepAdd": "Lägg till ett steg",
+        "stepsHelp": "Räknas över 24 timmar. Att lämna en match som har startat har en egen avstängning.",
+        "minutes": "minuter",
+        "hours": "timmar"
+      },
+      "rating": {
+        "title": "Rating och topplista",
+        "hint": "Matchmaking har en egen rating, skild från turneringar.",
+        "scale": "Ratingskala",
+        "scaleHelp": "CS2 Premier: spelarna börjar med sin Premier-rating, och sökfönstret och poängen per match följer den skalan.",
+        "standard": "Standard, upp till 5 000",
+        "premier": "CS2 Premier",
+        "minGames": "Matcher för att få en plats på topplistan",
+        "minGamesHelp": "Spelare med färre står under de andra, utan plats.",
+        "matches_one": "match",
+        "matches_other": "matcher"
+      }
     },
     "groups": {
       "platform": "Plattform"
@@ -1022,5 +1058,18 @@
       "offline": "Offline",
       "unknown": "Status okänd"
     }
+  },
+  "matchRuleFields": {
+    "title": "Matchregler",
+    "halftime": "Halvtid",
+    "halftimeHelp": "Sekunder mellan halvlekarna. {{count}} om du inte ändrar det.",
+    "seconds": "sekunder",
+    "teamDamage": "Eld, knivar och Zeus skadar lagkamrater",
+    "teamDamageHelp": "Av om du inte ändrar det. På använder CS2:s egen inställning, 40 % skada.",
+    "more": "Fler serverinställningar",
+    "moreHelp": "En per rad, namn och värde. För allt som alternativen ovan inte täcker.",
+    "blocked": "{{name}} kan inte ändras här.",
+    "format": "Rad {{line}} behöver ett namn och ett värde.",
+    "othersFine": "De andra raderna är okej."
   }
 }

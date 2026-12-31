@@ -2515,6 +2515,14 @@
       "auto": "Oba (polecany dla każdego gracza)",
       "lan": "Tylko LAN",
       "public": "Tylko internet"
+    },
+    "ownRules": {
+      "title": "Zasady meczu",
+      "help": "Dla każdego meczu tego turnieju, który jeszcze się nie zaczął.",
+      "use": "Użyj",
+      "same": "Takie same jak w matchmakingu",
+      "own": "Własne zasady dla tego turnieju",
+      "invalid": "Sprawdź zasady meczu: przerwa lub któreś ustawienie serwera jest nieprawidłowe."
     }
   },
   "library": {

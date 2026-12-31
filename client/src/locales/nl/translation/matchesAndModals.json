@@ -320,10 +320,7 @@
     "resolving": "Opzoeken...",
     "playerNameLabel": "Spelernaam",
     "playerNamePlaceholder": "Speler",
-    "eloLabelNew": "Start-ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Laat leeg om de standaardwaarde te gebruiken (1500 Skill Rating).",
-    "eloHelperEdit": "ELO wijzigen reset de rating en statistieken van de speler. Deze actie kan niet ongedaan worden gemaakt.",
     "isAdminLabel": "Is admin (heeft in-game adminrechten voor alle wedstrijden)",
     "currentElo": "Huidige ELO: {{value}}",
     "startingElo": "Start-ELO: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "Optioneel. 17–20 cijfers. Hiermee kunnen organisatoren deze speler via Discord bereiken. Wordt nooit openbaar getoond.",
     "accountLabel": "{{account}}-account (optioneel)",
     "accountHelper": "Voor {{games}}. Het account-ID; logt de speler in met {{account}}, dan wordt dat deze speler.",
-    "accountVerified": "Gekoppeld: de speler heeft ingelogd met {{account}}. Alleen de speler kan het wijzigen."
+    "accountVerified": "Gekoppeld: de speler heeft ingelogd met {{account}}. Alleen de speler kan het wijzigen.",
+    "ratingHelper": "Een CS2 Premier-rating werkt hier.",
+    "matchmaking": {
+      "label": "Ook gebruiken voor matchmaking",
+      "now": "Nu {{list}}.",
+      "inMode": "{{rating}} in {{mode}}",
+      "noneIn": "geen in {{mode}}",
+      "after": "Alle drie worden {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Teams importeren vanuit JSON",

@@ -2406,6 +2406,14 @@
       "auto": "Beide (aanbevolen per speler)",
       "lan": "Alleen LAN",
       "public": "Alleen internet"
+    },
+    "ownRules": {
+      "title": "Wedstrijdregels",
+      "help": "Voor elke wedstrijd in dit toernooi die nog niet is begonnen.",
+      "use": "Gebruik",
+      "same": "Zelfde als matchmaking",
+      "own": "Eigen regels voor dit toernooi",
+      "invalid": "Controleer de wedstrijdregels: een rust of een serverinstelling is niet geldig."
     }
   },
   "library": {

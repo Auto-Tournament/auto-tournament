@@ -32,12 +32,15 @@ import {
   secondsUntil,
   useMatchmaking,
 } from '../components/matchmaking/matchmakingStore';
+import { MatchInProgressPanel } from '../components/matchmaking/MatchStatus';
+import { MatchmakingRatingCard } from '../components/matchmaking/MatchmakingRatingCard';
+import { MATCHMAKING_MODES } from '../components/matchmaking/matchmakingRatings';
 import { AdminQueuePanel } from '../components/matchmaking/AdminQueuePanel';
 import { InvitePicker } from '../components/social/InvitePicker';
 import { FriendsCard } from '../components/social/FriendsCard';
 import { answerPartyInvite, cancelPartyInvite } from '../components/social/socialStore';
 import { getMapData } from '../constants/maps';
-import { leaderboardsPath, paths, playLobbyPath } from '../paths';
+import { leaderboardsPath, paths } from '../paths';
 import { fontDisplay, fontMono, radii, textSize, tokens, withAlpha } from '../theme/tokens';
 import { PlayerAvatar } from '../components/player/PlayerAvatar';
 import { useInstalledIntegrations } from '../integrations/registry';
@@ -83,8 +86,16 @@ interface HistoryRow {
   result: 'win' | 'loss' | 'draw' | null;
 }
 
-/** Level, rating and recent games (the side column). */
-function YouColumn({ playerId, rating }: { playerId: string; rating: { elo: number } | null }) {
+/** Level, rating and recent games (the side column); a new `version` reads them again. */
+function YouColumn({
+  playerId,
+  modes,
+  version,
+}: {
+  playerId: string;
+  modes: string[];
+  version: string;
+}) {
   const { t } = useTranslation();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [history, setHistory] = useState<HistoryRow[] | null>(null);
@@ -102,7 +113,7 @@ function YouColumn({ playerId, rating }: { playerId: string; rating: { elo: numb
     return () => {
       cancelled = true;
     };
-  }, [playerId]);
+  }, [playerId, version]);
 
   const pct =
     progress && progress.forNext > 0
@@ -136,15 +147,8 @@ function YouColumn({ playerId, rating }: { playerId: string; rating: { elo: numb
           aria-label={t('matchmaking.play.level')}
           sx={{ height: 8, borderRadius: 4, bgcolor: color.rule }}
         />
-        {rating && (
-          <Typography data-testid="mm-rating" sx={{ fontSize: textSize.sm, color: color.ink2 }}>
-            {t('matchmaking.play.ratingShort')}{' '}
-            <Box component="span" sx={{ fontFamily: fontMono, color: color.ink }}>
-              {rating.elo}
-            </Box>
-          </Typography>
-        )}
       </Panel>
+      <MatchmakingRatingCard playerId={playerId} modes={modes} version={version} />
       <Panel
         component="section"
         aria-labelledby="mm-recent"
@@ -306,6 +310,9 @@ export default function Play() {
   }, [available, joinCode]);
 
   const searching = !!me?.queue;
+  // A match you are in: Play shows the way back to it, not another search.
+  const lobby = me?.lobby ?? null;
+  const inMatchNow = lobby?.status === 'ready';
   const now = useNow(searching);
 
   if (available === null) {
@@ -749,233 +756,235 @@ export default function Play() {
                     )}
                   </Panel>
 
-                  <Box
-                    role="radiogroup"
-                    aria-label={t('matchmaking.play.mode')}
-                    sx={{
-                      display: 'grid',
-                      gap: 2.5,
-                      gridTemplateColumns: {
-                        xs: 'minmax(0, 1fr)',
-                        sm: `repeat(${Math.min(modes.length, 2)}, minmax(0, 1fr))`,
-                      },
-                    }}
-                  >
-                    {modes.map((m) => {
-                      const selected = m === mode;
-                      const image = getMapData(MODE_MAP[m] ?? 'de_mirage')?.image;
-                      return (
-                        <ButtonBase
-                          key={m}
-                          role="radio"
-                          aria-checked={selected}
-                          disabled={!modeOpen(m)}
-                          onClick={() => pickMode(m)}
-                          data-testid={`mm-mode-${m}`}
-                          sx={{
-                            height: { xs: 200, md: 280 },
-                            borderRadius: '24px',
-                            overflow: 'hidden',
-                            display: 'flex',
-                            alignItems: 'stretch',
-                            textAlign: 'left',
-                            backgroundImage: image ? `url(${image})` : undefined,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                            bgcolor: color.paper3,
-                            outline: selected ? `2px solid ${color.accent}` : 'none',
-                            outlineOffset: 3,
-                            '&:focus-visible': { outline: `2px solid ${color.focus}` },
-                            '&.Mui-disabled': { opacity: 0.5 },
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              flex: 1,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              justifyContent: 'flex-end',
-                              gap: 0.75,
-                              p: 2.75,
-                              background: `linear-gradient(to top, ${color.paper} 25%, transparent)`,
-                            }}
-                          >
-                            {selected && (
-                              <Box
-                                component="span"
-                                sx={{
-                                  alignSelf: 'flex-start',
-                                  px: 1.25,
-                                  py: 0.5,
-                                  borderRadius: radii.pill,
-                                  bgcolor: color.accent,
-                                  color: color.accentInk,
-                                  fontSize: textSize.xs,
-                                  fontWeight: 600,
-                                }}
-                              >
-                                {t('matchmaking.play.selected')}
-                              </Box>
-                            )}
-                            <Typography
+                  {inMatchNow && lobby ? (
+                    <MatchInProgressPanel lobby={lobby} />
+                  ) : (
+                    <>
+                      <Box
+                        role="radiogroup"
+                        aria-label={t('matchmaking.play.mode')}
+                        sx={{
+                          display: 'grid',
+                          gap: 2.5,
+                          gridTemplateColumns: {
+                            xs: 'minmax(0, 1fr)',
+                            sm: `repeat(${Math.min(modes.length, 2)}, minmax(0, 1fr))`,
+                          },
+                        }}
+                      >
+                        {modes.map((m) => {
+                          const selected = m === mode;
+                          const image = getMapData(MODE_MAP[m] ?? 'de_mirage')?.image;
+                          return (
+                            <ButtonBase
+                              key={m}
+                              role="radio"
+                              aria-checked={selected}
+                              disabled={!modeOpen(m)}
+                              onClick={() => pickMode(m)}
+                              data-testid={`mm-mode-${m}`}
                               sx={{
-                                fontFamily: fontDisplay,
-                                fontSize: '1.875rem',
-                                fontWeight: 700,
-                                color: color.ink,
+                                height: { xs: 200, md: 280 },
+                                borderRadius: '24px',
+                                overflow: 'hidden',
+                                display: 'flex',
+                                alignItems: 'stretch',
+                                textAlign: 'left',
+                                backgroundImage: image ? `url(${image})` : undefined,
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                                bgcolor: color.paper3,
+                                outline: selected ? `2px solid ${color.accent}` : 'none',
+                                outlineOffset: 3,
+                                '&:focus-visible': { outline: `2px solid ${color.focus}` },
+                                '&.Mui-disabled': { opacity: 0.5 },
                               }}
                             >
-                              {t(`matchmaking.play.modeTitle.${m}`, { defaultValue: m })}
-                            </Typography>
-                            <Typography
-                              sx={{ fontSize: textSize.md, color: color.ink2 }}
-                              data-testid={`mm-mode-rules-${m}`}
-                            >
-                              {me?.modeRules?.[m]
-                                ? [
-                                    t(`matchmaking.play.modeName.${m}`, { defaultValue: m }),
-                                    `MR${me.modeRules[m].maxRounds}`,
-                                    me.modeRules[m].pool ??
-                                      t(`matchmaking.play.defaultPool.${m}`, { defaultValue: '' }),
+                              <Box
+                                sx={{
+                                  flex: 1,
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  justifyContent: 'flex-end',
+                                  gap: 0.75,
+                                  p: 2.75,
+                                  background: `linear-gradient(to top, ${color.paper} 25%, transparent)`,
+                                }}
+                              >
+                                {selected && (
+                                  <Box
+                                    component="span"
+                                    sx={{
+                                      alignSelf: 'flex-start',
+                                      px: 1.25,
+                                      py: 0.5,
+                                      borderRadius: radii.pill,
+                                      bgcolor: color.accent,
+                                      color: color.accentInk,
+                                      fontSize: textSize.xs,
+                                      fontWeight: 600,
+                                    }}
+                                  >
+                                    {t('matchmaking.play.selected')}
+                                  </Box>
+                                )}
+                                <Typography
+                                  sx={{
+                                    fontFamily: fontDisplay,
+                                    fontSize: '1.875rem',
+                                    fontWeight: 700,
+                                    color: color.ink,
+                                  }}
+                                >
+                                  {t(`matchmaking.play.modeTitle.${m}`, { defaultValue: m })}
+                                </Typography>
+                                <Typography
+                                  sx={{ fontSize: textSize.md, color: color.ink2 }}
+                                  data-testid={`mm-mode-rules-${m}`}
+                                >
+                                  {me?.modeRules?.[m]
+                                    ? [
+                                        t(`matchmaking.play.modeName.${m}`, { defaultValue: m }),
+                                        `MR${me.modeRules[m].maxRounds}`,
+                                        me.modeRules[m].pool ??
+                                          t(`matchmaking.play.defaultPool.${m}`, {
+                                            defaultValue: '',
+                                          }),
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' · ')
+                                    : t(`matchmaking.play.modeName.${m}`, { defaultValue: m })}
+                                </Typography>
+                                <Typography sx={{ fontSize: textSize.sm, color: color.muted }}>
+                                  {[
+                                    t('matchmaking.play.inQueue', { count: counts[m] ?? 0 }),
+                                    inMatch[m]
+                                      ? t('matchmaking.play.inMatch', { count: inMatch[m] })
+                                      : null,
+                                    typeof me?.waitSeconds?.[m] === 'number'
+                                      ? t('matchmaking.play.aboutWait', {
+                                          count: Math.max(1, Math.round(me.waitSeconds[m]! / 60)),
+                                        })
+                                      : null,
                                   ]
                                     .filter(Boolean)
-                                    .join(' · ')
-                                : t(`matchmaking.play.modeName.${m}`, { defaultValue: m })}
-                            </Typography>
-                            <Typography sx={{ fontSize: textSize.sm, color: color.muted }}>
-                              {[
-                                t('matchmaking.play.inQueue', { count: counts[m] ?? 0 }),
-                                inMatch[m]
-                                  ? t('matchmaking.play.inMatch', { count: inMatch[m] })
-                                  : null,
-                                typeof me?.waitSeconds?.[m] === 'number'
-                                  ? t('matchmaking.play.aboutWait', {
-                                      count: Math.max(1, Math.round(me.waitSeconds[m]! / 60)),
-                                    })
-                                  : null,
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </Typography>
-                          </Box>
-                        </ButtonBase>
-                      );
-                    })}
-                  </Box>
+                                    .join(' · ')}
+                                </Typography>
+                              </Box>
+                            </ButtonBase>
+                          );
+                        })}
+                      </Box>
 
-                  {notReady.length > 0 && (
-                    <Panel
-                      data-testid="mm-not-ready"
-                      sx={{
-                        p: 2,
-                        borderColor: color.warning,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 0.75,
-                      }}
-                    >
-                      <Typography sx={{ fontWeight: 600, fontSize: textSize.sm }}>
-                        {t('social.setup.title')}
-                      </Typography>
-                      {notReady.map((p) => (
-                        <Typography key={p.id} sx={{ fontSize: textSize.sm, color: color.ink2 }}>
-                          {p.id === playerSteamId
-                            ? t(
-                                p.missing === 'game'
-                                  ? 'social.setup.youGameAuto'
-                                  : 'social.setup.youAccount'
-                              )
-                            : t(
-                                p.missing === 'game'
-                                  ? 'social.setup.theyGame'
-                                  : 'social.setup.theyAccount',
-                                { name: p.name }
-                              )}
-                        </Typography>
-                      ))}
-                      {blocking.some((p) => p.id === playerSteamId) && (
-                        <Button
-                          component={RouterLink}
-                          to={paths.meConnections}
-                          size="small"
-                          variant="outlined"
-                          sx={{ alignSelf: 'flex-start', mt: 0.5 }}
+                      {notReady.length > 0 && (
+                        <Panel
+                          data-testid="mm-not-ready"
+                          sx={{
+                            p: 2,
+                            borderColor: color.warning,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 0.75,
+                          }}
                         >
-                          {t('social.setup.fix')}
-                        </Button>
+                          <Typography sx={{ fontWeight: 600, fontSize: textSize.sm }}>
+                            {t('social.setup.title')}
+                          </Typography>
+                          {notReady.map((p) => (
+                            <Typography
+                              key={p.id}
+                              sx={{ fontSize: textSize.sm, color: color.ink2 }}
+                            >
+                              {p.id === playerSteamId
+                                ? t(
+                                    p.missing === 'game'
+                                      ? 'social.setup.youGameAuto'
+                                      : 'social.setup.youAccount'
+                                  )
+                                : t(
+                                    p.missing === 'game'
+                                      ? 'social.setup.theyGame'
+                                      : 'social.setup.theyAccount',
+                                    { name: p.name }
+                                  )}
+                            </Typography>
+                          ))}
+                          {blocking.some((p) => p.id === playerSteamId) && (
+                            <Button
+                              component={RouterLink}
+                              to={paths.meConnections}
+                              size="small"
+                              variant="outlined"
+                              sx={{ alignSelf: 'flex-start', mt: 0.5 }}
+                            >
+                              {t('social.setup.fix')}
+                            </Button>
+                          )}
+                        </Panel>
                       )}
-                    </Panel>
-                  )}
-                  {inTournament.length > 0 && (
-                    <Typography color="warning.main" data-testid="mm-in-tournament">
-                      {inTournament.length === 1 && inTournament[0].id === playerSteamId
-                        ? t('matchmaking.play.inTournament', {
-                            tournament: inTournament[0].tournament,
-                          })
-                        : t('matchmaking.play.partyInTournament', {
-                            names: inTournament.map((p) => p.name).join(', '),
-                          })}
-                    </Typography>
-                  )}
-                  {cooldown > 0 && (
-                    <Typography color="warning.main" data-testid="mm-cooldown">
-                      {t('matchmaking.play.cooldown', { minutes: Math.ceil(cooldown / 60) })}
-                    </Typography>
-                  )}
-                  {isLeader && (mode === '2v2' || mode === '5v5') && (
-                    <SwitchRow
-                      label={t('matchmaking.play.botFill')}
-                      help={t('matchmaking.play.botFillUnrated')}
-                      checked={botFill}
-                      onChange={(e) => setBotFill(e.target.checked)}
-                      data-testid="mm-bot-fill"
-                    />
-                  )}
-                  <Button
-                    variant="contained"
-                    disabled={
-                      busy ||
-                      !isLeader ||
-                      cooldown > 0 ||
-                      blocking.length > 0 ||
-                      inTournament.length > 0 ||
-                      me?.lobby?.status === 'accepting'
-                    }
-                    onClick={() =>
-                      void run(() =>
-                        matchmakingAction('POST', '/queue', {
-                          mode,
-                          ...(botFill && (mode === '2v2' || mode === '5v5')
-                            ? { botFill: true }
-                            : {}),
-                        })
-                      )
-                    }
-                    data-testid="mm-find"
-                    startIcon={<PlayCircleIcon size={26} />}
-                    sx={{
-                      height: 72,
-                      borderRadius: radii.pill,
-                      fontFamily: fontDisplay,
-                      fontSize: '1.375rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {t('matchmaking.play.find')}
-                  </Button>
-                  {!isLeader && (
-                    <Typography color="text.secondary" sx={{ mt: -1.5 }}>
-                      {t('matchmaking.play.leaderStarts')}
-                    </Typography>
-                  )}
-                  {me?.lobby?.status === 'ready' && (
-                    <Button
-                      component={RouterLink}
-                      to={playLobbyPath(me.lobby.id)}
-                      variant="outlined"
-                    >
-                      {t('matchmaking.play.backToMatch')}
-                    </Button>
+                      {inTournament.length > 0 && (
+                        <Typography color="warning.main" data-testid="mm-in-tournament">
+                          {inTournament.length === 1 && inTournament[0].id === playerSteamId
+                            ? t('matchmaking.play.inTournament', {
+                                tournament: inTournament[0].tournament,
+                              })
+                            : t('matchmaking.play.partyInTournament', {
+                                names: inTournament.map((p) => p.name).join(', '),
+                              })}
+                        </Typography>
+                      )}
+                      {cooldown > 0 && (
+                        <Typography color="warning.main" data-testid="mm-cooldown">
+                          {t('matchmaking.play.cooldown', { minutes: Math.ceil(cooldown / 60) })}
+                        </Typography>
+                      )}
+                      {isLeader && (mode === '2v2' || mode === '5v5') && (
+                        <SwitchRow
+                          label={t('matchmaking.play.botFill')}
+                          help={t('matchmaking.play.botFillUnrated')}
+                          checked={botFill}
+                          onChange={(e) => setBotFill(e.target.checked)}
+                          data-testid="mm-bot-fill"
+                        />
+                      )}
+                      <Button
+                        variant="contained"
+                        disabled={
+                          busy ||
+                          !isLeader ||
+                          cooldown > 0 ||
+                          blocking.length > 0 ||
+                          inTournament.length > 0 ||
+                          me?.lobby?.status === 'accepting'
+                        }
+                        onClick={() =>
+                          void run(() =>
+                            matchmakingAction('POST', '/queue', {
+                              mode,
+                              ...(botFill && (mode === '2v2' || mode === '5v5')
+                                ? { botFill: true }
+                                : {}),
+                            })
+                          )
+                        }
+                        data-testid="mm-find"
+                        startIcon={<PlayCircleIcon size={26} />}
+                        sx={{
+                          height: 72,
+                          borderRadius: radii.pill,
+                          fontFamily: fontDisplay,
+                          fontSize: '1.375rem',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {t('matchmaking.play.find')}
+                      </Button>
+                      {!isLeader && (
+                        <Typography color="text.secondary" sx={{ mt: -1.5 }}>
+                          {t('matchmaking.play.leaderStarts')}
+                        </Typography>
+                      )}
+                    </>
                   )}
                 </>
               )}
@@ -985,7 +994,11 @@ export default function Play() {
                 {party &&
                   party.members.length >= 2 &&
                   partyViews.map((View, i) => <View key={i} members={party.members} />)}
-                <YouColumn playerId={playerSteamId} rating={me?.rating ?? null} />
+                <YouColumn
+                  playerId={playerSteamId}
+                  modes={MATCHMAKING_MODES.filter((m) => modes.includes(m))}
+                  version={lobby?.status ?? ''}
+                />
                 <FriendsCard
                   members={party?.members ?? [playerSteamId]}
                   invited={invited.map((p) => p.id)}

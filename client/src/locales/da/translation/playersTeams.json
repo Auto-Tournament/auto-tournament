@@ -69,7 +69,6 @@
       "lastN": "Seneste {{count}}"
     },
     "stats": {
-      "rating": "RATING",
       "matches": "KAMPE",
       "winRate": "SEJRSPROCENT",
       "adr": "ADR",
@@ -80,8 +79,7 @@
     "ratingChart": {
       "sectionTitle": "Rating",
       "noHistory": "Ikke nok kampe til at vise en tendens endnu",
-      "ariaLabel": "Ratingtendens, fra {{from}} til {{to}}",
-      "window": "seneste {{count}} kampe"
+      "ariaLabel": "Ratingtendens, fra {{from}} til {{to}}"
     },
     "recentMatches": {
       "title": "Seneste kampe",
@@ -154,6 +152,15 @@
       "loss": "Tab",
       "range": "{{from}}–{{to}} af {{total}}",
       "pages": "Kampsider"
+    },
+    "tournamentRating": {
+      "title": "Turneringsrating",
+      "hint": "Ændrer sig kun med turneringskampe",
+      "inLast_one": "i den seneste kamp",
+      "inLast_other": "i de seneste {{count}} kampe",
+      "adminChange": "Den stiplede linje er en ændring lavet af en admin den {{date}}.",
+      "adminChanges": "De stiplede linjer er ændringer lavet af en admin.",
+      "notCounted": "Ikke talt med i {{change}}."
     }
   },
   "teamPage": {

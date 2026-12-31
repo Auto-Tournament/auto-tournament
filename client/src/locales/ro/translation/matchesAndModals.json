@@ -329,10 +329,7 @@
     "resolving": "Se caută...",
     "playerNameLabel": "Numele jucătorului",
     "playerNamePlaceholder": "Jucător",
-    "eloLabelNew": "ELO inițial",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Lasă gol pentru valoarea implicită (rating 1500).",
-    "eloHelperEdit": "Schimbarea ELO va reseta ratingul și statisticile jucătorului. Această acțiune nu poate fi anulată.",
     "isAdminLabel": "Este admin (administrează acest site; modulele de joc pot da adminilor și drepturi în joc)",
     "currentElo": "ELO curent: {{value}}",
     "startingElo": "ELO de pornire: {{value}}",
@@ -367,7 +364,15 @@
     "discordIdHelper": "Opțional. 17–20 de cifre. Le permite organizatorilor să contacteze acest jucător pe Discord. Nu este afișat niciodată public.",
     "accountLabel": "Cont {{account}} (opțional)",
     "accountHelper": "Pentru {{games}}. ID-ul contului; când se conectează cu {{account}}, devine acest jucător.",
-    "accountVerified": "Legat: s-a conectat cu {{account}}. Îl schimbă singur."
+    "accountVerified": "Legat: s-a conectat cu {{account}}. Îl schimbă singur.",
+    "ratingHelper": "Aici merge și un rating CS2 Premier.",
+    "matchmaking": {
+      "label": "Folosește și pentru matchmaking",
+      "now": "Acum {{list}}.",
+      "inMode": "{{rating}} în {{mode}}",
+      "noneIn": "niciunul în {{mode}}",
+      "after": "Toate trei devin {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Importă echipe din JSON",

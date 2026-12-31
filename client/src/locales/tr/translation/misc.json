@@ -743,7 +743,6 @@
       "leaveQueue": "Sıradan çık",
       "level": "Seviyen",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Puan",
       "recent": "Son maçlar",
       "noRecent": "Henüz maç yok.",
       "result": {
@@ -938,13 +937,17 @@
     "leaderboard": {
       "toLadder": "Eşleştirme sıralaması →",
       "title": "Sıralama",
-      "subtitle_one": "Son 30 günde {{count}} veya daha fazla maçı olan oyuncular.",
-      "subtitle_other": "Son 30 günde {{count}} veya daha fazla maçı olan oyuncular.",
       "empty_one": "Henüz kimse yok. Burada görünmek için 30 günde {{count}} maç oyna.",
       "empty_other": "Henüz kimse yok. Burada görünmek için 30 günde {{count}} maç oyna.",
-      "level": "Seviye",
       "games": "Maç",
-      "winRate": "Kazandı"
+      "winRate": "Kazandı",
+      "heading": "Eşleştirme sıralaması",
+      "window": "{{mode}}, son 30 gün",
+      "place": "Sıra",
+      "unplaced": "Henüz sıralamada değil",
+      "unplacedHint_one": "Sıralamaya girmek için {{count}} maç oyna.",
+      "unplacedHint_other": "Sıralamaya girmek için {{count}} maç oyna.",
+      "ofNeeded": "{{count}}/{{needed}}"
     },
     "admin": {
       "title": "Sıra (yöneticiler)",
@@ -967,6 +970,44 @@
     "roulette": {
       "rolling": "Harita seçiliyor…",
       "picked": "Harita: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Harita vetosu sürüyor",
+        "server": "Sunucun başlatılıyor",
+        "join": "Sunucun hazır",
+        "live": "Maçın canlı"
+      },
+      "turn": {
+        "ban": {
+          "own": "Yasaklama sırası senin takımında",
+          "other": "Yasaklama sırası diğer takımda"
+        },
+        "pick": {
+          "own": "Harita seçme sırası senin takımında",
+          "other": "Harita seçme sırası diğer takımda"
+        },
+        "side_pick": {
+          "own": "Taraf seçme sırası senin takımında",
+          "other": "Taraf seçme sırası diğer takımda"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Harita {{map}}",
+      "score": "{{own}} - {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Bu maç bitince yeni bir maç arayabilirsin.",
+      "goToVote": "Vetoya git"
+    },
+    "rating": {
+      "title": "Eşleştirme puanı",
+      "playHint": "Burada bulduğun her maçla değişir.",
+      "profileHint": "Oyna sayfasında bulunan maçlarla değişir",
+      "noMatches": "Henüz maç yok",
+      "record": "{{won}} galibiyet, {{lost}} mağlubiyet",
+      "none": "Henüz puan yok",
+      "noneHint": "Puan almak için bir {{mode}} oyna"
     }
   },
   "chat": {

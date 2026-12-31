@@ -751,7 +751,6 @@
       "leaveQueue": "Sair da fila",
       "level": "O teu nível",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Rating",
       "recent": "Recentes",
       "noRecent": "Ainda não há jogos.",
       "result": {
@@ -957,15 +956,19 @@
     "leaderboard": {
       "toLadder": "Ranking de matchmaking →",
       "title": "Classificação",
-      "subtitle_one": "Jogadores com {{count}} ou mais jogos nos últimos 30 dias.",
-      "subtitle_other": "Jogadores com {{count}} ou mais jogos nos últimos 30 dias.",
       "empty_one": "Ainda ninguém. Joga {{count}} jogo em 30 dias para apareceres aqui.",
       "empty_other": "Ainda ninguém. Joga {{count}} jogos em 30 dias para apareceres aqui.",
-      "level": "Nível",
       "games": "Jogos",
       "winRate": "Vitórias",
-      "subtitle_many": "Jogadores com {{count}} ou mais jogos nos últimos 30 dias.",
-      "empty_many": "Ainda ninguém. Joga {{count}} jogos em 30 dias para apareceres aqui."
+      "empty_many": "Ainda ninguém. Joga {{count}} jogos em 30 dias para apareceres aqui.",
+      "heading": "Classificação de matchmaking",
+      "window": "{{mode}}, últimos 30 dias",
+      "place": "Posição",
+      "unplaced": "Ainda sem posição",
+      "unplacedHint_one": "Joga {{count}} jogo para teres uma posição.",
+      "unplacedHint_many": "Joga {{count}} jogos para teres uma posição.",
+      "unplacedHint_other": "Joga {{count}} jogos para teres uma posição.",
+      "ofNeeded": "{{count}} de {{needed}}"
     },
     "admin": {
       "title": "Fila (admins)",
@@ -989,6 +992,44 @@
     "roulette": {
       "rolling": "A escolher o mapa…",
       "picked": "Mapa: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "O veto de mapas está a decorrer",
+        "server": "O teu servidor está a arrancar",
+        "join": "O teu servidor está pronto",
+        "live": "O teu jogo está em direto"
+      },
+      "turn": {
+        "ban": {
+          "own": "Agora é a vez da tua equipa banir",
+          "other": "Agora é a vez da outra equipa banir"
+        },
+        "pick": {
+          "own": "Agora é a vez da tua equipa escolher um mapa",
+          "other": "Agora é a vez da outra equipa escolher um mapa"
+        },
+        "side_pick": {
+          "own": "Agora é a vez da tua equipa escolher um lado",
+          "other": "Agora é a vez da outra equipa escolher um lado"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "O mapa é {{map}}",
+      "score": "{{own}} a {{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Podes procurar um novo jogo quando este terminar.",
+      "goToVote": "Ir para o veto"
+    },
+    "rating": {
+      "title": "Rating de matchmaking",
+      "playHint": "Muda com cada jogo que encontras aqui.",
+      "profileHint": "Muda com os jogos encontrados em Jogar",
+      "noMatches": "Ainda não há jogos",
+      "record": "{{won}} vitórias, {{lost}} derrotas",
+      "none": "Ainda sem rating",
+      "noneHint": "Joga um {{mode}} para teres um"
     }
   },
   "chat": {

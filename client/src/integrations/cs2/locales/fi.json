@@ -2401,6 +2401,14 @@
       "auto": "Molemmat (suositellaan pelaajakohtaisesti)",
       "lan": "Vain LAN",
       "public": "Vain internet"
+    },
+    "ownRules": {
+      "title": "Ottelusäännöt",
+      "help": "Kaikkiin tämän turnauksen otteluihin, jotka eivät ole vielä alkaneet.",
+      "use": "Käytä",
+      "same": "Samat kuin matchmakingissa",
+      "own": "Omat säännöt tälle turnaukselle",
+      "invalid": "Tarkista ottelusäännöt: puoliaika tai palvelimen asetus ei kelpaa."
     }
   },
   "library": {

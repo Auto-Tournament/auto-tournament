@@ -417,7 +417,43 @@
       "short": "Always on. Players find a match, queue and accept, then play on a free server.",
       "saved": "Saved",
       "saveFailed": "Could not save the matchmaking settings",
-      "loadFailed": "Could not load the matchmaking settings"
+      "loadFailed": "Could not load the matchmaking settings",
+      "rulesHint": "For every matchmaking match, from the next one that starts.",
+      "accept": {
+        "title": "Accepting a match",
+        "hint": "What happens between a found match and the map vote.",
+        "time": "Time to accept",
+        "timeHelp": "How long players have to press Accept, from {{min}} to {{max}} seconds.",
+        "cooldown": "Cooldown for a missed or declined match",
+        "cooldownHelp": "Players wait before they can search again. Turn it off when everyone sits in the same room.",
+        "step_ordinal_one": "{{count}}st time",
+        "step_ordinal_two": "{{count}}nd time",
+        "step_ordinal_few": "{{count}}rd time",
+        "step_ordinal_other": "{{count}}th time",
+        "stepLast_ordinal_one": "{{count}}st time and later",
+        "stepLast_ordinal_two": "{{count}}nd time and later",
+        "stepLast_ordinal_few": "{{count}}rd time and later",
+        "stepLast_ordinal_other": "{{count}}th time and later",
+        "stepWait": "{{step}}, wait",
+        "stepUnit": "{{step}}, unit",
+        "stepRemove": "Remove {{step}}",
+        "stepAdd": "Add a step",
+        "stepsHelp": "Counted over 24 hours. Leaving a match that has started has its own cooldown.",
+        "minutes": "minutes",
+        "hours": "hours"
+      },
+      "rating": {
+        "title": "Rating and leaderboard",
+        "hint": "Matchmaking has its own rating, apart from tournaments.",
+        "scale": "Rating scale",
+        "scaleHelp": "CS2 Premier: players start with their Premier rating, and the search window and points per match follow that scale.",
+        "standard": "Standard, up to 5,000",
+        "premier": "CS2 Premier",
+        "minGames": "Matches to get a place on the leaderboard",
+        "minGamesHelp": "Players with fewer are listed below the others, without a place.",
+        "matches_one": "match",
+        "matches_other": "matches"
+      }
     },
     "groups": {
       "platform": "Platform"
@@ -1022,5 +1058,18 @@
       "offline": "Offline",
       "unknown": "Status unknown"
     }
+  },
+  "matchRuleFields": {
+    "title": "Match rules",
+    "halftime": "Halftime",
+    "halftimeHelp": "Seconds between the halves. {{count}} unless you change it.",
+    "seconds": "seconds",
+    "teamDamage": "Fire, knives and the Zeus hurt teammates",
+    "teamDamageHelp": "Off unless you change it. On uses CS2's own setting, 40% damage.",
+    "more": "More server settings",
+    "moreHelp": "One per line, name and value. For anything the options above do not cover.",
+    "blocked": "{{name}} can't be changed here.",
+    "format": "Line {{line}} needs a name and a value.",
+    "othersFine": "The other lines are fine."
   }
 }

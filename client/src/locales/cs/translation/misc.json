@@ -759,7 +759,6 @@
       "leaveQueue": "Opustit frontu",
       "level": "Tvoje úroveň",
       "xp": "{{into}} / {{next}} XP",
-      "ratingShort": "Hodnocení",
       "recent": "Poslední",
       "noRecent": "Zatím žádné zápasy.",
       "result": {
@@ -976,17 +975,21 @@
     "leaderboard": {
       "toLadder": "Žebříček matchmakingu →",
       "title": "Žebříček",
-      "subtitle_one": "Hráči s aspoň {{count}} zápasy za posledních 30 dní.",
-      "subtitle_other": "Hráči s aspoň {{count}} zápasy za posledních 30 dní.",
       "empty_one": "Zatím nikdo. Odehraj za 30 dní {{count}} zápas a objevíš se tady.",
       "empty_other": "Zatím nikdo. Odehraj za 30 dní {{count}} zápasů a objevíš se tady.",
-      "level": "Úroveň",
       "games": "Zápasy",
       "winRate": "Výhry",
-      "subtitle_few": "Hráči s aspoň {{count}} zápasy za posledních 30 dní.",
-      "subtitle_many": "Hráči s aspoň {{count}} zápasy za posledních 30 dní.",
       "empty_few": "Zatím nikdo. Odehraj za 30 dní {{count}} zápasy a objevíš se tady.",
-      "empty_many": "Zatím nikdo. Odehraj za 30 dní {{count}} zápasů a objevíš se tady."
+      "empty_many": "Zatím nikdo. Odehraj za 30 dní {{count}} zápasů a objevíš se tady.",
+      "heading": "Žebříček matchmakingu",
+      "window": "{{mode}}, posledních 30 dní",
+      "place": "Umístění",
+      "unplaced": "Zatím bez umístění",
+      "unplacedHint_one": "Odehraj {{count}} zápas a získáš umístění.",
+      "unplacedHint_few": "Odehraj {{count}} zápasy a získáš umístění.",
+      "unplacedHint_many": "Odehraj {{count}} zápasů a získáš umístění.",
+      "unplacedHint_other": "Odehraj {{count}} zápasů a získáš umístění.",
+      "ofNeeded": "{{count}} z {{needed}}"
     },
     "admin": {
       "title": "Fronta (správci)",
@@ -1011,6 +1014,44 @@
     "roulette": {
       "rolling": "Vybírám mapu…",
       "picked": "Mapa: {{map}}"
+    },
+    "match": {
+      "phase": {
+        "vote": "Probíhá veto map",
+        "server": "Tvůj server se spouští",
+        "join": "Tvůj server je připravený",
+        "live": "Tvůj zápas běží"
+      },
+      "turn": {
+        "ban": {
+          "own": "Další ban má tvůj tým",
+          "other": "Další ban má druhý tým"
+        },
+        "pick": {
+          "own": "Další pick má tvůj tým",
+          "other": "Další pick má druhý tým"
+        },
+        "side_pick": {
+          "own": "Další výběr strany má tvůj tým",
+          "other": "Další výběr strany má druhý tým"
+        }
+      },
+      "modeLine": "{{title}}, {{mode}}",
+      "mapIs": "Mapa je {{map}}",
+      "score": "{{own}}:{{other}}",
+      "mapScore": "{{map}}, {{score}}",
+      "sentence": "{{text}}.",
+      "searchAfter": "Nový zápas můžeš hledat, až tenhle skončí.",
+      "goToVote": "Přejít k vetu"
+    },
+    "rating": {
+      "title": "Hodnocení v matchmakingu",
+      "playHint": "Mění se s každým zápasem, který tu najdeš.",
+      "profileHint": "Mění se se zápasy nalezenými v Hrát",
+      "noMatches": "Zatím žádné zápasy",
+      "record": "Výhry: {{won}}, prohry: {{lost}}",
+      "none": "Zatím bez hodnocení",
+      "noneHint": "Zahraj si {{mode}} a získáš ho"
     }
   },
   "chat": {

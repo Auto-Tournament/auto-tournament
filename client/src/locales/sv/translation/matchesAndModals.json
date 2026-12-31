@@ -320,10 +320,7 @@
     "resolving": "Slår upp...",
     "playerNameLabel": "Spelarnamn",
     "playerNamePlaceholder": "Spelare",
-    "eloLabelNew": "Start-ELO",
-    "eloLabelEdit": "ELO",
     "eloHelperNew": "Lämna tomt för standardvärdet (1500 Skill Rating).",
-    "eloHelperEdit": "Om ELO ändras återställs spelarens rating och statistik. Det går inte att ångra.",
     "isAdminLabel": "Är admin (hanterar webbplatsen; spelmoduler kan också ge admins rättigheter i spelet)",
     "currentElo": "Nuvarande ELO: {{value}}",
     "startingElo": "Start-ELO: {{value}}",
@@ -358,7 +355,15 @@
     "discordIdHelper": "Valfritt. 17–20 siffror. Låter arrangörer nå spelaren på Discord. Visas aldrig offentligt.",
     "accountLabel": "{{account}}-konto (valfritt)",
     "accountHelper": "För {{games}}. Konto-ID:t; när spelaren loggar in med {{account}} blir hen den här spelaren.",
-    "accountVerified": "Kopplat: spelaren har loggat in med {{account}}. Hen ändrar det själv."
+    "accountVerified": "Kopplat: spelaren har loggat in med {{account}}. Hen ändrar det själv.",
+    "ratingHelper": "En CS2 Premier-rating fungerar här.",
+    "matchmaking": {
+      "label": "Använd även för matchmaking",
+      "now": "Nu {{list}}.",
+      "inMode": "{{rating}} i {{mode}}",
+      "noneIn": "ingen i {{mode}}",
+      "after": "Alla tre blir {{rating}}."
+    }
   },
   "teamImportModal": {
     "title": "Importera lag från JSON",
