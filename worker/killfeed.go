@@ -423,7 +423,7 @@ func sideAt(rp *Replay, index map[string]int, player string, tick int) int {
 		}
 		row, _ := rp.Frames[f][1].([]any)
 		if i < len(row) {
-			if v, ok := row[i].([6]float64); ok {
+			if v, ok := row[i].(frameRow); ok {
 				return int(v[4])
 			}
 		}

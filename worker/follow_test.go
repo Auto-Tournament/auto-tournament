@@ -111,8 +111,8 @@ func TestReplayPositionAt(t *testing.T) {
 		Step:    16,
 		Players: []ReplayPlayer{{ID: "a"}, {ID: "b"}},
 		Frames: [][2]any{
-			{100, []any{[6]float64{10, 20, 0, 100, 2, 30}, nil}},
-			{116, []any{[6]float64{11, 21, 0, 100, 2, 31}, []any{5.0, 6.0, 0.0, 100.0, 3.0, 7.0}}},
+			{100, []any{frameRow{10, 20, 0, 100, 2, 30}, nil}},
+			{116, []any{frameRow{11, 21, 0, 100, 2, 31}, []any{5.0, 6.0, 0.0, 100.0, 3.0, 7.0}}},
 		},
 	}
 	if p, ok := r.PositionAt("a", 120); !ok || p != [3]float64{11, 21, 31} {

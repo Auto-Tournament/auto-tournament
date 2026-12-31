@@ -85,7 +85,7 @@ func TestFeedKillsFromReplay(t *testing.T) {
 	me, them, mate := "76561190000000001", "76561190000000002", "76561190000000003"
 	rp := &Replay{
 		Players: []ReplayPlayer{{ID: me, Name: "d1Ledez"}, {ID: them, Name: "Kvasen"}, {ID: mate, Name: "dgt"}},
-		Frames:  [][2]any{{100, []any{[6]float64{0, 0, 0, 100, 3, 0}, [6]float64{0, 0, 0, 100, 2, 0}, [6]float64{0, 0, 0, 100, 3, 0}}}},
+		Frames:  [][2]any{{100, []any{frameRow{0, 0, 0, 100, 3, 0}, frameRow{0, 0, 0, 100, 2, 0}, frameRow{0, 0, 0, 100, 3, 0}}}},
 		Kills: []ReplayKill{
 			{Tick: 120, Attacker: &me, Victim: them, Weapon: "USP-S", Headshot: true, Assister: &mate},
 			{Tick: 130, Attacker: &them, Victim: mate, Weapon: "Knife", Item: "knife_karambit"},

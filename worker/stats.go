@@ -9,7 +9,8 @@ import (
 // re-queues older analyses. 10: bots' damage, bullets, grenades and blinds on the replay.
 // 11: damage to teammates (TeamDamage).
 // 12: kills after a round's end are the ended round's (AfterRound), not the next one's.
-const AnalyzerVersion = 12
+// 13: the replay has each player's pitch and who did each hit.
+const AnalyzerVersion = 13
 
 const (
 	// TradeTicks: the killer dies to the victim's team within five seconds.
