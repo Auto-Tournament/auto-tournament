@@ -850,6 +850,15 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     const duels = await admin.get(`/api/matchmaking/players/${winnerId}/history?mode=1v1`);
     expect((await duels.json()).matches).toEqual([]);
 
+    // What the game's Tab scoreboard shows in this match.
+    const onScoreboard = async (id: string) => {
+      const res = await admin.get(`/api/test/fleet/scoreboard-rating/${view.matchSlug}/${id}`);
+      expect(res.ok(), await res.text()).toBe(true);
+      return (await res.json()).shown as { rating: number; wins: number } | null;
+    };
+    expect(await onScoreboard(winnerId)).toEqual({ rating: won.elo, wins: 1 });
+    expect(await onScoreboard(loserId)).toEqual({ rating: lost.elo, wins: 0 });
+
     const save = (data: unknown) => admin.put('/api/matchmaking/admin/settings', { data });
     for (const bad of [
       { leaderboardMinGames: 0 },
@@ -875,6 +884,7 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
       const down = (await ratingsOf(loserId)).ratings['5v5']!.elo;
       expect(up).toBeGreaterThan(9000);
       expect(up).toBeGreaterThan(down);
+      expect((await onScoreboard(winnerId))?.rating).toBe(up);
 
       // An admin's number, in every mode.
       const typed = await admin.put(`/api/players/${loserId}`, {
@@ -889,7 +899,14 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
       expect((await save({ leaderboardMinGames: 10, ratingScale: 'standard' })).ok()).toBe(true);
     }
     // Back on the standard scale the winner has the number from before.
-    expect(Math.abs((await ratingsOf(winnerId)).ratings['5v5']!.elo - won.elo)).toBeLessThan(2);
+    const back = (await ratingsOf(winnerId)).ratings['5v5']!.elo;
+    expect(Math.abs(back - won.elo)).toBeLessThan(2);
+    // A tournament rating of their own does not show in a matchmaking match.
+    const tournamentElo = await admin.put(`/api/players/${winnerId}`, {
+      data: { elo: back + 1234 },
+    });
+    expect(tournamentElo.ok(), await tournamentElo.text()).toBe(true);
+    expect((await onScoreboard(winnerId))?.rating).toBe(back);
     const anon = await playwrightRequest.newContext({ baseURL: BASE_URL });
     expect((await anon.get('/api/matchmaking/leaderboard')).status()).toBe(401);
     expect(

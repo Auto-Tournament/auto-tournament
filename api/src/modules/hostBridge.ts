@@ -38,6 +38,7 @@ import * as notificationService from '../services/notificationService';
 import * as adminNoticeService from '../services/adminNoticeService';
 import * as gameEvents from '../services/gameEvents';
 import * as gameReadiness from '../services/gameReadiness';
+import * as scoreboardRatings from '../services/scoreboardRatings';
 import * as settingsService from '../services/settingsService';
 import * as shuffleTournamentService from '../services/shuffleTournamentService';
 import * as tournamentSignupService from '../services/tournamentSignupService';
@@ -91,6 +92,7 @@ const MODULES: Record<string, object> = {
   'services/adminNoticeService': adminNoticeService,
   'services/gameEvents': gameEvents,
   'services/gameReadiness': gameReadiness,
+  'services/scoreboardRatings': scoreboardRatings,
   'services/settingsService': settingsService,
   'services/shuffleTournamentService': shuffleTournamentService,
   'services/tournamentSignupService': tournamentSignupService,
