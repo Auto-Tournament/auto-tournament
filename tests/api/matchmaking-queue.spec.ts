@@ -790,14 +790,11 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     expect((await commend(ctxOf(loserId), winnerId, { value: 1, tag: 'team_player' })).ok()).toBe(
       true
     );
-    expect(
-      (
-        await commend(leader.ctx, winnerId === leader.id ? loserId : winnerId, {
-          value: -1,
-          tag: 'afk',
-        })
-      ).ok()
-    ).toBe(true);
+    // From somebody else: a second vote by the same player would replace the first.
+    const otherLoserId = view.teams.find((t) => t.team === 2)!.players[1].id;
+    expect((await commend(ctxOf(otherLoserId), winnerId, { value: -1, tag: 'afk' })).ok()).toBe(
+      true
+    );
     expect((await commend(ctxOf(loserId), winnerId, { value: -1 })).status()).toBe(400);
     expect((await commend(ctxOf(loserId), loserId, { value: 1 })).status()).toBe(400);
     expect((await commend(outsider.ctx, winnerId, { value: 1 })).status()).toBe(404);
@@ -813,9 +810,7 @@ test.describe.serial('matchmaking queue (phase 1)', () => {
     expect(asOther.progress.thumbsDown).toBeUndefined();
     expect(asOther.progress.downTags).toBeUndefined();
     const own = await (
-      await ctxOf(winnerId === leader.id ? loserId : winnerId).get(
-        `/api/matchmaking/players/${winnerId === leader.id ? loserId : winnerId}/progress`
-      )
+      await ctxOf(winnerId).get(`/api/matchmaking/players/${winnerId}/progress`)
     ).json();
     expect(own.progress.downTags).toContainEqual({ tag: 'afk', count: 1 });
 
