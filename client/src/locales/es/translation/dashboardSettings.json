@@ -139,7 +139,7 @@
         "description": "Controla si los partidos completados actualizan el Skill Rating de los jugadores.",
         "toggleLabel": "Actualizar el rating de los jugadores con los partidos completados",
         "note": "Cuando está deshabilitado, los partidos seguirán registrando estadísticas (ADR, K/D, etc.), pero el Skill Rating no cambiará.",
-        "short": "Las puntuaciones cambian tras cada partida."
+        "short": "Las puntuaciones cambian tras cada partido de torneo."
       }
     },
     "players": {

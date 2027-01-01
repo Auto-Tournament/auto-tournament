@@ -289,7 +289,7 @@
         "description": "Tamamlanan maçların oyuncuların Skill Rating'ini güncelleyip güncellemeyeceğini belirle. Puanların asıl kaynağının harici bir sistem (örneğin Excel tablon) olduğu etkinliklerde kapat.",
         "toggleLabel": "Tamamlanan maçlardan oyuncu puanlarını güncelle",
         "note": "Kapalıyken tüm maçlar yine istatistik (ADR, K/D vb.) tutar ama oyuncuların Skill Rating'i değişmez.",
-        "short": "Puanlar her maçtan sonra değişir."
+        "short": "Puanlar her turnuva maçından sonra değişir."
       }
     },
     "players": {

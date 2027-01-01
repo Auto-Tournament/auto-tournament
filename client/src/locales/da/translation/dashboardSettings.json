@@ -289,7 +289,7 @@
         "description": "Styr, om færdige kampe opdaterer spillernes Skill Rating. Slå det fra ved events, hvor et eksternt system (for eksempel dit Excel-ark) bestemmer ratingen.",
         "toggleLabel": "Opdater spillernes rating fra færdige kampe",
         "note": "Når det er slået fra, registrerer alle kampe stadig statistik (ADR, K/D osv.), men spillernes Skill Rating ændres ikke.",
-        "short": "Ratingen ændres efter hver kamp."
+        "short": "Ratingen ændres efter hver turneringskamp."
       }
     },
     "players": {

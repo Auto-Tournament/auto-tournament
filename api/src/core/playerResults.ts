@@ -25,13 +25,18 @@ import { botsTookSeats } from '../utils/botFill';
 import type { Untrusted } from '../utils/untrusted';
 
 /**
- * Update player ratings for matches (all tournament types with players)
+ * Update the tournament rating after a tournament match (all types with players). Matches made by
+ * hand leave it alone, and matchmaking matches have a rating of their own.
  */
 export async function updateRatingsForMatch(
   match: DbMatchRow,
   winnerId: string,
   matchSlug: string
 ): Promise<void> {
+  if (!match.tournament_id) {
+    log.info(`${matchSlug}: not a tournament match, so ratings stay as they are`);
+    return;
+  }
   try {
     // Idempotency guard: if ratings have already been recorded for this match,
     // skip re-applying them. Some MatchZy Enhanced setups can emit duplicate

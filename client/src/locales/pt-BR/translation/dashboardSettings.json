@@ -298,7 +298,7 @@
         "description": "Define se partidas concluídas atualizam o Skill Rating dos jogadores. Desative em eventos em que um sistema externo (por exemplo, sua planilha do Excel) é a fonte oficial dos ratings.",
         "toggleLabel": "Atualizar o rating dos jogadores a partir das partidas concluídas",
         "note": "Desativado, as partidas continuam registrando estatísticas (ADR, K/D etc.), mas o Skill Rating dos jogadores não muda.",
-        "short": "Os ratings mudam depois de cada partida."
+        "short": "Os ratings mudam depois de cada partida de torneio."
       }
     },
     "players": {

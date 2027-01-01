@@ -139,7 +139,7 @@
         "description": "Contrôlez si les matchs terminés mettent à jour le Skill Rating des joueurs.",
         "toggleLabel": "Mettre à jour le rating des joueurs à partir des matchs terminés",
         "note": "Quand désactivé, les stats (ADR, K/D, etc.) sont toujours enregistrées, mais les Skill Ratings ne changent pas.",
-        "short": "Les classements changent après chaque match."
+        "short": "Les classements changent après chaque match de tournoi."
       }
     },
     "players": {

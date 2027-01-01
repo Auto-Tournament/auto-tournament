@@ -289,7 +289,7 @@
         "description": "Atur apakah pertandingan yang selesai memperbarui Skill Rating pemain. Nonaktifkan ini untuk acara di mana sistem eksternal (misalnya sheet Excel Anda) menjadi sumber kebenaran rating.",
         "toggleLabel": "Perbarui rating pemain dari pertandingan yang selesai",
         "note": "Saat dinonaktifkan, semua pertandingan tetap mencatat statistik (ADR, K/D, dll.), tetapi Skill Rating pemain tidak berubah.",
-        "short": "Rating berubah setelah setiap pertandingan."
+        "short": "Rating berubah setelah setiap pertandingan turnamen."
       }
     },
     "players": {

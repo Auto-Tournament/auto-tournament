@@ -139,7 +139,7 @@
         "description": "Kontroluj, czy zakończone mecze aktualizują Skill Rating graczy.",
         "toggleLabel": "Aktualizuj rating graczy na podstawie zakończonych meczów",
         "note": "Gdy wyłączone, mecze nadal będą zapisywać statystyki (ADR, K/D, itd.), ale Skill Rating pozostanie bez zmian.",
-        "short": "Rankingi zmieniają się po każdym meczu."
+        "short": "Rankingi zmieniają się po każdym meczu turniejowym."
       }
     },
     "players": {

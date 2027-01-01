@@ -289,7 +289,7 @@
         "description": "Styr om avslutade matcher uppdaterar spelarnas Skill Rating. Stäng av för evenemang där ett externt system (till exempel ditt Excel-ark) bestämmer ratingen.",
         "toggleLabel": "Uppdatera spelarnas rating från avslutade matcher",
         "note": "När det är avstängt registrerar alla matcher fortfarande statistik (ADR, K/D osv.), men spelarnas Skill Rating ändras inte.",
-        "short": "Ratingen ändras efter varje match."
+        "short": "Ratingen ändras efter varje turneringsmatch."
       }
     },
     "players": {

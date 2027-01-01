@@ -139,7 +139,7 @@
         "description": "Bepaal of afgeronde wedstrijden de Skill Rating van spelers bijwerken.",
         "toggleLabel": "Werk spelersratings bij op basis van afgeronde wedstrijden",
         "note": "Wanneer uitgeschakeld, blijven wedstrijden statistieken bijhouden (ADR, K/D, etc.), maar Skill Ratings veranderen niet.",
-        "short": "Ratings veranderen na elke wedstrijd."
+        "short": "Ratings veranderen na elke toernooiwedstrijd."
       }
     },
     "players": {
