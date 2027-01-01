@@ -15,6 +15,7 @@ import {
   withColors,
   withLanguages,
   withRatings,
+  withRulebook,
 } from '../../api/src/integrations/cs2/fleet/assignConfig';
 import { validatePayload } from '../../api/src/integrations/cs2/fleet/protocol/v1';
 import type { MatchConfig } from '../../api/src/types/match.types';
@@ -783,5 +784,25 @@ test('the full-team timer and the walkover choice reach a running match as set_r
   expect(validatePayload('match.assign', { match_id: 'r1m1', epoch: 1, config: open })).toEqual({
     ok: true,
     errors: [],
+  });
+});
+
+test.describe('fleet: the rules in the help book', () => {
+  test('the tournament rules go along, cleaned and within the schema', () => {
+    const base = buildAssignConfig(tournamentConfig(), '');
+    const config = withRulebook(base, ['Be on time', '  No\ncheats ', '', 'x'.repeat(600)]);
+    expect(config.rulebook).toEqual(['Be on time', 'No cheats', 'x'.repeat(500)]);
+    expect(withRulebook(base, Array(30).fill('a')).rulebook).toHaveLength(20);
+    expect(
+      validatePayload('match.assign', { match_id: 'm', epoch: 1, config_rev: 1, config })
+    ).toEqual(
+      validatePayload('match.assign', { match_id: 'm', epoch: 1, config_rev: 1, config: base })
+    );
+  });
+
+  test('no rules: no field', () => {
+    const base = buildAssignConfig(tournamentConfig(), '');
+    expect(withRulebook(base, undefined)).toBe(base);
+    expect(withRulebook(base, ['  '])).toBe(base);
   });
 });

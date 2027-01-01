@@ -596,6 +596,16 @@
         "rules": {
           "$ref": "#/$defs/rules"
         },
+        "rulebook": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 20,
+          "description": "the organizer's own rules, in order, plain text. Players read them in the help book (.help)"
+        },
         "cvars": {
           "type": "object",
           "maxProperties": 128,
