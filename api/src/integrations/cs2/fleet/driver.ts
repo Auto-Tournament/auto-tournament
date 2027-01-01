@@ -43,6 +43,7 @@ import { recordAdminCall } from '../../../services/adminCallService';
 import { currentMatchConfig } from '../../../utils/matchIntegration';
 import type { DbMatchRow } from '../../../types/database.types';
 import type { MatchConfig } from '../../../types/match.types';
+import type { TournamentSettings } from '../../../types/tournament.types';
 import { ServerStatus } from '../services/serverStatusService';
 import { tvDelayFromCvars, serverTurnoverTracker } from '../utils/serverTurnover';
 import { adminCallFromEvent } from '../events/adminCalled';
@@ -59,6 +60,7 @@ import {
   withRatings,
   withConfigOff,
   withHud,
+  withRulebook,
 } from './assignConfig';
 import { cs2ServerIdOf, fleetServerIdOf } from './link';
 import { fleetInbound, type FleetEventNotice } from './inbound';
@@ -516,12 +518,15 @@ export async function assignMatch(
   const password = (await joinPasswordEnabled()) ? generateMatchPassword() : '';
   try {
     served = await servedMatchConfig(match);
-    config = await withHold(
-      matchSlug,
-      buildAssignConfig(served, password, {
-        ...(await assignDefaults(match)),
-        demoUpload: await streamsDemos(fleetServerId),
-      })
+    config = await withTournamentRules(
+      match.tournament_id,
+      await withHold(
+        matchSlug,
+        buildAssignConfig(served, password, {
+          ...(await assignDefaults(match)),
+          demoUpload: await streamsDemos(fleetServerId),
+        })
+      )
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -726,6 +731,29 @@ async function withHold(matchSlug: string, config: AssignConfig): Promise<Assign
     ...withTimer,
     rules: { ...withTimer.rules, forfeit: { ...withTimer.rules?.forfeit, team_absent_seconds: 0 } },
   };
+}
+
+/** The tournament's rules as its page shows them (`settings.rules`), for the help book in the game. */
+async function withTournamentRules(
+  tournamentId: number | null | undefined,
+  config: AssignConfig
+): Promise<AssignConfig> {
+  if (!tournamentId) return config;
+  try {
+    const row = await db.queryOneAsync<{ settings: string | null }>(
+      'SELECT settings FROM tournament WHERE id = ?',
+      [tournamentId]
+    );
+    return withRulebook(
+      config,
+      (JSON.parse(row?.settings ?? '{}') as Partial<TournamentSettings>).rules
+    );
+  } catch (error) {
+    log.warn(`[FLEET] tournament ${tournamentId}: no rules for the help book`, {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return config;
+  }
 }
 
 /** Each player's site language (`players.language`), so Ready Up talks to them in it. */

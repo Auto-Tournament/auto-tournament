@@ -300,6 +300,8 @@ export interface AssignConfig {
   admins?: U64s[];
   password: string;
   rules?: MatchRules;
+  /** The organizer's own rules, for the help book in the game (`.help`). */
+  rulebook?: string[];
   cvars?: Record<string, string | number | boolean>;
 }
 

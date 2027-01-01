@@ -416,6 +416,15 @@ export function withRatings(
   return { ...config, team1: add(config.team1), team2: add(config.team2) };
 }
 
+/** The tournament's own rules (`settings.rules`), which players read in the game's help book. */
+export function withRulebook(config: AssignConfig, rules: string[] | undefined): AssignConfig {
+  const rulebook = (rules ?? [])
+    .map((r) => r.replace(/\s+/g, ' ').trim().slice(0, 500))
+    .filter(Boolean)
+    .slice(0, 20);
+  return rulebook.length ? { ...config, rulebook } : config;
+}
+
 /** `hud: false` on the players who chose chat only (players.ingame_hud); the rest send nothing. */
 export function withHud(config: AssignConfig, chatOnly: ReadonlySet<string>): AssignConfig {
   if (chatOnly.size === 0) return config;
