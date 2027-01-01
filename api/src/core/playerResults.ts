@@ -21,6 +21,7 @@ import { integrationForMatch } from '../integrations/registry';
 import type { GameIntegration, PlayerStatLine, ReportedStatLine } from '../integrations/types';
 import type { DbMatchRow } from '../types/database.types';
 import type { Player } from '../types/team.types';
+import { botsTookSeats } from '../utils/botFill';
 import type { Untrusted } from '../utils/untrusted';
 
 /**
@@ -44,6 +45,12 @@ export async function updateRatingsForMatch(
       log.warn('Skipping duplicate rating update for match; history already exists', {
         matchSlug,
       });
+      return;
+    }
+
+    // A win over bots says nothing about a player's strength (and is free to farm).
+    if (botsTookSeats(match.config)) {
+      log.info(`${matchSlug}: bots filled the empty seats, so ratings stay as they are`);
       return;
     }
 
