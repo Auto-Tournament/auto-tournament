@@ -1072,6 +1072,18 @@ export interface GameIntegration<D extends IntegrationData = IntegrationData> {
    */
   seriesPlayerStats?(slug: string): Promise<ReportedStatLine[]>;
   /**
+   * Per-player numbers of finished maps, one line per player per map: of these
+   * matches, or of these players over every match they played. The Data API
+   * reads them (services/dataApi). Optional and additive: without it, or for a
+   * match it has nothing for, the core shows the series totals it stored.
+   *
+   * Metric keys the core knows by name: the ones of `player_match_stats` (kills,
+   * deaths, assists, headshots, damage, utility_damage, mvps, rounds_played),
+   * `kast_rounds`, `entry_kills`, `entry_deaths`, `clutches_won`,
+   * `enemies_flashed`, `multi_2k` to `multi_5k` and `rating`.
+   */
+  playerMapStats?(of: PlayerMapStatsQuery): Promise<PlayerMapStats[]>;
+  /**
    * Extra per-player numbers for a tournament's results, by player id (CS2:
    * a rating, clutches won, teammates flashed). The core adds them to the
    * leaderboard rows; the results page gives awards for them.
@@ -1286,6 +1298,20 @@ export interface LegacyRouteMount {
    * were generated in.
    */
   testOnly?: boolean;
+}
+
+/** Whose maps `playerMapStats` is asked for: these matches', or these players'. */
+export type PlayerMapStatsQuery = { slugs: string[] } | { playerIds: string[] };
+
+/** One player's numbers on one finished map. */
+export interface PlayerMapStats {
+  matchSlug: string;
+  /** 0-based, as `match_map_results`. */
+  mapNumber: number;
+  mapName: string | null;
+  playerId: string;
+  team: 'team1' | 'team2';
+  metrics: Record<string, number>;
 }
 
 /** See `GameIntegration.tournamentPlayerExtras`. */

@@ -32,6 +32,7 @@ export type Guard =
 /** Middleware function names we recognise, and what they mean for a caller. */
 const GUARD_BY_MIDDLEWARE: Record<string, Guard> = {
   requireAuth: 'admin',
+  requireDataToken: 'admin',
   validateServerToken: 'server token',
   validateEventToken: 'server token',
   serverOrHostToken: 'server token',
