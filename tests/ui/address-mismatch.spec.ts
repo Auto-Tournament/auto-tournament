@@ -25,7 +25,7 @@ test(
     await expect(banner).toContainText('localhost');
 
     // It stays at the top while the page scrolls, with the top bar right below it.
-    await page.goto(`${byIp.origin}/leaderboard`);
+    await page.goto(`${byIp.origin}/tournaments`);
     await expect(banner).toBeVisible({ timeout: 15000 });
     await page.getByTestId('top-nav').evaluate((nav) => {
       nav.parentElement!.parentElement!.style.minHeight = '3000px';
