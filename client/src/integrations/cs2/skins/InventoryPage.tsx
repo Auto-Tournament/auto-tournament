@@ -36,7 +36,7 @@ import { equippedFor, type LoadoutTeam } from './loadoutSides';
 import { canPick, togglePick } from './tradeUp';
 import { TradeUpPanel } from './TradeUpPanel';
 import { TryoutLink } from './TryoutLink';
-import { SKIN_CATEGORIES, skinCategory, type SkinCategory } from './categories';
+import { SKIN_CATEGORIES, skinCategory, skinTitle, type SkinCategory } from './categories';
 
 const { color } = tokens;
 const RARITY_ORDER: Rarity[] = [
@@ -294,7 +294,7 @@ export function InventoryPage() {
                             takeOffLabel={
                               skin
                                 ? t('skins.takeOffSide', {
-                                    name: `${skin.weaponName} | ${skin.name}`,
+                                    name: skinTitle(skin),
                                     side: team === 3 ? t('skins.side.ct') : t('skins.side.t'),
                                   })
                                 : undefined
@@ -561,7 +561,7 @@ function SidePicker({
           component="h2"
           sx={{ fontFamily: fontDisplay, fontSize: '1.25rem', fontWeight: 600 }}
         >
-          {skin.weaponName} | {skin.name}
+          {skinTitle(skin)}
         </Typography>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
           {actions.map((a) =>

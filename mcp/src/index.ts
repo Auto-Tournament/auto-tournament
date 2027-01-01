@@ -300,7 +300,7 @@ server.registerTool(
   {
     title: 'Search the skin catalogue',
     description:
-      'Search CS2 skins by weapon or name (e.g. "karambit doppler", "ak redline"). Up to 50 rows with weapon, paintKit, rarity and image; knives and gloves carry priceUsd (Skinport market price, at most a day old) to suggest rewards by value. all=true lists every paint kit (each Doppler phase).',
+      'Search CS2 skins by weapon or name (e.g. "karambit doppler", "ak redline"). Up to 50 rows with weapon, paintKit, rarity and image; knives and gloves carry priceUsd (Skinport market price, at most a day old) to suggest rewards by value. all=true lists every paint kit (each Doppler phase). A knife without a finish (e.g. "butterfly knife") is a row with paintKit 0 and an empty name, before its finishes; it can be given with skin_give but is never a reward or a drop.',
     inputSchema: { query: z.string().default(''), all: z.boolean().default(false) },
     annotations: read,
   },
@@ -655,11 +655,11 @@ server.registerTool(
   {
     title: 'Give a player a skin',
     description:
-      'Give one exact skin (weapon and paintKit from skins_catalog) to a player by Steam ID. Float and pattern are rolled when left out.',
+      'Give one exact skin (weapon and paintKit from skins_catalog) to a player by Steam ID. paintKit 0 with a knife gives the knife without a finish (no float or pattern). Float and pattern are rolled when left out.',
     inputSchema: {
       steamId: z.string().regex(/^\d{17}$/),
       weapon: z.string(),
-      paintKit: z.number().int(),
+      paintKit: z.number().int().min(0),
       float: z.number().min(0).max(1).optional(),
       pattern: z.number().int().min(0).max(1000).optional(),
     },

@@ -15,6 +15,10 @@
  * Agents are items too (`weapon` is the game's item name, customplayer_...):
  * one per side, in the agent_ct and agent_t slots, with no wear, pattern or
  * StatTrak. Ready Up gets their model (catalogue `model`) in the loadout.
+ *
+ * A knife without a finish ("Butterfly Knife") is an item too: paint kit 0 and
+ * no finish name, so no wear, pattern or StatTrak either. Only an admin gives
+ * one: it never drops and is no part of a trade-up (isPlainKnife).
  */
 
 import { notificationService } from '../../../services/notificationService';
@@ -180,6 +184,50 @@ export function agentEntries(raw: Untrusted): CatalogSkin[] {
       rarity,
       image: `${AGENT_IMAGES_BASE}/${image}`,
       model,
+    });
+  }
+  return out;
+}
+
+/**
+ * Whether an item is a knife without a finish. Agents have paint kit 0 as
+ * well: they are told apart by the item itself (isAgent).
+ */
+export function isPlainKnife(item: { weapon: string; paintKit: number }): boolean {
+  return slotOf(item.weapon) === 'knife' && !Number(item.paintKit);
+}
+
+/**
+ * csm's knives without a finish (skins.json `knives`) as catalogue entries:
+ * the knife alone, with no finish name. Only knives the servers know
+ * (WEAPON_DEFINDEX); an older csm lists none.
+ */
+export function knifeEntries(raw: Untrusted): CatalogSkin[] {
+  if (!Array.isArray(raw)) return [];
+  const out: CatalogSkin[] = [];
+  for (const k of raw as Array<Record<string, Untrusted>>) {
+    const weapon = k?.weapon;
+    const weaponName = k?.weaponName;
+    const image = k?.image;
+    if (
+      typeof weapon !== 'string' ||
+      !isPlainKnife({ weapon, paintKit: 0 }) ||
+      !WEAPON_DEFINDEX[weapon] ||
+      typeof weaponName !== 'string' ||
+      !weaponName ||
+      typeof image !== 'string' ||
+      !/^[a-z0-9_-]+\.webp$/.test(image) ||
+      out.some((o) => o.weapon === weapon)
+    )
+      continue;
+    const rarity = k.rarity as Rarity;
+    out.push({
+      weapon,
+      weaponName,
+      paintKit: 0,
+      name: '',
+      rarity: RARITIES.includes(rarity) ? rarity : 'ancient',
+      image,
     });
   }
   return out;
@@ -439,6 +487,9 @@ export interface OwnedSkin {
   id: number;
   weapon: string;
   weaponName: string;
+  /** 0 for an agent and for a knife without a finish. */
+  paintKit: number;
+  /** The finish; empty for a knife without one. */
   name: string;
   rarity: Rarity;
   imageUrl: string;
@@ -621,6 +672,7 @@ function toRow(row: SkinRow, equipped: Map<number, LoadoutTeam[]> | Set<number>)
     id: row.id,
     weapon: row.weapon,
     weaponName: row.weapon_name,
+    paintKit: Number(row.paint_kit),
     name: row.variant ? `${row.name} (${row.variant})` : row.name,
     rarity: row.rarity,
     imageUrl: skinImageUrl(row.image, Number(row.float_value)),
@@ -740,8 +792,8 @@ export function withPrices(
 ): CatalogSkin[] {
   if (Object.keys(prices).length === 0) return skins;
   return skins.map((s) => {
-    if (isAgent(s.weapon)) {
-      // One price, no wears: the market name is "<name> | <faction>".
+    if (isAgent(s.weapon) || isPlainKnife(s)) {
+      // One price, no wears: the market name is "<name> | <faction>", or the knife alone.
       const price = finishPrice(priceFor(prices, priceKey(s.weaponName, s.name, null)));
       return price === undefined ? s : { ...s, price, rarity: rarityOfPrice(price) };
     }
@@ -755,19 +807,47 @@ export function withPrices(
  * What drops: one entry per finish and wear that trades, with that wear's
  * price and rarity, so a Factory New glove can be immortal and the same glove
  * Battle-Scarred legendary. A wear nobody sells does not drop. A finish
- * without prices is one entry, any wear, with its own rarity.
+ * without prices is one entry, any wear, with its own rarity. A knife without
+ * a finish never drops: only an admin gives one.
  */
 export function dropEntries(skins: CatalogSkin[]): CatalogSkin[] {
-  return skins.flatMap((s) =>
-    s.wears && Object.keys(s.wears).length
-      ? (Object.entries(s.wears) as Array<[Wear, number]>).map(([wear, price]) => ({
-          ...s,
-          wear,
-          price,
-          rarity: rarityOfPrice(price),
-        }))
-      : [s]
-  );
+  return skins
+    .filter((s) => !isPlainKnife(s))
+    .flatMap((s) =>
+      s.wears && Object.keys(s.wears).length
+        ? (Object.entries(s.wears) as Array<[Wear, number]>).map(([wear, price]) => ({
+            ...s,
+            wear,
+            price,
+            rarity: rarityOfPrice(price),
+          }))
+        : [s]
+    );
+}
+
+/**
+ * The catalogue entries every word of `query` is in, one per name or (`all`)
+ * one per paint kit. Knives without a finish come first, so a search for
+ * "butterfly knife" starts with the knife itself and then its finishes.
+ */
+export function searchCatalog(
+  skins: CatalogSkin[],
+  query: string,
+  all: boolean
+): Array<CatalogSkin & { variant: string | null }> {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const seen = new Set<string>();
+  const found = skins
+    .map((s) => ({ ...s, variant: variantOf(s.paintKitName) }))
+    .filter((s) => {
+      const text = `${s.weaponName} ${s.name} ${s.variant ?? ''}`.toLowerCase();
+      const key = all ? `${s.weapon}|${s.paintKit}` : `${s.weapon}|${s.name}`;
+      if (seen.has(key) || !words.every((w) => text.includes(w))) return false;
+      seen.add(key);
+      return true;
+    });
+  if (!words.length) return found;
+  return [...found.filter(isPlainKnife), ...found.filter((s) => !isPlainKnife(s))];
 }
 
 /**
@@ -844,9 +924,10 @@ export interface LoadoutPayload {
 
 /**
  * Equipped rows as Ready Up's `skins.loadout` items: a paint per row with its
- * side, the knife and gloves named per side so the plugin swaps them in, and
- * each side's agent by its model (`agentModels`: item name to model, from the
- * catalogue). Null with nothing to send.
+ * side, the knife and gloves named per side so the plugin swaps them in (a
+ * knife without a finish has paint 0), and each side's agent by its model
+ * (`agentModels`: item name to model, from the catalogue). Null with nothing
+ * to send.
  */
 export function loadoutPayload(
   rows: LoadoutRow[],
@@ -865,8 +946,15 @@ export function loadoutPayload(
       continue;
     }
     const defindex = WEAPON_DEFINDEX[row.weapon];
-    if (!defindex || !row.paint_kit) continue;
+    const plainKnife = isPlainKnife({ weapon: row.weapon, paintKit: row.paint_kit });
+    if (!defindex || (!row.paint_kit && !plainKnife)) continue;
     const team = ([0, 2, 3].includes(Number(row.team)) ? Number(row.team) : 0) as LoadoutTeam;
+    if (plainKnife) {
+      // Sent as paint 0, not left out: it also beats a painted one of the same knife on "both".
+      paints.push({ team, defindex, paint: 0, wear: 0, seed: 0 });
+      knife.push({ team, defindex });
+      continue;
+    }
     paints.push({
       team,
       defindex,
@@ -913,6 +1001,7 @@ export const skinService = {
       const body = (await fetchHostCatalog('skins.json')) as {
         skins?: CatalogSkin[];
         agents?: Untrusted;
+        knives?: Untrusted;
       } | null;
       if (!body) throw new Error('no csm host has sent one yet');
       const skins = withPrices(
@@ -926,6 +1015,8 @@ export const skinService = {
           ),
           // csm 1.29.4 and newer list the agents too.
           ...agentEntries(body.agents),
+          // And newer ones the knives without a finish.
+          ...knifeEntries(body.knives),
         ],
         await skinPrices()
       );
@@ -968,9 +1059,13 @@ export const skinService = {
     /** notify: false for a skin the player just picked themselves (the reveal is the alert). */
     opts: { notify?: boolean } = {}
   ): Promise<number> {
+    // A knife without a finish has no wear or pattern, and no StatTrak: Ready Up puts the counter
+    // on with the paint.
+    const plainKnife = isPlainKnife(skin);
     const stattrak =
-      roll.stattrak ?? rollStatTrak(skin.weapon, (await this.config()).statTrakChance);
-    const float = roll.float ?? rollFloat(...floatRange(skin, roll));
+      !plainKnife &&
+      (roll.stattrak ?? rollStatTrak(skin.weapon, (await this.config()).statTrakChance));
+    const float = plainKnife ? 0 : (roll.float ?? rollFloat(...floatRange(skin, roll)));
     const rarity = rarityAt(skin, float);
     const row = await db.queryOneAsync<{ id: number }>(
       `INSERT INTO cs2_player_skins
@@ -985,7 +1080,7 @@ export const skinService = {
         rarity,
         skin.image,
         float,
-        roll.pattern ?? rollPattern(roll.seeds),
+        plainKnife ? 0 : (roll.pattern ?? rollPattern(roll.seeds)),
         source.source,
         source.label ?? null,
         source.ref ?? null,
@@ -1015,7 +1110,8 @@ export const skinService = {
           'skin',
           {
             skinId: row.id,
-            name: skin.name,
+            // The notice reads "You got a new skin: <name>": the knife itself when it has no finish.
+            name: skin.name || skin.weaponName,
             weapon: skin.weaponName,
             rarity,
             // The full URL: the bell shows it as the notice's picture.
@@ -1771,17 +1867,20 @@ export const skinService = {
 
   /**
    * What an owned skin is worth today: its finish's market price in its wear
-   * (null for one Skinport doesn't price). One catalogue read for many skins.
+   * (null for one Skinport doesn't price); a knife without a finish has one
+   * price. One catalogue read for many skins.
    */
   async priceToday(): Promise<
     (row: Pick<SkinRow, 'weapon' | 'paint_kit' | 'float_value'>) => number | null
   > {
-    const wears = new Map(
-      (await this.catalog()).map((s) => [`${s.weapon}|${s.paintKit}`, s.wears])
-    );
-    return (row) =>
-      wears.get(`${row.weapon}|${Number(row.paint_kit)}`)?.[wearOf(Number(row.float_value))] ??
-      null;
+    const byKit = new Map((await this.catalog()).map((s) => [`${s.weapon}|${s.paintKit}`, s]));
+    return (row) => {
+      const skin = byKit.get(`${row.weapon}|${Number(row.paint_kit)}`);
+      if (!skin) return null;
+      return (
+        (isPlainKnife(skin) ? skin.price : skin.wears?.[wearOf(Number(row.float_value))]) ?? null
+      );
+    };
   },
 
   /**
@@ -2160,7 +2259,10 @@ export const skinService = {
     return uid;
   },
 
-  /** Admin: give a player one exact skin (a paint kit), with the float and pattern given or rolled. */
+  /**
+   * Admin: give a player one exact skin (a paint kit), with the float and pattern given or rolled.
+   * Paint kit 0 is an agent or a knife without a finish; `weapon` says which.
+   */
   async adminGive(
     steamId: string,
     input: { weapon: string; paintKit: number; float?: number | null; pattern?: number | null },

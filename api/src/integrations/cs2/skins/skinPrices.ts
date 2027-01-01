@@ -18,8 +18,9 @@ import { db } from '../../../config/database';
 import { log } from '../../../utils/logger';
 
 const ITEMS_URL = 'https://api.skinport.com/v1/items?app_id=730&currency=USD&tradable=0';
-// v3: agents too (v2 was weapon skins per wear; v1 one median per knife and glove finish).
-const SETTING_KEY = 'skins_prices_v3';
+// v4: knives without a finish too (v3 added agents; v2 was weapon skins per wear; v1 one median
+// per knife and glove finish).
+const SETTING_KEY = 'skins_prices_v4';
 const TTL_MS = 24 * 60 * 60 * 1000;
 /** After a failed fetch, wait this long before trying again. */
 const RETRY_MS = 30 * 60 * 1000;
@@ -87,8 +88,8 @@ const WEAR_BY_NAME = new Map<string, Wear>(WEARS.map((w) => [w.name, w.key]));
 /**
  * "★ Karambit | Doppler (Factory New)" → weapon "Karambit", finish "Doppler",
  * wear "fn"; "AK-47 | Redline (Field-Tested)" likewise. Null for anything
- * without a wear (stickers, agents, cases, a vanilla knife) and for StatTrak™
- * and Souvenir copies.
+ * without a wear (stickers, agents, cases, a knife without a finish) and for
+ * StatTrak™ and Souvenir copies.
  */
 export function parseMarketName(
   name: string
@@ -117,6 +118,14 @@ export function parseAgentName(name: string): { name: string; faction: string } 
   return parts.length === 2 && parts[0] && parts[1] ? { name: parts[0], faction: parts[1] } : null;
 }
 
+/**
+ * A knife without a finish: its market name is only the knife with a star
+ * ("★ Butterfly Knife"). The knife's name, or null for anything else.
+ */
+export function parsePlainKnifeName(name: string): string | null {
+  return /^★ (?!StatTrak)([^|(]+)$/.exec(name)?.[1].trim() ?? null;
+}
+
 export function pricesFromItems(items: SkinportItem[]): Record<string, WearPrices> {
   const prices: Record<string, WearPrices> = {};
   for (const item of items) {
@@ -124,10 +133,14 @@ export function pricesFromItems(items: SkinportItem[]): Record<string, WearPrice
     if (typeof price !== 'number' || !(price > 0)) continue;
     const parsed = parseMarketName(item.market_hash_name);
     if (!parsed) {
-      // An agent has one price: kept as its Factory New one (skinService withPrices).
+      // An agent and a knife without a finish have one price: kept as the Factory New one
+      // (skinService withPrices).
       const agent = parseAgentName(item.market_hash_name);
-      if (agent)
-        prices[priceKey(agent.name, agent.faction, null)] = { fn: Math.round(price * 100) / 100 };
+      const knife = parsePlainKnifeName(item.market_hash_name);
+      const key = agent
+        ? priceKey(agent.name, agent.faction, null)
+        : knife && priceKey(knife, '', null);
+      if (key) prices[key] = { fn: Math.round(price * 100) / 100 };
       continue;
     }
     const key = priceKey(parsed.weaponName, parsed.finish, item.version);

@@ -14,7 +14,7 @@
  */
 
 import { log } from '../../../utils/logger';
-import { skinService, SkinError, type OwnedSkin } from '../skins/skinService';
+import { isPlainKnife, skinService, SkinError, type OwnedSkin } from '../skins/skinService';
 import { registerInboundHandler, type InboundContext } from './inbound';
 import type {
   Envelope,
@@ -53,6 +53,8 @@ export function gameImageName(imageUrl: string): string {
 
 /** One OwnedSkin as the HUD needs it. Pure: tested on its own. */
 export function inventoryItem(s: OwnedSkin): SkinsInventoryItem {
+  // A knife without a finish: no wear or pattern, and the game has no generated picture of it.
+  const plainKnife = isPlainKnife(s);
   const item: SkinsInventoryItem = {
     id: s.id,
     weapon: s.weapon.slice(0, 64),
@@ -60,12 +62,12 @@ export function inventoryItem(s: OwnedSkin): SkinsInventoryItem {
     name: s.name.slice(0, 96),
     rarity: String(s.rarity).slice(0, 32),
     slot: s.slot.slice(0, 32),
-    float: Number.isFinite(s.float) ? Math.min(1, Math.max(0, s.float)) : null,
-    pattern: Number.isInteger(s.pattern) && s.pattern >= 0 ? s.pattern : null,
+    float: !plainKnife && Number.isFinite(s.float) ? Math.min(1, Math.max(0, s.float)) : null,
+    pattern: !plainKnife && Number.isInteger(s.pattern) && s.pattern >= 0 ? s.pattern : null,
     stattrak: s.stattrak,
     side: s.side,
     equipped: [...new Set(s.equippedSides)],
-    image: gameImageName(s.imageUrl),
+    image: plainKnife ? '' : gameImageName(s.imageUrl),
   };
   if (s.sourceLabel) item.source = s.sourceLabel.slice(0, 96);
   return item;

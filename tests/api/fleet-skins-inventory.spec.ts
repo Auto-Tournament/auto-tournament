@@ -12,6 +12,7 @@ const owned = (over: Partial<OwnedSkin> = {}): OwnedSkin => ({
   id: 412,
   weapon: 'weapon_awp',
   weaponName: 'AWP',
+  paintKit: 279,
   name: 'Asiimov',
   rarity: 'ancient' as OwnedSkin['rarity'],
   imageUrl: '/api/game/cs2/img/skins/weapon_awp_cu_awp_asimov_medium.webp',
@@ -82,5 +83,34 @@ test.describe('fleet skins inventory', { tag: ['@api'] }, () => {
     expect(
       validatePayload('skins.equip', { steamid64: '76561198000000001', skin_id: 412, team: 1 }).ok
     ).toBe(false);
+  });
+
+  test('a knife without a finish has no float, pattern or picture name, and passes the schema', () => {
+    const item = inventoryItem(
+      owned({
+        weapon: 'weapon_knife_butterfly',
+        weaponName: 'Butterfly Knife',
+        paintKit: 0,
+        name: '',
+        imageUrl: '/api/game/cs2/img/skins/weapon_knife_butterfly.webp',
+        slot: 'knife',
+        float: 0,
+        pattern: 0,
+        stattrak: null,
+        equippedSides: [3],
+      })
+    );
+    expect(item).toMatchObject({
+      weapon_name: 'Butterfly Knife',
+      name: '',
+      slot: 'knife',
+      float: null,
+      pattern: null,
+      stattrak: null,
+      equipped: [3],
+      image: '',
+    });
+    const payload = { steamid64: '76561198000000001', enabled: true, items: [item] };
+    expect(validatePayload('skins.inventory', payload)).toEqual({ ok: true, errors: [] });
   });
 });
