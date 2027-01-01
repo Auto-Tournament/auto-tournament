@@ -289,7 +289,7 @@
         "description": "Control whether completed matches update player Skill Ratings. Disable this for events where an external system (for example your Excel sheet) is the source of truth for ratings.",
         "toggleLabel": "Update player ratings from completed matches",
         "note": "When disabled, all matches will still track stats (ADR, K/D, etc.), but player Skill Ratings will remain unchanged.",
-        "short": "Ratings change after every match."
+        "short": "Ratings change after every tournament match."
       }
     },
     "players": {

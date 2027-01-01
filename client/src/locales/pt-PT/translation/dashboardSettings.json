@@ -139,7 +139,7 @@
         "description": "Controla se jogos concluídos atualizam o Skill Rating dos jogadores.",
         "toggleLabel": "Atualizar o rating dos jogadores a partir de jogos concluídos",
         "note": "Quando desativado, os jogos continuam a registar estatísticas (ADR, K/D, etc.), mas o Skill Rating mantém-se inalterado.",
-        "short": "As classificações mudam após cada partida."
+        "short": "As classificações mudam após cada jogo de torneio."
       }
     },
     "players": {

@@ -289,7 +289,7 @@
         "description": "Määritä, päivittävätkö päättyneet ottelut pelaajien taitoluokituksia. Poista käytöstä tapahtumissa, joissa ulkoinen järjestelmä (esimerkiksi Excel-taulukkosi) on luokitusten totuuden lähde.",
         "toggleLabel": "Päivitä pelaajien luokitukset päättyneistä otteluista",
         "note": "Kun pois käytöstä, kaikki ottelut tallentavat yhä tilastot (ADR, K/D jne.), mutta pelaajien taitoluokitukset eivät muutu.",
-        "short": "Luokitukset muuttuvat jokaisen ottelun jälkeen."
+        "short": "Luokitukset muuttuvat jokaisen turnausottelun jälkeen."
       }
     },
     "players": {

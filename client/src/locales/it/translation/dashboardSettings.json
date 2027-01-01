@@ -139,7 +139,7 @@
         "description": "Scegli se le partite concluse aggiornano lo Skill Rating dei giocatori. Disattivalo per eventi in cui un sistema esterno (per esempio il tuo foglio Excel) è la fonte ufficiale dei rating.",
         "toggleLabel": "Aggiorna i rating dei giocatori dalle partite concluse",
         "note": "Se disattivato, tutte le partite registrano comunque le statistiche (ADR, K/D, ecc.), ma lo Skill Rating dei giocatori resta invariato.",
-        "short": "I rating cambiano dopo ogni partita."
+        "short": "I rating cambiano dopo ogni partita dei tornei."
       }
     },
     "players": {

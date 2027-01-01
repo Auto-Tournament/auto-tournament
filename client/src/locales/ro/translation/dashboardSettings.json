@@ -298,7 +298,7 @@
         "description": "Controlează dacă meciurile încheiate actualizează ratingurile jucătorilor. Dezactivează pentru evenimente în care un sistem extern (de exemplu foaia ta Excel) este sursa de adevăr pentru ratinguri.",
         "toggleLabel": "Actualizează ratingurile jucătorilor din meciurile încheiate",
         "note": "Când e dezactivat, toate meciurile înregistrează în continuare statisticile (ADR, K/D etc.), dar ratingurile jucătorilor rămân neschimbate.",
-        "short": "Ratingurile se schimbă după fiecare meci."
+        "short": "Ratingurile se schimbă după fiecare meci de turneu."
       }
     },
     "players": {

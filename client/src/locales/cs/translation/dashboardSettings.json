@@ -307,7 +307,7 @@
         "description": "Urči, zda dokončené zápasy mění Skill Rating hráčů. Vypni u akcí, kde je zdrojem pravdy pro hodnocení externí systém (například tvoje Excelová tabulka).",
         "toggleLabel": "Aktualizovat hodnocení hráčů z dokončených zápasů",
         "note": "Když je to vypnuté, všechny zápasy dál zaznamenávají statistiky (ADR, K/D atd.), ale Skill Rating hráčů se nemění.",
-        "short": "Hodnocení se mění po každém zápase."
+        "short": "Hodnocení se mění po každém turnajovém zápase."
       }
     },
     "players": {

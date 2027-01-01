@@ -289,7 +289,7 @@
         "description": "控制已完成的比賽是否會更新玩家 Skill Rating。若外部系統（例如 Excel 表）是評分真值來源，可在此禁用。",
         "toggleLabel": "根據完成的比賽更新玩家評分",
         "note": "禁用後，所有比賽仍會記錄資料（ADR、K/D 等），但玩家 Skill Rating 將保持不變。",
-        "short": "每場比賽後評分都會變化。"
+        "short": "每場賽事比賽後評分都會變化。"
       }
     },
     "players": {

@@ -289,7 +289,7 @@
         "description": "Meghatározza, hogy a befejezett meccsek frissítik-e a játékosok értékelését. Kapcsold ki olyan eseményeknél, ahol egy külső rendszer (például az Excel-táblázatod) az értékelések forrása.",
         "toggleLabel": "Játékosértékelések frissítése a befejezett meccsekből",
         "note": "Kikapcsolva minden meccs továbbra is rögzíti a statisztikákat (ADR, K/D stb.), de a játékosok értékelése változatlan marad.",
-        "short": "Az értékelések minden meccs után változnak."
+        "short": "Az értékelések minden versenymeccs után változnak."
       }
     },
     "players": {

@@ -289,7 +289,7 @@
         "description": "Velg om fullførte kamper skal oppdatere ratingen til spillerne.",
         "toggleLabel": "Oppdater ratingen til spillerne etter kamper",
         "note": "Statistikken lagres fortsatt selv om rating er slått av.",
-        "short": "Rating endres etter hver kamp."
+        "short": "Rating endres etter hver turneringskamp."
       }
     },
     "players": {

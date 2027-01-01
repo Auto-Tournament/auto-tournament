@@ -289,7 +289,7 @@
         "description": "Chọn xem trận đã kết thúc có cập nhật Điểm kỹ năng của người chơi hay không. Hãy tắt cho các sự kiện mà một hệ thống bên ngoài (ví dụ bảng Excel của bạn) là nguồn điểm chính thức.",
         "toggleLabel": "Cập nhật điểm người chơi từ các trận đã kết thúc",
         "note": "Khi tắt, mọi trận vẫn ghi thống kê (ADR, K/D, v.v.), nhưng Điểm kỹ năng của người chơi không thay đổi.",
-        "short": "Điểm thay đổi sau mỗi trận."
+        "short": "Điểm thay đổi sau mỗi trận giải đấu."
       }
     },
     "players": {
