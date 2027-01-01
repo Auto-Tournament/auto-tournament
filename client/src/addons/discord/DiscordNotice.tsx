@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button } from '@mui/material';
-import { ArrowSquareOutIcon } from '@phosphor-icons/react';
+import { Alert, Button, IconButton } from '@mui/material';
+import { ArrowSquareOutIcon, XIcon } from '@phosphor-icons/react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../utils/api';
@@ -79,8 +79,15 @@ export function DiscordNotice() {
     <Alert
       severity="info"
       data-testid="discord-notice"
-      onClose={close}
-      action={action}
+      // MUI leaves out its own close button when there is an action.
+      action={
+        <>
+          {action}
+          <IconButton color="inherit" size="small" onClick={close} aria-label={t('common.close')}>
+            <XIcon size={18} />
+          </IconButton>
+        </>
+      }
       sx={{ borderRadius: 0, alignItems: 'center' }}
     >
       {notice.notice === 'link' ? t('discordNotice.link') : t('discordNotice.join')}
