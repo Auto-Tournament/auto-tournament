@@ -2712,12 +2712,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Päivitä HUD",
-      "body": "Pelin HUD on Steam Workshopin lisäosa. CS2 pitää sen ajan tasalla vain, jos olet tilannut sen.",
-      "step1": "Tilaa Auto Tournament HUD Workshopista.",
+      "body": "CS2 ei aina hae uutta versiota itse. Uusi tilaus hakee sen.",
+      "step1": "<b>Sulje CS2.</b>",
       "openSteam": "Avaa Steamissa",
       "openWeb": "Workshop-sivu",
-      "step2": "Odota, että Steam on ladannut sen.",
-      "step3": "Käynnistä CS2 uudelleen ja liity palvelimelle uudelleen."
+      "step2": "<b>Peru</b> Auto Tournament HUDin <b>tilaus</b> ja <b>tilaa</b> se sitten uudelleen. Ensimmäistä kertaa täällä? Pelkkä tilaus riittää.",
+      "step3": "<b>Odota muutama sekunti</b>, kun Steam lataa sen.",
+      "step4": "<b>Käynnistä CS2</b> ja liity palvelimelle."
     },
     "connect": {
       "menu": "En saa yhteyttä",

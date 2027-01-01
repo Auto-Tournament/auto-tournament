@@ -2712,12 +2712,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Uppdatera din HUD",
-      "body": "HUD:en i spelet är ett tillägg från Steam Workshop. CS2 håller den bara uppdaterad om du prenumererar på den.",
-      "step1": "Prenumerera på Auto Tournament HUD i Workshop.",
+      "body": "CS2 hämtar inte alltid den nya versionen själv. Det sker när du prenumererar igen.",
+      "step1": "<b>Stäng CS2.</b>",
       "openSteam": "Öppna i Steam",
       "openWeb": "Workshop-sidan",
-      "step2": "Vänta tills Steam har laddat ned den.",
-      "step3": "Starta om CS2 och anslut till servern igen."
+      "step2": "<b>Avsluta prenumerationen</b> på Auto Tournament HUD och <b>prenumerera</b> sedan igen. Ny här? Då räcker det att prenumerera.",
+      "step3": "<b>Vänta några sekunder</b> medan Steam laddar ned den.",
+      "step4": "<b>Starta CS2</b> och anslut till servern."
     },
     "connect": {
       "menu": "Kan inte ansluta",

@@ -2862,12 +2862,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Zaktualizuj HUD",
-      "body": "HUD w grze to dodatek z Warsztatu Steam. CS2 aktualizuje go tylko wtedy, gdy go subskrybujesz.",
-      "step1": "Zasubskrybuj Auto Tournament HUD w Warsztacie.",
+      "body": "CS2 nie zawsze sam pobiera nową wersję. Ponowna subskrypcja to robi.",
+      "step1": "<b>Zamknij CS2.</b>",
       "openSteam": "Otwórz w Steam",
       "openWeb": "Strona Warsztatu",
-      "step2": "Poczekaj, aż Steam skończy go pobierać.",
-      "step3": "Uruchom ponownie CS2 i połącz się z serwerem."
+      "step2": "<b>Anuluj subskrypcję</b> Auto Tournament HUD, a potem <b>zasubskrybuj</b> ponownie. Jesteś tu pierwszy raz? Po prostu zasubskrybuj.",
+      "step3": "<b>Poczekaj kilka sekund</b>, aż Steam go pobierze.",
+      "step4": "<b>Uruchom CS2</b> i dołącz do serwera."
     },
     "connect": {
       "menu": "Nie mogę się połączyć",

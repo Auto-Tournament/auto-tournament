@@ -2784,12 +2784,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Atualize seu HUD",
-      "body": "O HUD do jogo é um complemento da Oficina Steam. O CS2 só o mantém atualizado se você estiver inscrito.",
-      "step1": "Inscreva-se no Auto Tournament HUD na Oficina.",
+      "body": "O CS2 nem sempre baixa a nova versão sozinho. Inscrever-se de novo resolve.",
+      "step1": "<b>Feche o CS2.</b>",
       "openSteam": "Abrir no Steam",
       "openWeb": "Página da Oficina",
-      "step2": "Aguarde o Steam terminar o download.",
-      "step3": "Reinicie o CS2 e entre no servidor de novo."
+      "step2": "<b>Cancele a inscrição</b> no Auto Tournament HUD e depois <b>inscreva-se</b> de novo. Primeira vez aqui? É só se inscrever.",
+      "step3": "<b>Espere alguns segundos</b> enquanto o Steam baixa.",
+      "step4": "<b>Abra o CS2</b> e entre no servidor."
     },
     "connect": {
       "menu": "Não consigo conectar",

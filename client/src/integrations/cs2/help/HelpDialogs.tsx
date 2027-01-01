@@ -3,6 +3,7 @@
  * players get stuck on, each with the one action that fixes it.
  */
 import type { ReactNode } from 'react';
+import { Trans } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Button, Dialog, Typography } from '@mui/material';
 import {
@@ -63,7 +64,13 @@ function HelpDialog({
 }
 
 /** Numbered steps; `actions[i]` goes under step i. */
-function Steps({ steps, actions = {} }: { steps: string[]; actions?: Record<number, ReactNode> }) {
+function Steps({
+  steps,
+  actions = {},
+}: {
+  steps: ReactNode[];
+  actions?: Record<number, ReactNode>;
+}) {
   return (
     <Box component="ol" sx={{ m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
       {steps.map((step, i) => (
@@ -81,18 +88,20 @@ function Steps({ steps, actions = {} }: { steps: string[]; actions?: Record<numb
 }
 
 /**
- * HUD: where the in-game "HUD out of date" pill points. CS2 only updates the
- * addon for players subscribed to it: the server sends addon ids, and the game
- * downloads only ids it doesn't have, so a restart keeps the old copy.
+ * HUD: where the in-game "HUD out of date" notice points. CS2 can keep the old
+ * copy even for a subscriber, and a restart doesn't change that. Subscribing
+ * again, with the game closed, makes Steam download the new one.
  */
 export function HudHelp({ onClose }: HelpMenuItemProps) {
   const { t } = useModuleTranslation('cs2');
   return (
     <HelpDialog id="hud" onClose={onClose}>
       <Steps
-        steps={[t('help.hud.step1'), t('help.hud.step2'), t('help.hud.step3')]}
+        steps={[1, 2, 3, 4].map((n) => (
+          <Trans key={n} t={t} i18nKey={`help.hud.step${n}`} components={{ b: <strong /> }} />
+        ))}
         actions={{
-          0: (
+          1: (
             <>
               <Button
                 variant="contained"

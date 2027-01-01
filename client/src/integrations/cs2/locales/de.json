@@ -2717,12 +2717,13 @@
     "hud": {
       "menu": "HUD",
       "title": "HUD aktualisieren",
-      "body": "Das HUD im Spiel ist ein Addon aus dem Steam Workshop. CS2 hält es nur aktuell, wenn du es abonniert hast.",
-      "step1": "Abonniere Auto Tournament HUD im Workshop.",
+      "body": "CS2 lädt die neue Version nicht immer von selbst. Wenn du neu abonnierst, schon.",
+      "step1": "<b>Schließe CS2.</b>",
       "openSteam": "In Steam öffnen",
       "openWeb": "Workshop-Seite",
-      "step2": "Warte, bis Steam den Download abgeschlossen hat.",
-      "step3": "Starte CS2 neu und verbinde dich wieder mit dem Server."
+      "step2": "<b>Beende das Abo</b> von Auto Tournament HUD und <b>abonniere</b> es dann neu. Neu hier? Dann einfach abonnieren.",
+      "step3": "<b>Warte ein paar Sekunden</b>, bis Steam es geladen hat.",
+      "step4": "<b>Starte CS2</b> und verbinde dich mit dem Server."
     },
     "connect": {
       "menu": "Keine Verbindung",

@@ -2712,12 +2712,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Cập nhật HUD",
-      "body": "HUD trong game là một addon từ Steam Workshop. CS2 chỉ cập nhật nó nếu bạn đã đăng ký.",
-      "step1": "Đăng ký Auto Tournament HUD trên Workshop.",
+      "body": "CS2 không phải lúc nào cũng tự tải phiên bản mới. Đăng ký lại sẽ tải về.",
+      "step1": "<b>Đóng CS2.</b>",
       "openSteam": "Mở trong Steam",
       "openWeb": "Trang Workshop",
-      "step2": "Chờ Steam tải xong.",
-      "step3": "Khởi động lại CS2 và vào lại máy chủ."
+      "step2": "<b>Hủy đăng ký</b> Auto Tournament HUD, rồi <b>đăng ký</b> lại. Mới đến đây? Chỉ cần đăng ký.",
+      "step3": "<b>Chờ vài giây</b> để Steam tải về.",
+      "step4": "<b>Mở CS2</b> và vào máy chủ."
     },
     "connect": {
       "menu": "Không kết nối được",
