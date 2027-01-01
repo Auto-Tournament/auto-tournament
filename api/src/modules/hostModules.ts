@@ -41,6 +41,7 @@ export const HOST_MODULES: readonly string[] = [
   'services/adminNoticeService',
   'services/gameEvents',
   'services/gameReadiness',
+  'services/scoreboardRatings',
   'services/settingsService',
   'services/shuffleTournamentService',
   'services/tournamentSignupService',

@@ -12,6 +12,7 @@ import { resetEnrollRateLimit } from '../fleet/routes';
 import { liveStateStore } from '../fleet/state';
 import { processInbound } from '../fleet/inbound';
 import { assignConfigPreview } from '../fleet/driver';
+import { scoreboardRatings } from '../../../services/scoreboardRatings';
 import type { Envelope, FleetMessage } from '../fleet/protocol/v1';
 import { FleetSendError, getCommand, sendReliable, type ReliableType } from '../fleet/reliable';
 import { scanForFailovers } from '../fleet/failover';
@@ -364,6 +365,18 @@ router.get(
       return;
     }
     res.json({ success: true, ...preview });
+  }
+);
+
+/** GET /api/test/fleet/scoreboard-rating/:slug/:playerId  what the match's Tab scoreboard shows for a player, or null. */
+router.get(
+  '/fleet/scoreboard-rating/:slug/:playerId',
+  requireAuth,
+  async (req: Request, res: Response): Promise<void> => {
+    if (!fleetTestGuard(res)) return;
+    const { slug, playerId } = req.params;
+    const shown = await scoreboardRatings(slug, [playerId]);
+    res.json({ success: true, shown: shown.get(playerId) ?? null });
   }
 );
 
