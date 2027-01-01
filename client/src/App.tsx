@@ -23,6 +23,7 @@ import TournamentPage, {
   TournamentModuleTab,
 } from './pages/TournamentPage';
 import { TopNavBar } from './components/layout/TopNavBar';
+import { TopNotices } from './components/layout/TopNotices';
 import { ModuleGlobalOverlays } from './components/layout/ModuleGlobalOverlays';
 import Home from './pages/Home';
 import { MatchmakingOverlay } from './components/matchmaking/MatchmakingOverlay';
@@ -777,15 +778,17 @@ export default function App() {
           <AuthProvider>
             <SnackbarProvider>
               <PageHeaderProvider>
-                {/* Rendered above every route: impersonation applies app-wide,
-                  including the public/player-facing pages it exists to test. */}
-                <ImpersonationBanner />
-                {/* A paid license that isn't paid: a warning for admins, then the "expired" page for everyone. */}
-                <LicenseGate />
-                {/* Admins on another address than FRONTEND_BASE_URL (e.g. by IP). */}
-                <AddressMismatchBanner />
-                {/* Players: link your Discord, or join the server (the Discord add-on). */}
-                <DiscordNotice />
+                <TopNotices>
+                  {/* Rendered above every route: impersonation applies app-wide,
+                    including the public/player-facing pages it exists to test. */}
+                  <ImpersonationBanner />
+                  {/* A paid license that isn't paid: a warning for admins, then the "expired" page for everyone. */}
+                  <LicenseGate />
+                  {/* Admins on another address than FRONTEND_BASE_URL (e.g. by IP). */}
+                  <AddressMismatchBanner />
+                  {/* Players: link your Discord, or join the server (the Discord add-on). */}
+                  <DiscordNotice />
+                </TopNotices>
                 {/* Admins choose a license before anything else, on every page. */}
                 <ReturnAfterLogin />
                 <AdminConsentRedirect />

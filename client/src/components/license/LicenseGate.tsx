@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Typography } from '@mui/material';
+import { Alert, Box, Button, Portal, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLicenseStatus } from '../../hooks/useLicenseStatus';
@@ -51,75 +51,78 @@ export function LicenseGate() {
 
   if (isExpired && !onSettings) {
     return (
-      <Box
-        role="alert"
-        data-testid="license-expired"
-        sx={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 2000,
-          bgcolor: 'background.default',
-          display: 'grid',
-          placeItems: 'center',
-          p: 3,
-        }}
-      >
+      // Out of the notices' bar (`TopNotices`), so it covers the whole page.
+      <Portal>
         <Box
+          role="alert"
+          data-testid="license-expired"
           sx={{
-            maxWidth: 460,
-            textAlign: 'center',
+            position: 'fixed',
+            inset: 0,
+            zIndex: 2000,
+            bgcolor: 'background.default',
             display: 'grid',
-            gap: 2,
-            justifyItems: 'center',
+            placeItems: 'center',
+            p: 3,
           }}
         >
-          <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
-            {elsewhere
-              ? t('licenseGate.elsewhereTitle', 'This license key is in use on another install')
-              : replaced
-                ? t('licenseGate.replacedTitle', 'This license key was replaced')
-                : t('licenseGate.expiredTitle', "This platform's license has expired")}
-          </Typography>
-          <Typography color="text.secondary">
-            {!isAdmin
-              ? t(
-                  'licenseGate.expiredPlayer',
-                  'Matches and sign-ups are paused. The organizer has been told. Check back later.'
-                )
-              : elsewhere
-                ? t(
-                    'licenseGate.elsewhereAdmin',
-                    'One license key works on one Auto Tournament install, and another install has this one. Paste this install\'s own key, or use "Move to another install" in the console. Your data is safe.'
-                  )
+          <Box
+            sx={{
+              maxWidth: 460,
+              textAlign: 'center',
+              display: 'grid',
+              gap: 2,
+              justifyItems: 'center',
+            }}
+          >
+            <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+              {elsewhere
+                ? t('licenseGate.elsewhereTitle', 'This license key is in use on another install')
                 : replaced
+                  ? t('licenseGate.replacedTitle', 'This license key was replaced')
+                  : t('licenseGate.expiredTitle', "This platform's license has expired")}
+            </Typography>
+            <Typography color="text.secondary">
+              {!isAdmin
+                ? t(
+                    'licenseGate.expiredPlayer',
+                    'Matches and sign-ups are paused. The organizer has been told. Check back later.'
+                  )
+                : elsewhere
                   ? t(
-                      'licenseGate.replacedAdmin',
-                      'A new key was made for this license in the console, so the old one has stopped. Paste the new key in the license settings. Your data is safe.'
+                      'licenseGate.elsewhereAdmin',
+                      'One license key works on one Auto Tournament install, and another install has this one. Paste this install\'s own key, or use "Move to another install" in the console. Your data is safe.'
                     )
-                  : t(
-                      'licenseGate.expiredAdmin',
-                      'The license payment is overdue, so the platform has stopped. Paying turns it back on right away. Your data is safe.'
-                    )}
-          </Typography>
-          {isAdmin && (
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'center' }}>
-              <Button
-                variant="contained"
-                href={elsewhere || replaced ? LICENSES_URL : CONSOLE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {elsewhere || replaced
-                  ? t('licenseGate.openConsole', 'Open the console ↗')
-                  : t('licenseGate.pay', 'Pay in the console ↗')}
-              </Button>
-              <Button variant="outlined" href="/manage/settings/license">
-                {t('licenseGate.settings', 'License settings')}
-              </Button>
-            </Box>
-          )}
+                  : replaced
+                    ? t(
+                        'licenseGate.replacedAdmin',
+                        'A new key was made for this license in the console, so the old one has stopped. Paste the new key in the license settings. Your data is safe.'
+                      )
+                    : t(
+                        'licenseGate.expiredAdmin',
+                        'The license payment is overdue, so the platform has stopped. Paying turns it back on right away. Your data is safe.'
+                      )}
+            </Typography>
+            {isAdmin && (
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'center' }}>
+                <Button
+                  variant="contained"
+                  href={elsewhere || replaced ? LICENSES_URL : CONSOLE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {elsewhere || replaced
+                    ? t('licenseGate.openConsole', 'Open the console ↗')
+                    : t('licenseGate.pay', 'Pay in the console ↗')}
+                </Button>
+                <Button variant="outlined" href="/manage/settings/license">
+                  {t('licenseGate.settings', 'License settings')}
+                </Button>
+              </Box>
+            )}
+          </Box>
         </Box>
-      </Box>
+      </Portal>
     );
   }
 

@@ -24,6 +24,20 @@ test(
     await expect(banner).toContainText('127.0.0.1');
     await expect(banner).toContainText('localhost');
 
+    // It stays at the top while the page scrolls, with the top bar right below it.
+    await page.goto(`${byIp.origin}/tournaments`);
+    await expect(banner).toBeVisible({ timeout: 15000 });
+    await page.getByTestId('top-nav').evaluate((nav) => {
+      nav.parentElement!.parentElement!.style.minHeight = '3000px';
+    });
+    await page.evaluate(() => window.scrollTo(0, 800));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+    const bannerBox = (await banner.boundingBox())!;
+    const navBox = (await page.getByTestId('top-nav').boundingBox())!;
+    expect(bannerBox.y).toBeGreaterThanOrEqual(0);
+    expect(navBox.y).toBeGreaterThanOrEqual(bannerBox.y + bannerBox.height);
+    expect(navBox.y).toBeLessThan(bannerBox.y + bannerBox.height + 40);
+
     await ensureSignedIn(page);
     await page.goto('/manage');
     await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
