@@ -2717,12 +2717,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Werk je HUD bij",
-      "body": "De HUD in het spel is een addon uit de Steam Workshop. CS2 houdt hem alleen bij als je erop geabonneerd bent.",
-      "step1": "Abonneer je op Auto Tournament HUD in de Workshop.",
+      "body": "CS2 haalt de nieuwe versie niet altijd zelf op. Opnieuw abonneren doet dat wel.",
+      "step1": "<b>Sluit CS2.</b>",
       "openSteam": "Openen in Steam",
       "openWeb": "Workshoppagina",
-      "step2": "Wacht tot Steam klaar is met downloaden.",
-      "step3": "Start CS2 opnieuw en maak weer verbinding met de server."
+      "step2": "<b>Zeg je abonnement</b> op Auto Tournament HUD <b>op</b> en <b>abonneer</b> je daarna opnieuw. Nieuw hier? Dan alleen abonneren.",
+      "step3": "<b>Wacht een paar seconden</b> terwijl Steam hem downloadt.",
+      "step4": "<b>Start CS2</b> en ga naar de server."
     },
     "connect": {
       "menu": "Kan niet verbinden",

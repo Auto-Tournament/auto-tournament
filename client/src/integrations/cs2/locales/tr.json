@@ -2712,12 +2712,13 @@
     "hud": {
       "menu": "HUD",
       "title": "HUD'unu güncelle",
-      "body": "Oyundaki HUD bir Steam Atölyesi eklentisidir. CS2 onu yalnızca abone olduysan günceller.",
-      "step1": "Atölye'de Auto Tournament HUD'a abone ol.",
+      "body": "CS2 yeni sürümü her zaman kendi indirmez. Yeniden abone olunca indirir.",
+      "step1": "<b>CS2'yi kapat.</b>",
       "openSteam": "Steam'de aç",
       "openWeb": "Atölye sayfası",
-      "step2": "Steam'in indirmeyi bitirmesini bekle.",
-      "step3": "CS2'yi yeniden başlat ve sunucuya tekrar bağlan."
+      "step2": "Auto Tournament HUD <b>aboneliğinden çık</b>, sonra yeniden <b>abone ol</b>. İlk kez mi buradasın? Yalnızca abone ol.",
+      "step3": "Steam indirirken <b>birkaç saniye bekle</b>.",
+      "step4": "<b>CS2'yi başlat</b> ve sunucuya katıl."
     },
     "connect": {
       "menu": "Bağlanamıyorum",

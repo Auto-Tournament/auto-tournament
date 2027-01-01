@@ -2712,12 +2712,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Frissítsd a HUD-ot",
-      "body": "A játékbeli HUD egy Steam Műhely-kiegészítő. A CS2 csak akkor frissíti, ha feliratkoztál rá.",
-      "step1": "Iratkozz fel az Auto Tournament HUD-ra a Műhelyben.",
+      "body": "A CS2 nem mindig tölti le magától az új verziót. Ha újra feliratkozol, letölti.",
+      "step1": "<b>Zárd be a CS2-t.</b>",
       "openSteam": "Megnyitás a Steamben",
       "openWeb": "Műhely oldal",
-      "step2": "Várd meg, amíg a Steam letölti.",
-      "step3": "Indítsd újra a CS2-t, és csatlakozz újra a szerverhez."
+      "step2": "<b>Iratkozz le</b> az Auto Tournament HUD-ról, majd <b>iratkozz fel</b> újra. Most vagy itt először? Csak iratkozz fel.",
+      "step3": "<b>Várj néhány másodpercet</b>, amíg a Steam letölti.",
+      "step4": "<b>Indítsd el a CS2-t</b>, és csatlakozz a szerverhez."
     },
     "connect": {
       "menu": "Nem tudok csatlakozni",

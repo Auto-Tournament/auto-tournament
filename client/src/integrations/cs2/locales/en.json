@@ -2712,12 +2712,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Update your HUD",
-      "body": "The in-game HUD is a Steam Workshop addon. CS2 only keeps it up to date if you're subscribed to it.",
-      "step1": "Subscribe to the Auto Tournament HUD in the Workshop.",
+      "body": "CS2 doesn't always fetch the new version by itself. Subscribing again does it.",
+      "step1": "<b>Close CS2.</b>",
       "openSteam": "Open in Steam",
       "openWeb": "Workshop page",
-      "step2": "Wait for Steam to finish downloading it.",
-      "step3": "Restart CS2 and join the server again."
+      "step2": "<b>Unsubscribe</b> from the Auto Tournament HUD, then <b>subscribe</b> again. New here? Just subscribe.",
+      "step3": "<b>Wait a few seconds</b> while Steam downloads it.",
+      "step4": "<b>Start CS2</b> and join the server."
     },
     "connect": {
       "menu": "Can't connect",

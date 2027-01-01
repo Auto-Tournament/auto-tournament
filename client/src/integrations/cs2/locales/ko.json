@@ -2712,12 +2712,13 @@
     "hud": {
       "menu": "HUD",
       "title": "HUD 업데이트",
-      "body": "게임 속 HUD는 Steam 창작마당 애드온입니다. CS2는 구독한 경우에만 이를 업데이트합니다.",
-      "step1": "창작마당에서 Auto Tournament HUD를 구독하세요.",
+      "body": "CS2가 새 버전을 항상 알아서 받지는 않습니다. 다시 구독하면 받습니다.",
+      "step1": "<b>CS2를 종료하세요.</b>",
       "openSteam": "Steam에서 열기",
       "openWeb": "창작마당 페이지",
-      "step2": "Steam이 다운로드를 마칠 때까지 기다리세요.",
-      "step3": "CS2를 다시 시작하고 서버에 다시 접속하세요."
+      "step2": "Auto Tournament HUD <b>구독을 취소</b>한 다음 다시 <b>구독</b>하세요. 처음이라면 구독만 하면 됩니다.",
+      "step3": "Steam이 다운로드하는 동안 <b>몇 초 기다리세요</b>.",
+      "step4": "<b>CS2를 실행</b>하고 서버에 접속하세요."
     },
     "connect": {
       "menu": "접속이 안 돼요",

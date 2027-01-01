@@ -2857,12 +2857,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Aktualizuj HUD",
-      "body": "HUD ve hře je doplněk ze Steam Workshopu. CS2 ho aktualizuje, jen když ho odebíráš.",
-      "step1": "Začni odebírat Auto Tournament HUD ve Workshopu.",
+      "body": "CS2 si novou verzi vždy nestáhne sám. Když ji začneš odebírat znovu, stáhne se.",
+      "step1": "<b>Zavři CS2.</b>",
       "openSteam": "Otevřít ve Steamu",
       "openWeb": "Stránka Workshopu",
-      "step2": "Počkej, až ho Steam stáhne.",
-      "step3": "Restartuj CS2 a znovu se připoj k serveru."
+      "step2": "<b>Zruš odběr</b> Auto Tournament HUD a pak ho začni <b>odebírat</b> znovu. Jsi tu poprvé? Stačí ho začít odebírat.",
+      "step3": "<b>Počkej pár sekund</b>, než ho Steam stáhne.",
+      "step4": "<b>Spusť CS2</b> a připoj se k serveru."
     },
     "connect": {
       "menu": "Nejde se připojit",

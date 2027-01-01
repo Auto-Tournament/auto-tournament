@@ -2712,12 +2712,13 @@
     "hud": {
       "menu": "HUD",
       "title": "Perbarui HUD",
-      "body": "HUD dalam game adalah addon Steam Workshop. CS2 hanya memperbaruinya jika kamu berlangganan.",
-      "step1": "Berlangganan Auto Tournament HUD di Workshop.",
+      "body": "CS2 tidak selalu mengambil versi baru sendiri. Berlangganan lagi akan mengambilnya.",
+      "step1": "<b>Tutup CS2.</b>",
       "openSteam": "Buka di Steam",
       "openWeb": "Halaman Workshop",
-      "step2": "Tunggu sampai Steam selesai mengunduhnya.",
-      "step3": "Mulai ulang CS2 dan masuk lagi ke server."
+      "step2": "<b>Berhenti berlangganan</b> Auto Tournament HUD, lalu <b>berlangganan</b> lagi. Baru di sini? Cukup berlangganan.",
+      "step3": "<b>Tunggu beberapa detik</b> sampai Steam mengunduhnya.",
+      "step4": "<b>Buka CS2</b> dan masuk ke server."
     },
     "connect": {
       "menu": "Tidak bisa terhubung",

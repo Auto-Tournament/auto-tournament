@@ -2717,12 +2717,13 @@
     "hud": {
       "menu": "HUD",
       "title": "更新你的 HUD",
-      "body": "游戏内的 HUD 是 Steam 创意工坊的插件。只有订阅后 CS2 才会自动更新它。",
-      "step1": "在创意工坊订阅 Auto Tournament HUD。",
+      "body": "CS2 不一定会自动下载新版本。重新订阅就会下载。",
+      "step1": "<b>关闭 CS2。</b>",
       "openSteam": "在 Steam 中打开",
       "openWeb": "创意工坊页面",
-      "step2": "等待 Steam 下载完成。",
-      "step3": "重启 CS2，然后重新加入服务器。"
+      "step2": "<b>取消订阅</b> Auto Tournament HUD，然后重新<b>订阅</b>。第一次使用？直接订阅即可。",
+      "step3": "<b>等待几秒</b>，让 Steam 下载。",
+      "step4": "<b>启动 CS2</b> 并加入服务器。"
     },
     "connect": {
       "menu": "无法连接",
