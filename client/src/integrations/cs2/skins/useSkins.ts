@@ -11,6 +11,9 @@ export interface OwnedSkin {
   id: number;
   weapon: string;
   weaponName: string;
+  /** 0 for an agent and for a knife without a finish (categories.ts). */
+  paintKit: number;
+  /** The finish; empty for a knife without one. */
   name: string;
   rarity: Rarity;
   imageUrl: string;

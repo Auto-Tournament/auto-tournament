@@ -583,5 +583,21 @@
       "imageMedium": "weapon_tec9_am_ossify_medium.webp",
       "imageHeavy": "weapon_tec9_am_ossify_heavy.webp"
     }
+  ],
+  "knives": [
+    {
+      "weapon": "weapon_knife_butterfly",
+      "weaponName": "Butterfly Knife",
+      "defindex": 515,
+      "rarity": "ancient",
+      "image": "weapon_knife_butterfly.webp"
+    },
+    {
+      "weapon": "weapon_knife_gut",
+      "weaponName": "Gut Knife",
+      "defindex": 506,
+      "rarity": null,
+      "image": "weapon_knife_gut.webp"
+    }
   ]
 }

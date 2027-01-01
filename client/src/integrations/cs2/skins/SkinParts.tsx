@@ -24,7 +24,7 @@ import {
 } from '../../../module-sdk';
 import { wearKey, type OwnedSkin } from './useSkins';
 import { rarityColor, priceBands, pricePosition } from './rarity';
-import { isAgent } from './categories';
+import { finishName, hasWear, skinTitle } from './categories';
 import { formatOdds } from './odds';
 import { playerInventoryPath } from './paths';
 import { getMapDisplayName } from '../maps/mapData';
@@ -205,13 +205,13 @@ export function SkinCard({
         aria-label={
           pick
             ? t(pick.picked ? 'skins.tradeUp.unpickLabel' : 'skins.tradeUp.pickLabel', {
-                name: skin.name,
+                name: finishName(skin),
               })
             : onEquip
               ? skin.equipped
-                ? t('skins.unequipLabel', { name: skin.name })
-                : t('skins.equipLabel', { name: skin.name })
-              : skin.name
+                ? t('skins.unequipLabel', { name: finishName(skin) })
+                : t('skins.equipLabel', { name: finishName(skin) })
+              : finishName(skin)
         }
         aria-pressed={pick ? pick.picked : onEquip ? skin.equipped : undefined}
         data-testid="skin-card"
@@ -250,7 +250,8 @@ export function SkinCard({
               {t('skins.stattrak')}{' '}
             </Box>
           )}
-          {skin.weaponName}
+          {/* A knife without a finish is named once, in the line below. */}
+          {skin.name ? skin.weaponName : ''}
         </Typography>
         <Typography
           sx={{
@@ -264,7 +265,7 @@ export function SkinCard({
             textOverflow: 'ellipsis',
           }}
         >
-          {skin.name}
+          {finishName(skin)}
         </Typography>
         <Box sx={{ mt: 'auto', height: 3, bgcolor: rarityColor[skin.rarity] }} />
       </ButtonBase>
@@ -325,7 +326,7 @@ export function SkinCard({
       )}
       <IconButton
         className="inspect"
-        aria-label={t('skins.inspect', { name: skin.name })}
+        aria-label={t('skins.inspect', { name: finishName(skin) })}
         onClick={() => onInspect(skin)}
         data-testid="skin-card-inspect"
         sx={{
@@ -412,9 +413,7 @@ export function SlotTile({
               }
             : undefined
         }
-        aria-label={
-          onClick ? (skin ? `${label}: ${skin.weaponName} ${skin.name}` : label) : undefined
-        }
+        aria-label={onClick ? (skin ? `${label}: ${skinTitle(skin, ' ')}` : label) : undefined}
         sx={{
           ...(onClick
             ? {
@@ -574,7 +573,7 @@ export function InspectSkinDialog({
             <Box
               component="img"
               src={skin.imageUrl}
-              alt={`${skin.weaponName} ${skin.name}`}
+              alt={skinTitle(skin, ' ')}
               sx={{ width: '100%', maxHeight: 280, objectFit: 'contain' }}
             />
           </Box>
@@ -606,15 +605,17 @@ export function InspectSkinDialog({
               </IconButton>
             </Box>
             <Box>
-              {/* An agent has no wear or pattern. */}
-              <Typography sx={{ color: color.muted }}>
-                {isAgent(skin.weapon)
-                  ? skin.weaponName
-                  : `${skin.weaponName} · ${t(`skins.wear.${wearKey(skin.float)}`)}`}
-              </Typography>
-              {!isAgent(skin.weapon) && <WearBar float={skin.float} pattern={skin.pattern} />}
+              {/* An agent and a knife without a finish have no wear or pattern; the knife is named once. */}
+              {skin.name && (
+                <Typography sx={{ color: color.muted }}>
+                  {hasWear(skin)
+                    ? `${skin.weaponName} · ${t(`skins.wear.${wearKey(skin.float)}`)}`
+                    : skin.weaponName}
+                </Typography>
+              )}
+              {hasWear(skin) && <WearBar float={skin.float} pattern={skin.pattern} />}
               <Typography sx={{ fontFamily: fontDisplay, fontSize: '2rem', fontWeight: 700 }}>
-                {skin.name}
+                {finishName(skin)}
               </Typography>
               <PriceScale price={data.price ?? null} rarity={skin.rarity} />
             </Box>

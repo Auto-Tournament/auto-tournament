@@ -36,6 +36,7 @@ import {
   fmtNum,
   fmtMoney,
 } from '../../../module-sdk';
+import { hasWear, skinTitle } from './categories';
 import { rarityColor } from './rarity';
 import { sourceLabel } from './SkinParts';
 import type { OwnedSkin, Rarity } from './useSkins';
@@ -73,7 +74,7 @@ const WEARS = [
 ] as const;
 
 const entryLabel = (e: CatalogEntry) =>
-  `${e.weaponName} · ${e.name}${e.variant ? ` (${e.variant})` : ''}`;
+  `${skinTitle(e, ' · ')}${e.variant ? ` (${e.variant})` : ''}`;
 
 /**
  * Players' skins (Skins page, board 7): every player with skins first, each
@@ -246,7 +247,7 @@ export function SkinsInventoryAdmin({ onChanged }: { onChanged?: () => void }) {
                         color: p.best ? rarityColor[p.best.rarity] : color.muted,
                       }}
                     >
-                      {p.best ? `${p.best.weaponName} | ${p.best.name}` : t('skins.emptyTheirs')}
+                      {p.best ? skinTitle(p.best) : t('skins.emptyTheirs')}
                     </Typography>
                   </Box>
                   <CaretDownIcon
@@ -336,7 +337,7 @@ export function SkinsInventoryAdmin({ onChanged }: { onChanged?: () => void }) {
                         />
                         <Box sx={{ minWidth: 0 }}>
                           <Typography noWrap fontWeight={600}>
-                            {skin.weaponName} · {skin.name}
+                            {skinTitle(skin, ' · ')}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
                             {t(`skins.rarity.${skin.rarity}`)}
@@ -350,7 +351,7 @@ export function SkinsInventoryAdmin({ onChanged }: { onChanged?: () => void }) {
                             fontVariantNumeric: 'tabular-nums',
                           }}
                         >
-                          {fmtNum(skin.float, 4)} · #{skin.pattern}
+                          {hasWear(skin) && `${fmtNum(skin.float, 4)} · #${skin.pattern}`}
                         </Typography>
                         <Typography
                           variant="body2"
@@ -395,7 +396,7 @@ export function SkinsInventoryAdmin({ onChanged }: { onChanged?: () => void }) {
         message={
           removing
             ? t('skins.admin.inv.removeQuestion', {
-                skin: `${removing.weaponName} · ${removing.name}`,
+                skin: skinTitle(removing, ' · '),
                 player: openPlayer?.name ?? '',
               })
             : ''
@@ -468,8 +469,10 @@ function GiveSkinDialog({
       .catch(() => setPhases([]));
   };
 
-  const floatNumber = float.trim() === '' ? null : Number(float);
-  const patternNumber = pattern.trim() === '' ? null : Number(pattern);
+  // A knife without a finish and an agent have no float or pattern to set.
+  const worn = !skin || hasWear(skin);
+  const floatNumber = !worn || float.trim() === '' ? null : Number(float);
+  const patternNumber = !worn || pattern.trim() === '' ? null : Number(pattern);
   const floatBad =
     floatNumber !== null && (!Number.isFinite(floatNumber) || floatNumber < 0 || floatNumber > 1);
   const patternBad =
@@ -593,66 +596,68 @@ function GiveSkinDialog({
           </Box>
         )}
 
-        <Box>
-          <Typography variant="body2" color="text.secondary" gutterBottom>
-            {t('skins.admin.inv.wear')}
-          </Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-            {WEARS.map((w) => {
-              const active =
-                floatNumber !== null &&
-                floatNumber >= w.min &&
-                floatNumber < (w.max === 1 ? 1.0001 : w.max);
-              return (
-                <Chip
-                  key={w.key}
-                  label={t(`skins.admin.inv.wears.${w.key}`)}
-                  onClick={() => setFloat((w.min + Math.random() * (w.max - w.min)).toFixed(6))}
-                  color={active ? 'primary' : 'default'}
-                  variant={active ? 'filled' : 'outlined'}
-                />
-              );
-            })}
+        {worn && (
+          <Box>
+            <Typography variant="body2" color="text.secondary" gutterBottom>
+              {t('skins.admin.inv.wear')}
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
+              {WEARS.map((w) => {
+                const active =
+                  floatNumber !== null &&
+                  floatNumber >= w.min &&
+                  floatNumber < (w.max === 1 ? 1.0001 : w.max);
+                return (
+                  <Chip
+                    key={w.key}
+                    label={t(`skins.admin.inv.wears.${w.key}`)}
+                    onClick={() => setFloat((w.min + Math.random() * (w.max - w.min)).toFixed(6))}
+                    color={active ? 'primary' : 'default'}
+                    variant={active ? 'filled' : 'outlined'}
+                  />
+                );
+              })}
+            </Box>
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <TextField
+                size="small"
+                type="number"
+                label={t('skins.admin.inv.float')}
+                value={float}
+                onChange={(e) => setFloat(e.target.value)}
+                placeholder={t('skins.admin.random')}
+                error={floatBad}
+                helperText={floatBad ? t('skins.admin.inv.floatBad') : ' '}
+                inputProps={{ min: 0, max: 1, step: 0.0001, 'data-testid': 'skins-give-float' }}
+                InputLabelProps={{ shrink: true }}
+                sx={{ width: 180 }}
+              />
+              <TextField
+                size="small"
+                type="number"
+                label={t('skins.admin.inv.pattern')}
+                value={pattern}
+                onChange={(e) => setPattern(e.target.value)}
+                placeholder={t('skins.admin.random')}
+                error={patternBad}
+                helperText={patternBad ? t('skins.admin.inv.patternBad') : ' '}
+                inputProps={{ min: 0, max: 1000, step: 1, 'data-testid': 'skins-give-pattern' }}
+                InputLabelProps={{ shrink: true }}
+                sx={{ width: 160 }}
+              />
+              <Button
+                startIcon={<DiceFiveIcon size={16} />}
+                onClick={() => setPattern(String(Math.floor(Math.random() * 1001)))}
+                sx={{ mt: 0.25 }}
+              >
+                {t('skins.admin.inv.rollPattern')}
+              </Button>
+            </Box>
+            <Typography variant="caption" color="text.secondary">
+              {t('skins.admin.inv.emptyRolls')}
+            </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-            <TextField
-              size="small"
-              type="number"
-              label={t('skins.admin.inv.float')}
-              value={float}
-              onChange={(e) => setFloat(e.target.value)}
-              placeholder={t('skins.admin.random')}
-              error={floatBad}
-              helperText={floatBad ? t('skins.admin.inv.floatBad') : ' '}
-              inputProps={{ min: 0, max: 1, step: 0.0001, 'data-testid': 'skins-give-float' }}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: 180 }}
-            />
-            <TextField
-              size="small"
-              type="number"
-              label={t('skins.admin.inv.pattern')}
-              value={pattern}
-              onChange={(e) => setPattern(e.target.value)}
-              placeholder={t('skins.admin.random')}
-              error={patternBad}
-              helperText={patternBad ? t('skins.admin.inv.patternBad') : ' '}
-              inputProps={{ min: 0, max: 1000, step: 1, 'data-testid': 'skins-give-pattern' }}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: 160 }}
-            />
-            <Button
-              startIcon={<DiceFiveIcon size={16} />}
-              onClick={() => setPattern(String(Math.floor(Math.random() * 1001)))}
-              sx={{ mt: 0.25 }}
-            >
-              {t('skins.admin.inv.rollPattern')}
-            </Button>
-          </Box>
-          <Typography variant="caption" color="text.secondary">
-            {t('skins.admin.inv.emptyRolls')}
-          </Typography>
-        </Box>
+        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{t('common.cancel')}</Button>

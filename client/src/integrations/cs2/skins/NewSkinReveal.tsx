@@ -25,7 +25,7 @@ import {
   type OwnedSkin,
 } from './useSkins';
 import { rarityColor } from './rarity';
-import { isAgent } from './categories';
+import { hasWear, isAgent, skinTitle } from './categories';
 
 const { color } = tokens;
 
@@ -329,7 +329,7 @@ function Reveal() {
               letterSpacing: '-0.02em',
             }}
           >
-            {skin.weaponName} · {skin.name}
+            {skinTitle(skin, ' · ')}
           </Typography>
           {skin.sourceLabel && (
             <Typography sx={{ color: color.muted }}>{sourceLabel(skin.sourceLabel)}</Typography>
@@ -373,12 +373,12 @@ function Reveal() {
           <Box
             component="img"
             src={skin.imageUrl}
-            alt={`${skin.weaponName} ${skin.name}`}
+            alt={skinTitle(skin, ' ')}
             sx={{ position: 'relative', width: '75%', height: '75%', objectFit: 'contain' }}
           />
         </Box>
         <Box sx={{ width: '100%', maxWidth: 360 }}>
-          {!isAgent(skin.weapon) && (
+          {hasWear(skin) && (
             <>
               <Typography sx={{ fontSize: '0.875rem', color: color.muted, textAlign: 'center' }}>
                 {t(`skins.wear.${wearKey(skin.float)}`)}
@@ -534,7 +534,7 @@ function DropToast({
   const said = choice ? text(choice) : null;
   const tone = said?.tone ?? (skin ? rarityColor[skin.rarity] : null) ?? color.accent;
   const rarity = said?.rarity ?? skin?.rarity ?? 'common';
-  const title = said?.title ?? `${skin?.weaponName ?? ''} | ${skin?.name ?? ''}`;
+  const title = said?.title ?? (skin ? skinTitle(skin) : '');
   const line = said?.line ?? t('skins.toastNew');
   return (
     <Box

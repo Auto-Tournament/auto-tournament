@@ -19,6 +19,7 @@ import {
   fmtNum,
 } from '../../../module-sdk';
 import { skinPaths } from './paths';
+import { skinTitle } from './categories';
 import { rarityColor } from './rarity';
 
 const { color } = tokens;
@@ -135,7 +136,7 @@ export function TournamentPrizeCards({ tournamentId }: { tournamentId: number })
           {r.choosing
             ? t('skins.prizeCard.pickTitle', { rarity: rarity ? t(`skins.rarity.${rarity}`) : '' })
             : r.skin
-              ? `${r.skin.weaponName} | ${r.skin.name}`
+              ? skinTitle(r.skin)
               : ''}
         </Typography>
         <Typography sx={{ color: color.ink2 }}>

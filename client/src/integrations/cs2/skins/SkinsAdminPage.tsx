@@ -45,6 +45,7 @@ import {
   SegmentedControl,
   fmtPercent,
 } from '../../../module-sdk';
+import { skinTitle } from './categories';
 import { rarityColor } from './rarity';
 import { SkinsInventoryAdmin } from './SkinsInventoryAdmin';
 import { GiveDropsAdmin } from './GiveDropsAdmin';
@@ -115,7 +116,8 @@ function RewardRow({ reward, onChange }: { reward: Reward; onChange: (r: Reward)
     const id = window.setTimeout(() => {
       api
         .get<{ skins: CatalogSkin[] }>(`/api/skins/admin/catalog?q=${encodeURIComponent(query)}`)
-        .then((r) => !cancelled && setOptions(r.skins ?? []))
+        // A knife without a finish (no name) is no prize: only an admin gives one.
+        .then((r) => !cancelled && setOptions((r.skins ?? []).filter((s) => s.name)))
         .catch(() => undefined);
     }, 250);
     return () => {
@@ -833,11 +835,7 @@ export function SkinsAdminPage() {
         <Stat
           small
           label={t('skins.admin.stats.rarest')}
-          value={
-            stats?.rarest
-              ? `${stats.rarest.weaponName} | ${stats.rarest.name}`
-              : t('skins.admin.stats.noneYet')
-          }
+          value={stats?.rarest ? skinTitle(stats.rarest) : t('skins.admin.stats.noneYet')}
           tone={stats?.rarest ? rarityColor[stats.rarest.rarity] : color.muted}
           sub={stats?.rarest?.owner ?? ''}
         />

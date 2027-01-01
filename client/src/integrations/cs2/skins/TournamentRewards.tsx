@@ -15,6 +15,7 @@ import {
   withAlpha,
 } from '../../../module-sdk';
 import type { TournamentResultsSectionProps } from '../../types';
+import { skinTitle } from './categories';
 import { rarityColor } from './rarity';
 import type { Rarity } from './useSkins';
 import { skinCardUrl, VirtualNotice } from './SkinParts';
@@ -175,9 +176,7 @@ export function TournamentRewardsSection({ tournamentId }: TournamentResultsSect
                             overflowWrap: 'anywhere',
                           }}
                         >
-                          {r.skin
-                            ? `${r.skin.weaponName} | ${r.skin.name}`
-                            : t('skins.rewards.choosing')}
+                          {r.skin ? skinTitle(r.skin) : t('skins.rewards.choosing')}
                         </Typography>
                       </Box>
                     </Box>

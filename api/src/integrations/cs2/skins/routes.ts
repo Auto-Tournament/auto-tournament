@@ -27,7 +27,8 @@ import {
   SkinError,
   type Rarity,
   skinService,
-  variantOf,
+  isPlainKnife,
+  searchCatalog,
   type SkinsConfig,
   type DropTarget,
   MVP_PLACE,
@@ -431,8 +432,10 @@ router.get('/skin/:id', async (req, res) => {
     if (!(await skinService.config()).enabled)
       return res.status(404).json({ success: false, error: 'Skins are off' });
     const skin = await skinService.one(Number(req.params.id));
-    // The odds a drop option is this rarity, and this exact skin.
-    const rarity = (await skinService.odds()).rarities.find((r) => r.rarity === skin.skin.rarity);
+    // The odds a drop option is this rarity, and this exact skin. A knife without a finish never drops.
+    const rarity = isPlainKnife(skin.skin)
+      ? undefined
+      : (await skinService.odds()).rarities.find((r) => r.rarity === skin.skin.rarity);
     return res.json({
       success: true,
       ...skin,
@@ -669,40 +672,17 @@ router.put('/admin/config', requireAuth, async (req, res) => {
  *       - { in: query, name: q, schema: { type: string } }
  *       - { in: query, name: all, schema: { type: string, enum: ['1'] }, description: Every paint kit (each Doppler phase) instead of one per name }
  *     responses:
- *       200: { description: 'Up to 50 matching skins; knives and gloves carry priceUsd (Skinport, at most a day old)' }
+ *       200: { description: 'Up to 50 matching skins; knives and gloves carry priceUsd (Skinport, at most a day old). A knife without a finish has paintKit 0 and an empty name, and comes before its finishes.' }
  */
 router.get('/admin/catalog', requireAuth, async (req, res) => {
   try {
-    const words = String(req.query.q ?? '')
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
     // `all=1`: every paint kit, so each phase of a Doppler is its own row.
     const all = req.query.all === '1';
-    const seen = new Set<string>();
-    const skins = (await skinService.catalog())
-      .map((s) => {
-        const variant = variantOf(s.paintKitName);
-        return {
-          ...s,
-          variant,
-          imageUrl: skinImageUrl(s.image),
-        };
-      })
-      .filter((s) => {
-        const text = `${s.weaponName} ${s.name} ${s.variant ?? ''}`.toLowerCase();
-        return words.every((w) => text.includes(w));
-      })
-      .filter((s) => {
-        const key = all ? `${s.weapon}|${s.paintKit}` : `${s.weapon}|${s.name}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
+    const skins = searchCatalog(await skinService.catalog(), String(req.query.q ?? ''), all)
       .slice(0, 50)
       .map((s) => ({
         ...s,
+        imageUrl: skinImageUrl(s.image),
         priceUsd: s.price ?? null,
       }));
     return res.json({ success: true, skins });
@@ -854,7 +834,7 @@ router.delete('/admin/players/:steamId/equip/:slot', requireAuth, async (req, re
  *   post:
  *     tags: [Skins]
  *     summary: Give a player a skin
- *     description: One exact paint kit. Float and pattern are rolled when left out.
+ *     description: One exact paint kit (0 for a knife without a finish, which has no float or pattern). Float and pattern are rolled when left out.
  *     security: [{ BearerAuth: [] }]
  *     parameters:
  *       - { in: path, name: steamId, required: true, schema: { type: string } }

@@ -19,6 +19,26 @@ export function isAgent(weapon: string): boolean {
   return weapon.startsWith('customplayer_');
 }
 
+/** Whether an item is a knife without a finish. Agents have paint kit 0 too: isAgent. */
+export function isPlainKnife(skin: { weapon: string; paintKit: number }): boolean {
+  return !skin.paintKit && skinCategory(skin) === 'knives';
+}
+
+/** Whether an item has a float, a wear and a pattern: not an agent, nor a knife without a finish. */
+export function hasWear(skin: { weapon: string; paintKit: number }): boolean {
+  return !isAgent(skin.weapon) && !isPlainKnife(skin);
+}
+
+/** "AK-47 | Redline"; a knife without a finish is just "Butterfly Knife". */
+export function skinTitle(skin: { weaponName: string; name: string }, separator = ' | '): string {
+  return [skin.weaponName, skin.name].filter(Boolean).join(separator);
+}
+
+/** The name line of a card: the finish, or the knife itself when it has none. */
+export function finishName(skin: { weaponName: string; name: string }): string {
+  return skin.name || skin.weaponName;
+}
+
 const PISTOLS = [
   'glock',
   'hkp2000',

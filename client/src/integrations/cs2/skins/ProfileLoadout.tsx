@@ -14,6 +14,7 @@ import {
 } from '../../../module-sdk';
 import { useSkinsEnabled, useMySkins, type OwnedSkin, type ShowcaseItem } from './useSkins';
 import type { PlayerProfileSectionProps } from '../../types';
+import { finishName, skinTitle } from './categories';
 import { rarityColor } from './rarity';
 import { playerInventoryPath, skinPaths } from './paths';
 import { equippedFor } from './loadoutSides';
@@ -48,7 +49,7 @@ function Tile({ skin, big, onClick }: { skin: OwnedSkin; big: boolean; onClick: 
     <Box
       component="button"
       onClick={onClick}
-      aria-label={`${skin.weaponName} ${skin.name}`}
+      aria-label={skinTitle(skin, ' ')}
       sx={{
         all: 'unset',
         cursor: 'pointer',
@@ -89,7 +90,12 @@ function Tile({ skin, big, onClick }: { skin: OwnedSkin; big: boolean; onClick: 
           textAlign: big ? 'center' : 'left',
         }}
       >
-        <Typography sx={{ fontSize: '0.75rem', color: color.muted }}>{skin.weaponName}</Typography>
+        {/* A knife without a finish is named once, in the line below. */}
+        {skin.name && (
+          <Typography sx={{ fontSize: '0.75rem', color: color.muted }}>
+            {skin.weaponName}
+          </Typography>
+        )}
         <Typography
           sx={{
             fontWeight: 600,
@@ -97,7 +103,7 @@ function Tile({ skin, big, onClick }: { skin: OwnedSkin; big: boolean; onClick: 
             fontFamily: big ? fontDisplay : undefined,
           }}
         >
-          {skin.name}
+          {finishName(skin)}
         </Typography>
       </Box>
     </Box>
@@ -399,9 +405,7 @@ export function ProfileLoadout({
                   alt=""
                   sx={{ width: 64, height: 40, objectFit: 'contain' }}
                 />
-                <Typography sx={{ flex: 1, minWidth: 0 }}>
-                  {skin.weaponName} · {skin.name}
-                </Typography>
+                <Typography sx={{ flex: 1, minWidth: 0 }}>{skinTitle(skin, ' · ')}</Typography>
                 <IconButton
                   size="small"
                   aria-label={t('skins.moveUp')}
@@ -436,7 +440,7 @@ export function ProfileLoadout({
                   onClick={() => toggle(s.id)}
                   sx={{ borderRadius: radii.pill, borderColor: rarityColor[s.rarity] }}
                 >
-                  {s.weaponName} · {s.name}
+                  {skinTitle(s, ' · ')}
                 </Button>
               ))}
           </Box>
