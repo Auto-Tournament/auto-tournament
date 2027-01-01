@@ -22,7 +22,7 @@ import { emitChatMessage, emitChatTyping, matchChatPosted } from './socketServic
 import { recordAdminCall } from './adminCallService';
 import { notifyChannels } from './notifyChannels';
 import { chatLineBody } from './matchChatLines';
-import { CURRENT_MATCH_TOURNAMENT_JOIN } from '../utils/currentMatchOrder';
+import { CURRENT_MATCH_TOURNAMENT_JOIN, PLAYS_IN_CONFIG } from '../utils/currentMatchOrder';
 import type { SqlValue } from '../config/database';
 import type { Untrusted } from '../utils/untrusted';
 
@@ -392,7 +392,7 @@ export const chatService = {
          FROM matches m LEFT JOIN teams t1 ON t1.id = m.team1_id LEFT JOIN teams t2 ON t2.id = m.team2_id
          ${CURRENT_MATCH_TOURNAMENT_JOIN}
         WHERE m.status IN ('pending', 'ready', 'loaded', 'live')
-          AND (t1.players LIKE ? OR t2.players LIKE ? OR m.config LIKE ('%"' || TRIM(BOTH '%' FROM ?) || '":%'))
+          AND (t1.players LIKE ? OR t2.players LIKE ? OR ${PLAYS_IN_CONFIG})
         ORDER BY (m.status IN ('loaded', 'live')) DESC, (cmt.status IS NOT DISTINCT FROM 'setup') ASC,
                  m.id DESC LIMIT 1`,
       [like, like, like]

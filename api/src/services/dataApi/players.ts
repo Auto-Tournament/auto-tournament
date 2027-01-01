@@ -1,7 +1,11 @@
 /** Players for the Data API: looking one up, their profile, history, teams and current match. */
 import { db, type SqlValue } from '../../config/database';
 import { DEFAULT_GAME } from '../../integrations/types';
-import { CURRENT_MATCH_ORDER, CURRENT_MATCH_TOURNAMENT_JOIN } from '../../utils/currentMatchOrder';
+import {
+  CURRENT_MATCH_ORDER,
+  CURRENT_MATCH_TOURNAMENT_JOIN,
+  PLAYS_IN_CONFIG,
+} from '../../utils/currentMatchOrder';
 import { getGameRatings, getPlayerGameRatings, ratingGame } from '../gameRatings';
 import { isoDate, listOf, notFound, REGION, skillLevel, type Page } from './format';
 import { loadMatchFacts, type MatchFacts, type MatchRow } from './matchFacts';
@@ -169,7 +173,7 @@ export async function currentMatchOf(playerId: string): Promise<MatchFacts | nul
       WHERE m.status IN ('pending', 'ready', 'loaded', 'live')
         AND (cmt.status IS NULL OR cmt.status <> 'setup')
         AND (t1.players LIKE '%"' || ? || '"%' OR t2.players LIKE '%"' || ? || '"%'
-             OR m.config LIKE '%"' || ? || '"%')
+             OR ${PLAYS_IN_CONFIG})
       ORDER BY ${CURRENT_MATCH_ORDER}, m.id DESC LIMIT 5`,
     [playerId, playerId, playerId]
   );

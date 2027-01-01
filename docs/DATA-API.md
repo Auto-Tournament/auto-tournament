@@ -1,6 +1,13 @@
 # Data API
 
-`/api/data/v4` has the paths and field names of [FACEIT's Data API v4](https://docs.faceit.com/docs/data-api/data), so a stats site, overlay or bot written for FACEIT can read an Auto Tournament site instead. Change the base URL from `https://open.faceit.com/data/v4` to `https://<your site>/api/data/v4` and use a token from your site. Every endpoint is in [API-REFERENCE.md](API-REFERENCE.md).
+**Already have a tool made for FACEIT? Point it at your own site.** `/api/data/v4` has the same paths and field names as [FACEIT's Data API v4](https://docs.faceit.com/docs/data-api/data), so you change two things and keep the rest:
+
+| Setting  | FACEIT                            | Your site                         |
+| -------- | --------------------------------- | --------------------------------- |
+| Base URL | `https://open.faceit.com/data/v4` | `https://<your site>/api/data/v4` |
+| API key  | your FACEIT key                   | a read-only token from your site  |
+
+It works for what a stats site, overlay or bot reads: players, matches, teams, tournaments, stats and rankings. Some things can't be the same, mostly because ids are Steam IDs here: see [what is different](#what-is-different-from-faceit). Every endpoint is in [API-REFERENCE.md](API-REFERENCE.md).
 
 ```bash
 curl -H "Authorization: Bearer <token>" "https://<your site>/api/data/v4/players?nickname=Nova"
