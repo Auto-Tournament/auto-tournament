@@ -48,7 +48,11 @@ import {
 } from '../services/playerModeration';
 import type { Actor } from '../services/matchHolds';
 import { PresetAccountError, presetAccounts } from '../services/gameAccounts';
-import { CURRENT_MATCH_ORDER, CURRENT_MATCH_TOURNAMENT_JOIN } from '../utils/currentMatchOrder';
+import {
+  CURRENT_MATCH_ORDER,
+  CURRENT_MATCH_TOURNAMENT_JOIN,
+  PLAYS_IN_CONFIG,
+} from '../utils/currentMatchOrder';
 
 function actorOf(req: Request): Actor {
   const id = requestActorId(req) ?? 'admin';
@@ -524,7 +528,7 @@ export async function matchNowPath(steamId: string): Promise<string | null> {
        LEFT JOIN teams t2 ON m.team2_id = t2.id
        ${CURRENT_MATCH_TOURNAMENT_JOIN}
       WHERE m.status IN ('pending', 'ready', 'loaded', 'live')
-        AND ((t1.players LIKE ? ESCAPE '\\') OR (t2.players LIKE ? ESCAPE '\\') OR (m.config LIKE ('%"' || TRIM(BOTH '%' FROM ?) || '":%')))
+        AND ((t1.players LIKE ? ESCAPE '\\') OR (t2.players LIKE ? ESCAPE '\\') OR (${PLAYS_IN_CONFIG}))
       ORDER BY ${CURRENT_MATCH_ORDER}
       LIMIT 1`,
     [like, like, like, like]
@@ -612,7 +616,7 @@ router.get('/me/match-status', async (req: Request, res: Response) => {
          AND (
            (t1.players LIKE ? ESCAPE '\\')
            OR (t2.players LIKE ? ESCAPE '\\')
-           OR (m.config LIKE ('%"' || TRIM(BOTH '%' FROM ?) || '":%'))
+           OR (${PLAYS_IN_CONFIG})
          )
        ORDER BY m.loaded_at DESC
        LIMIT 1`,
@@ -634,7 +638,7 @@ router.get('/me/match-status', async (req: Request, res: Response) => {
            AND (
              (t1.players LIKE ? ESCAPE '\\')
              OR (t2.players LIKE ? ESCAPE '\\')
-             OR (m.config LIKE ('%"' || TRIM(BOTH '%' FROM ?) || '":%'))
+             OR (${PLAYS_IN_CONFIG})
            )
          ORDER BY ${CURRENT_MATCH_ORDER}
          LIMIT 1`,
@@ -1069,7 +1073,7 @@ router.get('/:playerId/current-match', async (req: Request, res: Response) => {
         AND (
           (t1.players LIKE ? ESCAPE '\\')
           OR (t2.players LIKE ? ESCAPE '\\')
-          OR (m.config LIKE ('%"' || TRIM(BOTH '%' FROM ?) || '":%'))
+          OR (${PLAYS_IN_CONFIG})
         )
       ORDER BY m.loaded_at DESC
       LIMIT 1`,
@@ -1105,7 +1109,7 @@ router.get('/:playerId/current-match', async (req: Request, res: Response) => {
           AND (
             (t1.players LIKE ? ESCAPE '\\')
             OR (t2.players LIKE ? ESCAPE '\\')
-            OR (m.config LIKE ('%"' || TRIM(BOTH '%' FROM ?) || '":%'))
+            OR (${PLAYS_IN_CONFIG})
           )
         ORDER BY ${CURRENT_MATCH_ORDER}
         LIMIT 1`,

@@ -73,6 +73,7 @@ Full docs at **[docs.autotournament.gg](https://docs.autotournament.gg)**.
 
 - [API reference](docs/API-REFERENCE.md) and [OpenAPI spec](docs/openapi.json), generated from the code
 - [Webhooks](docs/WEBHOOKS.md)
+- [Data API](docs/DATA-API.md), with the same paths and fields as FACEIT's
 - [Example Discord bot](examples/discord-bot/README.md)
 - [Translating](TRANSLATING.md)
 

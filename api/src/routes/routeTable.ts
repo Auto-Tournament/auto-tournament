@@ -35,6 +35,11 @@ import matchCheckInRoutes from './matchCheckIns';
 import teamStatsRoutes from './teamStats';
 import teamDirectoryRoutes from './teamDirectory';
 import searchRoutes from './search';
+import dataMatchesRoutes from './dataMatches';
+import dataPlayersRoutes from './dataPlayers';
+import dataTeamsRoutes from './dataTeams';
+import dataCompetitionsRoutes from './dataCompetitions';
+import dataCatalogRoutes from './dataCatalog';
 import highlightsRoutes from './highlights';
 import settingsRoutes from './settings';
 import signInProvidersRoutes from './signInProviders';
@@ -360,6 +365,41 @@ const coreRoutes: MountedRouter[] = [
     title: 'Integrations: teams',
     description:
       "Teams API for integrators: idempotent upsert of teams by the integrator's own externalId (single and batch), and reads by externalId. Integrator token (API_TOKENS_INTEGRATOR), admin token or admin session. See docs/WEBHOOKS.md.",
+  },
+  {
+    prefix: '/api/data/v4/matches',
+    router: dataMatchesRoutes,
+    title: 'Data API: matches',
+    description:
+      "Matches and their statistics with the paths and field names of FACEIT's Data API v4 (docs/DATA-API.md). Admin or read-only token, or admin session.",
+  },
+  {
+    prefix: '/api/data/v4/players',
+    router: dataPlayersRoutes,
+    title: 'Data API: players',
+    description:
+      "Players, their history, statistics, teams and current match, as FACEIT's Data API v4 has them (docs/DATA-API.md).",
+  },
+  {
+    prefix: '/api/data/v4/teams',
+    router: dataTeamsRoutes,
+    title: 'Data API: teams',
+    description:
+      "Teams, their record and tournaments, as FACEIT's Data API v4 has them (docs/DATA-API.md).",
+  },
+  {
+    prefix: '/api/data/v4',
+    router: dataCompetitionsRoutes,
+    title: 'Data API: competitions',
+    description:
+      "Championships, tournaments and their leaderboards, as FACEIT's Data API v4 has them (docs/DATA-API.md).",
+  },
+  {
+    prefix: '/api/data/v4',
+    router: dataCatalogRoutes,
+    title: 'Data API: rankings, games and search',
+    description:
+      "Rankings, games, matchmaking, the organizer and search, as FACEIT's Data API v4 has them (docs/DATA-API.md). Answers every other Data API path with 404.",
   },
   {
     prefix: '/api/experimental',

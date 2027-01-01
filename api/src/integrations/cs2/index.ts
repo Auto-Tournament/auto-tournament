@@ -635,6 +635,11 @@ export const cs2Integration: GameIntegration<Cs2Data> = {
     );
   },
 
+  async playerMapStats(of) {
+    const { playerMapStats } = await import('./playerMapStats');
+    return playerMapStats(of);
+  },
+
   playerStatsColumns: cs2PlayerStatsColumns,
   playerStatsMetrics: cs2PlayerStatsMetrics,
 

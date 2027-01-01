@@ -27,3 +27,13 @@ export const CURRENT_MATCH_ORDER = `CASE
     WHEN m.veto_state IS NOT NULL AND m.veto_state NOT LIKE '%"status":"completed"%' THEN 1
     ELSE 2
   END ASC, m.round ASC, m.match_number ASC`;
+
+/**
+ * SQL: the player (one `?`, a Steam ID, `%` around it allowed) is in a lineup of the match's
+ * stored config. A roster there is a list of `{"steamid": "…"}` or an object keyed by Steam ID.
+ * The config also lists the match's admins, as plain strings: those are not in the match.
+ */
+export const PLAYS_IN_CONFIG = `m.config LIKE ANY (
+    SELECT REPLACE(form.roster, 'ID', TRIM(BOTH '%' FROM ?))
+      FROM (VALUES ('%"ID":%'), ('%"steamid":"ID"%')) AS form(roster)
+  )`;

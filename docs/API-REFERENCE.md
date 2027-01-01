@@ -11,7 +11,7 @@
 
 # API reference
 
-Every endpoint this API serves — 785 of them, 490 behind auth —
+Every endpoint this API serves — 834 of them, 539 behind auth —
 read directly from the routers rather than written down, so it cannot drift.
 
 For *how* to authenticate a bot or script, and a task-oriented tour of the
@@ -1253,6 +1253,90 @@ Teams API for integrators: idempotent upsert of teams by the integrator's own ex
 | `POST` | `/api/integrations/teams/batch` | integrator token or admin |
 | `GET` | `/api/integrations/teams/:externalId` | integrator token or admin |
 | `PUT` | `/api/integrations/teams/:externalId` | integrator token or admin |
+
+### Data API: matches
+
+Matches and their statistics with the paths and field names of FACEIT's Data API v4 (docs/DATA-API.md). Admin or read-only token, or admin session.
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| `GET` | `/api/data/v4/matches` | admin |
+| `GET` | `/api/data/v4/matches/:matchId` | admin |
+| `GET` | `/api/data/v4/matches/:matchId/stats` | admin |
+
+### Data API: players
+
+Players, their history, statistics, teams and current match, as FACEIT's Data API v4 has them (docs/DATA-API.md).
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| `GET` | `/api/data/v4/players` | admin |
+| `GET` | `/api/data/v4/players/:playerId` | admin |
+| `GET` | `/api/data/v4/players/:playerId/bans` | admin |
+| `GET` | `/api/data/v4/players/:playerId/matches/current` | admin |
+| `GET` | `/api/data/v4/players/:playerId/history` | admin |
+| `GET` | `/api/data/v4/players/:playerId/hubs` | admin |
+| `GET` | `/api/data/v4/players/:playerId/teams` | admin |
+| `GET` | `/api/data/v4/players/:playerId/tournaments` | admin |
+| `GET` | `/api/data/v4/players/:playerId/stats/:gameId` | admin |
+| `GET` | `/api/data/v4/players/:playerId/games/:gameId/stats` | admin |
+
+### Data API: teams
+
+Teams, their record and tournaments, as FACEIT's Data API v4 has them (docs/DATA-API.md).
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| `GET` | `/api/data/v4/teams/:teamId` | admin |
+| `GET` | `/api/data/v4/teams/:teamId/stats/:gameId` | admin |
+| `GET` | `/api/data/v4/teams/:teamId/tournaments` | admin |
+
+### Data API: competitions
+
+Championships, tournaments and their leaderboards, as FACEIT's Data API v4 has them (docs/DATA-API.md).
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| `GET` | `/api/data/v4/championships` | admin |
+| `GET` | `/api/data/v4/championships/:championshipId` | admin |
+| `GET` | `/api/data/v4/championships/:championshipId/matches` | admin |
+| `GET` | `/api/data/v4/championships/:championshipId/results` | admin |
+| `GET` | `/api/data/v4/championships/:championshipId/subscriptions` | admin |
+| `GET` | `/api/data/v4/tournaments` | admin |
+| `GET` | `/api/data/v4/tournaments/:tournamentId` | admin |
+| `GET` | `/api/data/v4/tournaments/:tournamentId/brackets` | admin |
+| `GET` | `/api/data/v4/tournaments/:tournamentId/matches` | admin |
+| `GET` | `/api/data/v4/tournaments/:tournamentId/teams` | admin |
+| `GET` | `/api/data/v4/leaderboards/championships/:championshipId` | admin |
+| `GET` | `/api/data/v4/leaderboards/championships/:championshipId/groups/:group` | admin |
+| `GET` | `/api/data/v4/leaderboards/:leaderboardId` | admin |
+
+### Data API: rankings, games and search
+
+Rankings, games, matchmaking, the organizer and search, as FACEIT's Data API v4 has them (docs/DATA-API.md). Answers every other Data API path with 404.
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| `GET` | `/api/data/v4/rankings/games/:gameId/regions/:region` | admin |
+| `GET` | `/api/data/v4/rankings/games/:gameId/regions/:region/players/:playerId` | admin |
+| `GET` | `/api/data/v4/games` | admin |
+| `GET` | `/api/data/v4/games/:gameId` | admin |
+| `GET` | `/api/data/v4/games/:gameId/parent` | admin |
+| `GET` | `/api/data/v4/games/:gameId/matchmakings` | admin |
+| `GET` | `/api/data/v4/matchmakings/:matchmakingId` | admin |
+| `GET` | `/api/data/v4/organizers` | admin |
+| `GET` | `/api/data/v4/organizers/:organizerId` | admin |
+| `GET` | `/api/data/v4/organizers/:organizerId/championships` | admin |
+| `GET` | `/api/data/v4/organizers/:organizerId/games` | admin |
+| `GET` | `/api/data/v4/organizers/:organizerId/hubs` | admin |
+| `GET` | `/api/data/v4/organizers/:organizerId/tournaments` | admin |
+| `GET` | `/api/data/v4/search/championships` | admin |
+| `GET` | `/api/data/v4/search/tournaments` | admin |
+| `GET` | `/api/data/v4/search/players` | admin |
+| `GET` | `/api/data/v4/search/teams` | admin |
+| `GET` | `/api/data/v4/search/organizers` | admin |
+| `GET` | `/api/data/v4/search/hubs` | admin |
+| `GET` | `/api/data/v4/search/clans` | admin |
 
 ### Experimental features
 

@@ -372,6 +372,24 @@ async function reportTournamentPlacements(
   tournamentId: number,
   tournament: DbTournamentRow
 ): Promise<void> {
+  const places = await tournamentPlaces(tournamentId, tournament);
+  if (places.length > 0) await awardTeamPlaces(tournamentId, tournament, places);
+}
+
+export interface TeamPlace {
+  place: 1 | 2 | 3 | 4;
+  teamId: string | null;
+}
+
+/**
+ * The first four teams of a finished tournament, as far as its format decides
+ * them (single elimination without a third-place match: the first two). Empty
+ * for a shuffle, which places players.
+ */
+export async function tournamentPlaces(
+  tournamentId: number,
+  tournament: Pick<DbTournamentRow, 'type'>
+): Promise<TeamPlace[]> {
   if (tournament.type === 'round_robin' || tournament.type === 'swiss') {
     // The standings' top three teams (the same order the bracket shows).
     const entries =
@@ -382,19 +400,17 @@ async function reportTournamentPlacements(
         : await (
             await import('../services/swissProgressionService')
           ).getSwissStandingEntries(tournamentId);
-    const top = entries.slice(0, 4).map((e, i) => ({
+    return entries.slice(0, 4).map((e, i) => ({
       place: (i + 1) as 1 | 2 | 3 | 4,
       teamId: (e as { teamId: string }).teamId,
     }));
-    await awardTeamPlaces(tournamentId, tournament, top);
-    return;
   }
   if (
     tournament.type !== 'single_elimination' &&
     tournament.type !== 'double_elimination' &&
     tournament.type !== 'groups'
   )
-    return;
+    return [];
   // Groups: the playoffs decide the places (their slugs carry `po-`).
   const playoffsOnly = tournament.type === 'groups' ? "AND slug LIKE '%po-%'" : '';
   const finals = await db.queryAsync<{
@@ -409,27 +425,27 @@ async function reportTournamentPlacements(
     [tournamentId]
   );
   const final = finals[0];
-  if (!final?.winner_id) return;
+  if (!final?.winner_id) return [];
   const loserOf = (m: {
     team1_id: string | null;
     team2_id: string | null;
     winner_id: string | null;
   }) => (m.winner_id === m.team1_id ? m.team2_id : m.team1_id);
   const third = finals.find((m) => m !== final && m.winner_id);
-  await awardTeamPlaces(tournamentId, tournament, [
+  return [
     { place: 1, teamId: final.winner_id },
     { place: 2, teamId: loserOf(final) },
     { place: 3, teamId: third?.winner_id ?? null },
     // Fourth only when a third-place match was played (its loser).
     { place: 4, teamId: third ? loserOf(third) : null },
-  ]);
+  ];
 }
 
 /** The players of each placed team (those who played), handed to the game's placement hook. */
 async function awardTeamPlaces(
   tournamentId: number,
   tournament: DbTournamentRow,
-  places: Array<{ place: 1 | 2 | 3 | 4; teamId: string | null }>
+  places: TeamPlace[]
 ): Promise<void> {
   const { tournamentSignupService } = await import('../services/tournamentSignupService');
   const placements: Array<{ place: 1 | 2 | 3 | 4; steamIds: string[] }> = [];
